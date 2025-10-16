@@ -58,9 +58,9 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber);
 //I pretty much always need an enumeration for error handling
 typedef enum
 {
-  gpieClock = -2,
-  gpiePinMode = -3,
-  gpiePinAction = -4
+  gpieErrClock = -2,
+  gpieErrPinMode = -3,
+  gpieErrPinAction = -4
 } gpiError;
 
 
@@ -74,9 +74,10 @@ typedef struct
 //I'll also use an enumeration for what to do with a pin
 typedef enum
   {
-    gpiClear,
-    gpiSet,
-    gpiToggle
+    gpieNop,
+    gpieClear,
+    gpieSet,
+    gpieToggle
   } gpiAction;
 
 /** Global variables (even constants) defined in the .c file **/

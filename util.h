@@ -17,6 +17,11 @@
 
 /** Macros **/
 #define SUCCESS 0
+#define utiNOPSMS 572 //NOPs per ms (empirical)
+
+//Function macros for generating masks
+#define OMASK(bit) (1u << (bit))
+#define AMASK(bit) (OMASK(bit))
 
 /** Type Definitions **/
 
@@ -26,5 +31,6 @@ typedef uint32_t word;
 typedef uint32_t uint;
 
 int utiDelay(int count); //Basic busy-wait delay.
+int utiError(int errNumber, char const * const szUnit, char const * const szMessage); //Error handler
 
 #endif
