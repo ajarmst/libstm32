@@ -94,6 +94,7 @@ typedef enum
 
 
 /** Global variables (even constants) defined in the .c file **/
+//TODO: Should this be ported over to a NUCLEO board specific header?
 extern const gpiPin gpiUserLed;
   
 /** Function Declarations **/

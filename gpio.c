@@ -131,7 +131,8 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber)
 ///////////////////////////////////////////////////////////////////////
 
 /** Externs declared in header **/
-const gpiPin gpiUserLed = {GPIOC, 6};
+//TODO: This is NUCLEO32-G031K8 specific. Add headers for NUCLEO devices?
+//const gpiPin gpiUserLed = {GPIOC, 6};
 
 /** Function Definitions, as promised in the header **/
 
