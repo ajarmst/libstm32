@@ -40,7 +40,8 @@ typedef uint8_t byte;
 typedef uint32_t word;
 typedef uint32_t uint;
 
-int utiDelay(int ms); //Basic busy-wait delay, ms scale.
-int utiError(int errNumber, char const * const szUnit, char const * const szMessage); //Error handler
+int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
+int utiError(int errNumber, char const * const szUnit, 
+              char const * const szMessage); //Error handler
 
 #endif
