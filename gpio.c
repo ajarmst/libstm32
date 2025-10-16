@@ -51,9 +51,8 @@ int _GPIO_PinSet (GPIO_TypeDef * pPort, int PinNumber)
   if (PinNumber < 0 | PinNumber > 15) 
     return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, "Invalid Pin Number");
   
-  // Use the ODR register of the provided port to set the pin state (OR operation)
-  int mask = OMASK(PinNumber);
-  pPort->ODR |= OMASK(PinNumber);
+  // Use the BSRR register of the provided port to set the pin
+  pPort->BSRR |= OMASK(PinNumber);
   // Checking that the pin is configured as an output is NOT required
 
   return SUCCESS;
@@ -65,9 +64,8 @@ int _GPIO_PinClear (GPIO_TypeDef * pPort, int PinNumber)
   if (PinNumber < 0 | PinNumber > 15) 
     return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, "Invalid Pin Number");
   
-  // Use the ODR register of the provided port to toggle the pin state (AND operation)
-  int mask = OMASK(PinNumber);
-  pPort->ODR &= AMASK(PinNumber);
+  // Use the BSRR register of the provided port to clear the pin
+  pPort->BRR |= OMASK(PinNumber); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
   // Checking that the pin is configured as an output is NOT required
   return SUCCESS;
 }
