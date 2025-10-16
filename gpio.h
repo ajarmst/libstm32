@@ -32,13 +32,16 @@ typedef enum
 //Start the Clock for the specified pin.
 int _GPIO_ClockEnable (GPIO_TypeDef * pPort);
 
+// set the mode of an individual pin, includes mode only Input, Output, AlternateFunction, Analog
+int _GPIO_SetPinMode (GPIO_TypeDef * pPort, int PinNumber, _GPIO_PinMode mode);
+
+// Set up a pin for an alternate mode (uses above)
+int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, 
+                                    unsigned int FunctionNumber);
 // pin state for output functions
 int _GPIO_PinToggle (GPIO_TypeDef * pPort, int PinNumber);
 int _GPIO_PinSet (GPIO_TypeDef * pPort, int PinNumber);
 int _GPIO_PinClear (GPIO_TypeDef * pPort, int PinNumber);
-
-// set the mode of an individual pin, includes mode only Input, Output, AlternateFunction, Analog
-int _GPIO_SetPinMode (GPIO_TypeDef * pPort, int PinNumber, _GPIO_PinMode mode);
 
 // get the state of the specified pin (0 == clear, !0 == set)
 // from IDR (IDR is read only, assumes input pin)
@@ -71,14 +74,24 @@ typedef struct
     uint Pin;
   } gpiPin;
 
+//An enumeration for port modes
+typedef enum
+{
+  gpieInput = 0b00,              // digital input
+  gpieOutput = 0b01,             // digital output
+  gpieAlternate = 0b10,  // alternate function (peripheral use)
+  gpieAnalog = 0b11 // default   // analog input (default, unmapped)
+} gpiMode;
+
 //I'll also use an enumeration for what to do with a pin
 typedef enum
-  {
-    gpieNop,
-    gpieClear,
-    gpieSet,
-    gpieToggle
-  } gpiAction;
+{
+  gpieNop,
+  gpieClear,
+  gpieSet,
+  gpieToggle
+} gpiAction;
+
 
 /** Global variables (even constants) defined in the .c file **/
 extern const gpiPin gpiUserLed;
