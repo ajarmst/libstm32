@@ -9,8 +9,8 @@
 // 
 ///////////////////////////////////////////////////////////////////////
 
-#ifndef _util_Lib
-#define _util_Lib
+#ifndef UTILH
+#define UTILH
 
 #include <stdint.h>
 #include <stm32g030xx.h>
