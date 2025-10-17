@@ -40,8 +40,24 @@ typedef uint8_t byte;
 typedef uint32_t word;
 typedef uint32_t uint;
 
+//Different types of Log messages
+typedef enum
+{
+  utieLogMessage,
+  utieLogEvent
+} utiLogType;
+
+//Different ways to handle an error;
+typedef enum
+{
+  utieHang,
+  utieReturn
+} utiErrorHandler;
+
 int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
 int utiError(int errNumber, char const * const szUnit, 
-              char const * const szMessage); //Error handler
+              char const * const szMessage, utiErrorHandler handler); //Error handler
+int utiLog(utiLogType type, char const * const szUnit, 
+              char const * const szMessage); //Logging facility
 
 #endif
