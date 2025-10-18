@@ -12,8 +12,8 @@
 #ifndef UTILH
 #define UTILH
 
-#include <stdint.h>
 #include <stm32g030xx.h>
+#include <stdint.h>
 
 /** Macros **/
 #define SUCCESS 0
