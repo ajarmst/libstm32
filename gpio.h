@@ -12,7 +12,7 @@
 #ifndef GPIOH
 #define GPIOH
 
-#include <stm32g030xx.h>
+#include <stm32g031xx.h>
 #include "util.h"
 
 
