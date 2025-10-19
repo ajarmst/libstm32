@@ -83,13 +83,33 @@ typedef enum
   gpieAnalog = 0b11 // default   // analog input (default, unmapped)
 } gpiMode;
 
-//I'll also use an enumeration for what to do with a pin
 typedef enum
 {
-  gpieNop,
+  gpiePushPull,
+  gpieOpenDrain
+} gpiOutputType;
+
+typedef enum 
+{
+  gpiePullUp,
+  gpiePullDown
+} gpiPull;
+
+typedef enum
+{
+  gpieLow,
+  gpieMedium,
+  gpieHigh,
+  gpieVeryHigh
+} gpiSpeed;
+
+//I'll also use an enumeration for what to do with an output pin
+typedef enum
+{
   gpieClear,
   gpieSet,
-  gpieToggle
+  gpieToggle,
+  gpieNop
 } gpiAction;
 
 
