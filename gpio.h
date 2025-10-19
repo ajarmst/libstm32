@@ -118,12 +118,18 @@ typedef enum
 extern const gpiPin gpiUserLed;
   
 /** Function Declarations **/
+
+int gpiStartClock(GPIO_TypeDef* pPort);
  
-//Takes a gpioPin and initializes it as output using defaults
-int gpiInitOut(gpiPin * gp);
+//Takes a gpioPin and initializes it 
+gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiSpeed spd, 
+    gpiOutputType otyp);
+
+gpiPin gpiAltInit(gpiPin gp, int altFunction);
 
 //Take a gpioPin and do something to it
 int gpiDo(gpiPin * gp, gpiAction act);
 
+int gpiRead(gpiPin * gp);
 
 #endif
