@@ -23,15 +23,19 @@
 //1-bit fields
 #define OMASK(bit) (1u << (bit))
 #define AMASK(bit) ~(OMASK(bit))
+#define VMASK(bit,val) (val << (bit))
 //2-bit fields
 #define OMASK2(fld) (3u << 2*(fld))
 #define AMASK2(fld) ~(OMASK2(fld))
+#define VMASK2(fld,val) (val << (2*(fld)))
 //3-bit fields
 #define OMASK3(fld) (7u << 3*(fld))
 #define AMASK3(fld) ~(OMASK3(fld))
+#define VMASK3(fld,val) ((val) << (3*(fld)))
 //4-bit fields
 #define OMASK4(fld) (15u << 4*(fld))
 #define AMASK4(fld) ~(OMASK4(fld))
+#define VMASK4(fls,val) (val << (4*(fld)))
 
 /** Type Definitions **/
 

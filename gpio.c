@@ -38,7 +38,6 @@ int _GPIO_PinToggle (GPIO_TypeDef * pPort, int PinNumber)
     return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, "Invalid Pin Number", utieHang);
   
   // Use the ODR register of the provided port to toggle the pin state (XOR operation)
-  int mask = OMASK(PinNumber);
   pPort->ODR ^= OMASK(PinNumber);
   // Checking that the pin is configured as an output is NOT required
 
@@ -136,27 +135,143 @@ const gpiPin gpiUserLed = {GPIOC, 6};
 
 /** Function Definitions, as promised in the header **/
 
-int gpiStartClock(GPIO_TypeDef* pPort);
+int gpiStartClock(gpiPin gp)
+{
+  if      (gp.Port == GPIOA) RCC->IOPENR |= RCC_IOPENR_GPIOAEN;
+  else if (gp.Port == GPIOB) RCC->IOPENR |= RCC_IOPENR_GPIOBEN;
+  else if (gp.Port == GPIOC) RCC->IOPENR |= RCC_IOPENR_GPIOCEN;
+  else if (gp.Port == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
+  else if (gp.Port == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
+  else return utiError(gpieErrClock, __PRETTY_FUNCTION__, 
+      "Port unavailable", utieHang);
+  return SUCCESS;
+}
  
 //Takes a gpioPin and initializes it 
-gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiSpeed spd, 
-    gpiOutputType otyp)
+gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, 
+  gpiOutputSpeed ospd, gpiOutputType otyp, int altFunc)
 {
+  //Bail if my pin isn't valid
+ // Validate that the port pin is valid (0-15)
+  if (gp.Pin < 0 | gp.Pin  > 15) 
+    utiError(gpieErrPinAction, __PRETTY_FUNCTION__, 
+      "Invalid Pin Number", utieHang);
+  
+  //Start the clock (not an issue if it's already started).
+  gpiStartClock(gp);
+
+  //Mode
+  //Clear the mode bits
+  gp.Port->MODER &= AMASK2(gp.Pin) ; //MODER fields are 2 bits
+  //Insert the 2-bit pattern encoded in my mode enum
+  gp.Port->MODER |= VMASK2(gp.Pin, mode);
+
+  //Pull-up/Pull-down
+  if(mode != gpieAnalog) // Don't use pull-ups/downs in Analog
+  {
+    gp.Port->PUPDR &= AMASK2(gp.Pin);
+    gp.Port->PUPDR |= VMASK2(gp.Pin,pudn);
+  }
+  else
+  {
+    gp.Port->PUPDR &= AMASK2(gp.Pin);
+    gp.Port->PUPDR |= VMASK2(gp.Pin,gpieNoPull);
+  }
+
+  switch (mode)
+  {
+    case gpieOutput:
+      //Set up the output type (push/pull or open drain)
+      gp.Port->OTYPER &= AMASK(gp.Pin) ; //MODER fields are 2 bits
+      //Insert the 2-bit pattern encoded in my mode enum
+      gp.Port->OTYPER |= VMASK(gp.Pin,otyp); 
+      //Output Speed
+      gp.Port->OSPEEDR &= AMASK2(gp.Pin);
+      gp.Port->OSPEEDR |= VMASK2(gp.Pin,ospd);
+      break;
+
+    case gpieAlternate:
+      //First, make sure the function number is sane
+      if (altFunc < 0 | altFunc > 7) 
+        utiError(gpieErrPinMode, __PRETTY_FUNCTION__, 
+          "Invalid Function Number", utieHang);
+      //If we got here, we should be good.
+      
+      //set the AFR register for the desired alternate function
+      if (gp.Pin > 7) // Use High Register
+      {
+        //Clear my three bits. Note Pin 8 is offset 0, hence the -8
+        gp.Port->AFR[1] &= AMASK3(gp.Pin-8);
+        //Write my desired Function number
+        gp.Port->AFR[1] |= VMASK3(gp.Pin-8, altFunc);
+      }
+      else //Low register. Tiny bit easier.
+      {
+        //Clear my three bits.
+        gp.Port->AFR[0] &= AMASK3(gp.Pin); //3-bit fields
+        //Write my desired Function number
+        gp.Port->AFR[0] |= VMASK3(gp.Pin, altFunc);
+      }
+
+      //Set up the output type (push/pull or open drain)
+      gp.Port->OTYPER &= AMASK(gp.Pin) ; //MODER fields are 2 bits
+      //Insert the 2-bit pattern encoded in my mode enum
+      gp.Port->OTYPER |= VMASK(gp.Pin,otyp); 
+      //Output Speed
+      gp.Port->OSPEEDR &= AMASK2(gp.Pin);
+      gp.Port->OSPEEDR |= VMASK2(gp.Pin,ospd);
+      break;
+    case gpieInput:
+      break;
+    case gpieAnalog:
+      break;
+  }
   return gp;
 }
 
-gpiPin gpiAltInit(gpiPin gp, int altFunction)
+int gpiRead(gpiPin gp)
 {
-  return gp;
+  //So, what type of pin is it? (Mode is a 2 bit field)
+  int mode = (gp.Port->MODER & OMASK2(gp.Pin)) >> gp.Pin*2;
+  switch (mode)
+  {
+    case gpieOutput: //Get from Output data reg
+      return (gp.Port->ODR & OMASK(gp.Pin)) >> gp.Pin;
+      break;
+    case gpieInput: //Get from Input data reg
+      return (gp.Port->IDR & OMASK(gp.Pin)) >> gp.Pin;
+      break;
+    default:
+      return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
+        "Attempt to read from an non-digital pin", utieHang);
+  }
+  return 0; //Shouldn't happen.
 }
 
 //Take a gpioPin and do something to it
-int gpiDo(gpiPin * gp, gpiAction act)
+int gpiDo(gpiPin gp, gpiAction act)
 {
-  return SUCCESS;
-}
-
-int gpiRead(gpiPin * gp)
-{
-  return SUCCESS;
+  //So, what type of pin is it? (Mode is a 2 bit field)
+  int mode = (gp.Port->MODER & OMASK2(gp.Pin)) >> gp.Pin*2;
+  if(mode != gpieOutput)
+    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
+        "Attempt to affect a non-digital output pin", utieHang);
+  //If I got here, I have an output pin I can manipulate
+  switch(act)
+  {
+    case gpieClear: //Use BSSR register for atomic op
+      gp.Port->BRR |= OMASK(gp.Pin); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
+      break;
+    case gpieSet: //Use BSSR register for atomic op
+      gp.Port->BSRR |= OMASK(gp.Pin);
+      break;
+    case gpieToggle: //No atomic op, do it the hard way
+      //Toggle the pin in the Output Data Register:
+      gp.Port->ODR ^= OMASK(gp.Pin);
+      break;
+    case gpieNop:
+    default: //Do Nothing
+      break;
+  }
+  return gpiRead(gp);
 }

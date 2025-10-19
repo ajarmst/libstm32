@@ -77,31 +77,33 @@ typedef struct
 //An enumeration for port modes
 typedef enum
 {
-  gpieInput = 0b00,              // digital input
-  gpieOutput = 0b01,             // digital output
-  gpieAlternate = 0b10,  // alternate function (peripheral use)
-  gpieAnalog = 0b11 // default   // analog input (default, unmapped)
+  gpieInput = 0b00u,              // digital input
+  gpieOutput = 0b01u,             // digital output
+  gpieAlternate = 0b10u,  // alternate function (peripheral use)
+  gpieAnalog = 0b11u // default   // analog input (default, unmapped)
 } gpiMode;
-
-typedef enum
-{
-  gpiePushPull,
-  gpieOpenDrain
-} gpiOutputType;
 
 typedef enum 
 {
-  gpiePullUp,
-  gpiePullDown
+  gpieNoPull = 0b00u,//Usual default, but some ports different (PA11 is reserved)
+  gpiePullUp = 0b01u, 
+  gpiePullDown = 0b10u,
+  gpieReserved = 0b11u
 } gpiPull;
 
 typedef enum
 {
-  gpieLow,
-  gpieMedium,
-  gpieHigh,
-  gpieVeryHigh
-} gpiSpeed;
+  gpiePushPull = 0b0u, //Default
+  gpieOpenDrain = 0b1u
+} gpiOutputType;
+
+typedef enum
+{
+  gpieVeryLow = 0b00u, //Usual default, but some ports different (PA11 is very high)
+  gpieMedium = 0b01u,
+  gpieHigh = 0b10u,
+  gpieVeryHigh = 0b11u
+} gpiOutputSpeed;
 
 //I'll also use an enumeration for what to do with an output pin
 typedef enum
@@ -119,17 +121,15 @@ extern const gpiPin gpiUserLed;
   
 /** Function Declarations **/
 
-int gpiStartClock(GPIO_TypeDef* pPort);
+int gpiStartClock(gpiPin gp);
  
 //Takes a gpioPin and initializes it 
-gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiSpeed spd, 
-    gpiOutputType otyp);
+gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
+    gpiOutputType otyp, int altFunc);
 
-gpiPin gpiAltInit(gpiPin gp, int altFunction);
+//Take a gpioPin and do something to it, return new pin value
+int gpiDo(gpiPin gp, gpiAction act);
 
-//Take a gpioPin and do something to it
-int gpiDo(gpiPin * gp, gpiAction act);
-
-int gpiRead(gpiPin * gp);
+int gpiRead(gpiPin gp);
 
 #endif
