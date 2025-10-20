@@ -17,7 +17,7 @@
 
 /** Macros **/
 #define SUCCESS 0
-#define utiNOPSMS 571 //NOPs per ms (empirical)
+#define utiNOPSMS 1145//571 //NOPs per ms (empirical)
 
 //Function macros for generating masks
 //1-bit fields
