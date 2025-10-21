@@ -17,7 +17,7 @@
 
 /** Macros **/
 #define SUCCESS 0
-#define utiNOPSMS 1145//571 //NOPs per ms (empirical)
+#define utiNOPSMS 1145//NOPs per ms (empirical)
 
 //Function macros for generating masks
 //1-bit fields
@@ -59,6 +59,7 @@ typedef enum
 } utiErrorHandler;
 
 int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
+int utiNOPs(int nops); //Basic busy-wait delay, microsec scale.
 int utiError(int errNumber, char const * const szUnit, 
               char const * const szMessage, utiErrorHandler handler); //Error handler
 int utiLog(utiLogType type, char const * const szUnit, 

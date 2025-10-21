@@ -13,6 +13,7 @@
 // always include your own header
 #include "gpio.h"
 #include "util.h"
+#include <string.h>
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -275,3 +276,20 @@ int gpiDo(gpiPin gp, gpiAction act)
   }
   return gpiRead(gp);
 }
+
+int gpiWaveForm(gpiPin gp, char const * const szWave)
+{
+  //FIXME: Need slots to keep our single static from getting
+  //tripped up by multiple pins.  On string, one static per pin.
+  static int count = 0;
+
+  if (count >= strlen(szWave)) count = 0; //Past the end, start over
+
+  if (szWave[count] == '_')
+    gpiDo(gp, gpieClear);
+  else if (szWave[count] == '-')
+    gpiDo(gp, gpieSet);
+
+  return (count++);
+}
+

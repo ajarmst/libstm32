@@ -17,9 +17,15 @@ int utiDelay(int ms)
 { 
   for(int i = 0; i < ms; ++i) // assumption is inner (j) loop is 1 ms
     for(int j = 0; j < utiNOPSMS; ++j)
-      //_NOP(); //Atomic NOP from CMSIS
       __asm__ volatile ("nop"); //Inline assembly nop
   return 0;
+}
+
+//Basic busy-wait delay, microsec scale.
+int utiNOPs(int nops)
+{
+  while(nops--)
+      __asm__ volatile ("nop"); //Inline assembly nop
 }
 
 //Print error to debug console and return an error number

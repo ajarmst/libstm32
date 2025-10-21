@@ -132,4 +132,8 @@ int gpiDo(gpiPin gp, gpiAction act);
 
 int gpiRead(gpiPin gp);
 
+//Iterate through a string, one character per call, and set a pin according to the character (_ is low - is high).
+//DOES NOT INITIALIZE PORT
+int gpiWaveForm(gpiPin gp, char const * const szWave);
+
 #endif
