@@ -108,10 +108,10 @@ typedef enum
 //I'll also use an enumeration for what to do with an output pin
 typedef enum
 {
-  gpieClear,
-  gpieSet,
-  gpieToggle,
-  gpieNop
+  gpieClear = 0b00u,
+  gpieSet = 0b01u,
+  gpieToggle = 0b10u,
+  gpieNop = 0b11u
 } gpiAction;
 
 
