@@ -10,12 +10,16 @@
 // Error messages
 typedef enum
 {
-  stkeErrNoSlotsAvailable = -2
+  stkeErrInitialization = -1,
+  stkeErrNoSlotsAvailable = -2,
+  stkeErrInvalidArguments = -3
 } stkError;
 
 //My handler will take a function and a single int argument.
+//Int return type generally dropped, but wanted to keep support
+//for using it in other circumstances.
 
-typedef void(*stkFunc)(int);
+typedef int(*stkFunc)(int);
 
 //Struct to contain the information needed to run a periodic
 //function call (accepting one argument, every pd systick events
@@ -26,7 +30,7 @@ typedef struct{
 } stkEvent; // Represents a systick event 
 
 extern volatile uint32_t stkgCount; //stk Tick Counter
-extern int stkgTickFreq; //Actual tick freq (Hz) (1000 is ms-scale)
+extern uint stkgTickFreq; //Actual tick freq (Hz) (1000 is ms-scale)
 // Array to hold structures describing my periodic events
 extern stkEvent stkgEvents[stkSLOTS];
 
@@ -35,7 +39,7 @@ extern stkEvent stkgEvents[stkSLOTS];
 int stkInit(uint freq);
 
 //Register a function (with an argument) to run every period ticks
-stkEvent stkRegisterEvent(stkFunc func, int arg, uint period); 
+int stkRegisterEvent(stkFunc func, int arg, uint period); 
 
 //void SysTick_Handler(void); (and other handlers) is declared weakly as 
 //  part of the startup code. This is our interrupt handler, implemented in
