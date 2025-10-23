@@ -1,0 +1,44 @@
+#ifndef SYSTICKH
+#define SYSTICKH
+
+#include "util.h"
+
+// A Systick 1 ms timer based system for periodic functions
+
+#define stkSLOTS 10 //Number of slots for periodic functions
+
+// Error messages
+typedef enum
+{
+  stkeErrNoSlotsAvailable = -2
+} stkError;
+
+//My handler will take a function and a single int argument.
+
+typedef void(*stkFunc)(int);
+
+//Struct to contain the information needed to run a periodic
+//function call (accepting one argument, every pd systick events
+typedef struct{
+  stkFunc func;
+  int arg;
+  uint pd;
+} stkEvent; // Represents a systick event 
+
+extern volatile uint32_t stkgCount; //stk Tick Counter
+extern int stkgTickFreq; //Actual tick freq (Hz) (1000 is ms-scale)
+// Array to hold structures describing my periodic events
+extern stkEvent stkgEvents[stkSLOTS];
+
+//Initialize the SysTick timer (using the CPU clock and known freq)
+//  to a particular frequency.  1000 == 1 khz == 1 tick event per ms.
+int stkInit(uint freq);
+
+//Register a function (with an argument) to run every period ticks
+stkEvent stkRegisterEvent(stkFunc func, int arg, uint period); 
+
+//void SysTick_Handler(void); (and other handlers) is declared weakly as 
+//  part of the startup code. This is our interrupt handler, implemented in
+//  the .c file.
+
+#endif
