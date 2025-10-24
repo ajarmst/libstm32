@@ -10,6 +10,7 @@
 // Error messages
 typedef enum
 {
+  stkeSuccess = 0,
   stkeErrInitialization = -1,
   stkeErrNoSlotsAvailable = -2,
   stkeErrInvalidArguments = -3

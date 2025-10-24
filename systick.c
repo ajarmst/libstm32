@@ -28,7 +28,7 @@ int stkInit(uint freq)
   //systick enabled and what frequency.
   stkgTickFreq = freq;
  
-  return SUCCESS;   
+  return stkeSuccess;
 }
 
 //Register a function (with an argument) to run every period ticks
