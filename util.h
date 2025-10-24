@@ -16,7 +16,6 @@
 #include <stdint.h>
 
 /** Macros **/
-#define SUCCESS 0 //Standard "nothing bad" return value
 #define utiNOPSMS 1145//NOPs per ms (empirical)
 #define NULL ((void*)0) //Standard pointer to nowhere
 
