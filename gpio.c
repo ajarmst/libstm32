@@ -28,7 +28,7 @@ int _GPIO_ClockEnable (GPIO_TypeDef * pPort)
   else if (pPort == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
   else if (pPort == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
   else return utiError(gpieErrClock, __PRETTY_FUNCTION__, "Port unavailable", utieHang);
-  return SUCCESS;
+  return gpieSuccess;
 }
 
 // pin state for output functions
@@ -42,7 +42,7 @@ int _GPIO_PinToggle (GPIO_TypeDef * pPort, int PinNumber)
   pPort->ODR ^= OMASK(PinNumber);
   // Checking that the pin is configured as an output is NOT required
 
-  return SUCCESS;
+  return gpieSuccess;
 }
 
 int _GPIO_PinSet (GPIO_TypeDef * pPort, int PinNumber)
@@ -55,7 +55,7 @@ int _GPIO_PinSet (GPIO_TypeDef * pPort, int PinNumber)
   pPort->BSRR |= OMASK(PinNumber);
   // Checking that the pin is configured as an output is NOT required
 
-  return SUCCESS;
+  return gpieSuccess;
 }
 
 int _GPIO_PinClear (GPIO_TypeDef * pPort, int PinNumber)
@@ -67,7 +67,7 @@ int _GPIO_PinClear (GPIO_TypeDef * pPort, int PinNumber)
   // Use the BSRR register of the provided port to clear the pin
   pPort->BRR |= OMASK(PinNumber); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
   // Checking that the pin is configured as an output is NOT required
-  return SUCCESS;
+  return gpieSuccess;
 }
 
 // set the mode of an individual pin, includes mode only Input, Output, AlternateFunction, Analog
@@ -80,7 +80,7 @@ int _GPIO_SetPinMode (GPIO_TypeDef * pPort, int PinNumber, _GPIO_PinMode mode)
   pPort->MODER &= ~(0b11u << (2 * PinNumber)); //MODER fields are 2 bits
   //Insert the 2-bit pattern encoded in my mode enum
   pPort->MODER |= mode << (2 * PinNumber);
-  return SUCCESS;
+  return gpieSuccess;
 }
 
 int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, unsigned int FunctionNumber)
@@ -108,7 +108,7 @@ int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, 
     //Write my desired Function number
     pPort->AFR[0] |= FunctionNumber << PinNumber*3;
   }
-  return SUCCESS;
+  return gpieSuccess;
 }
 
 // get the state of the specified pin (0 == clear, !0 == set)
@@ -145,7 +145,7 @@ int gpiStartClock(gpiPin gp)
   else if (gp.Port == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
   else return utiError(gpieErrClock, __PRETTY_FUNCTION__, 
       "Port unavailable", utieHang);
-  return SUCCESS;
+  return gpieSuccess;
 }
  
 //Takes a gpioPin and initializes it 
@@ -246,7 +246,7 @@ int gpiRead(gpiPin gp)
       return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
         "Attempt to read from an non-digital pin", utieHang);
   }
-  return 0; //Shouldn't happen.
+  return gpieSuccess; //Shouldn't happen.
 }
 
 //Take a gpioPin and do something to it

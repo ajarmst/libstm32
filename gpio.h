@@ -61,6 +61,7 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber);
 //I pretty much always need an enumeration for error handling
 typedef enum
 {
+  gpieSuccess = 0,
   gpieErrClock = -2,
   gpieErrPinMode = -3,
   gpieErrPinAction = -4
