@@ -27,7 +27,8 @@ int _GPIO_ClockEnable (GPIO_TypeDef * pPort)
   else if (pPort == GPIOC) RCC->IOPENR |= RCC_IOPENR_GPIOCEN;
   else if (pPort == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
   else if (pPort == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
-  else return utiError(gpieErrClock, __PRETTY_FUNCTION__, "Port unavailable", utieHang);
+  else return utiError(gpieErrClock, __PRETTY_FUNCTION__, 
+    "Port unavailable", utieHang);
   return gpieSuccess;
 }
 
@@ -108,7 +109,9 @@ int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, 
     //Write my desired Function number
     pPort->AFR[0] |= FunctionNumber << PinNumber*3;
   }
-  return gpieSuccess;
+
+  //Finally, turn on the pin with the alternate function enabled
+  return _GPIO_SetPinMode(pPort, PinNumber, _GPIO_PinMode_AlternateFunction);
 }
 
 // get the state of the specified pin (0 == clear, !0 == set)
