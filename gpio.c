@@ -247,7 +247,7 @@ int gpiRead(gpiPin gp)
       break;
     default:
       return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
-        "Attempt to read from an non-digital pin", utieHang);
+        "Attempt to read from a non-digital pin", utieHang);
   }
   return gpieSuccess; //Shouldn't happen.
 }

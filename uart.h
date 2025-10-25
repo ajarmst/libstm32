@@ -3,7 +3,9 @@
 
 //Library for the built-in UARTs on the STM32G031K8
 
-#include "stm32g0xx.h"
+#include <stm32g031xx.h>
+#include "util.h"
+
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -70,8 +72,37 @@ typedef enum
 //I pretty much always need an enumeration for error handling
 typedef enum
 {
-  urteInvalidArgument = -1
+  urteSuccess = 0,
+  urteErrInvalidArgument = -1
 } urtError;
+
+typedef enum
+{
+  urteBaud1200 = 1200,
+  urteBaud9600 = 9600, 
+  urteBaud19200 = 19200, 
+  urteBaud38400 = 38400, 
+  urteBaud57600 = 57600,
+  urteBaud115200 = 115200
+} urtBaud;
+
+typedef enum
+{
+  urteSimplexRx,
+  urteSimplexTx,
+  urteDuplex
+} urtDirection;
+
+int urtInit(USART_TypeDef* pUSART, urtBaud baud, urtDirection direct, int interupt);
+
+int urtSendByte(USART_TypeDef* pUSART, byte const* b);
+
+int urtRecvByte(USART_TypeDef* pUSART, byte* pb);
+
+int urtSendString(USART_TypeDef* pUSART, char const * sz);
+
+int urtRecvString(USART_TypeDef* pUSART, char * sz, int buff_size);
+
 
 
 

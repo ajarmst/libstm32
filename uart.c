@@ -11,7 +11,7 @@ void _USART_Init_USART1 (long bus_rate, long baud_rate)
     _GPIO_ClockEnable(GPIOA); //my SetPinAlt...already does this, but...
 
     //Turn on alternate function mode, with alternate function AF1 for
-    //both pins (see notes for Port A alternate functions)
+    //both pins (see notes for Port A alternate functions by pin)
     _GPIO_SetPinAlternateFunction(GPIOA, 9, 0b001u);
     _GPIO_SetPinAlternateFunction(GPIOA, 10, 0b001u);
 
@@ -24,11 +24,10 @@ void _USART_Init_USART1 (long bus_rate, long baud_rate)
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
-    long brr = 0; // The value that will one day be in the baud rate register
     //You want to use a pin, you have to turn on a clock
     //but I already have a perfectly good function for that...
     _GPIO_ClockEnable(GPIOA); //my SetPinAlt...already does this, but...
-    //Also start the pin's own special USART clock 
+    //Also start the USART2-specific clock 
     RCC->APBENR1 |= RCC_APBENR1_USART2EN;   // Enable USART2 clock
 
     //Turn on alternate function mode, with alternate function AF1 for
@@ -44,7 +43,6 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
     USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 }
 
-
 // generic blocking TxByte function
 // (i.e. 'Send this character as soon as you are able')
 void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
@@ -59,4 +57,39 @@ void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
 int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
 {
   
+}
+
+//////////////////////////////////////////////////////////////////////
+// AJA's Interface
+//////////////////////////////////////////////////////////////////////
+
+
+int urtInit(USART_TypeDef* pUSART, urtBaud baud, urtDirection direct, int interupt)
+{
+  
+  return urteSuccess;
+}
+
+int urtSendByte(USART_TypeDef* pUSART, byte const* b)
+{
+  
+  return urteSuccess;
+}
+
+int urtRecvByte(USART_TypeDef* pUSART, byte* pb)
+{
+  
+  return urteSuccess;
+}
+
+int urtSendString(USART_TypeDef* pUSART, char const * sz)
+{
+  
+  return urteSuccess;
+}
+
+int urtRecvString(USART_TypeDef* pUSART, char * sz, int buff_size)
+{
+  
+  return urteSuccess;
 }

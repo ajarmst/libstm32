@@ -14,10 +14,10 @@
 
 #include <stm32g031xx.h>
 #include <stdint.h>
+#include <string.h> //For NULL, maybe SUCCESS
 
 /** Macros **/
 #define utiNOPSMS 1145//NOPs per ms (empirical)
-#define NULL ((void*)0) //Standard pointer to nowhere
 
 //Function macros for generating masks
 //1-bit fields
@@ -43,6 +43,12 @@
 typedef uint8_t byte;
 typedef uint32_t word;
 typedef uint32_t uint;
+
+//return values (mostly errors)
+typedef enum
+{
+  utieSuccess = 0
+} utiRetVal;
 
 //Different types of Log messages
 typedef enum
