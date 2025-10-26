@@ -26,6 +26,7 @@ int utiNOPs(int nops)
 {
   while(nops--)
       __asm__ volatile ("nop"); //Inline assembly nop
+  return utieSuccess;
 }
 
 //Print error to debug console and return an error number

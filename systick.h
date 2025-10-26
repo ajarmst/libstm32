@@ -14,7 +14,7 @@ typedef enum
   stkeErrInitialization = -1,
   stkeErrNoSlotsAvailable = -2,
   stkeErrInvalidArguments = -3
-} stkError;
+} stkRetVal;
 
 //My handler will take a function and a single int argument.
 //Int return type generally dropped, but wanted to keep support

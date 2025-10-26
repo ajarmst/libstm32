@@ -74,7 +74,7 @@ typedef enum
 {
   urteSuccess = 0,
   urteErrInvalidArgument = -1
-} urtError;
+} urtRetVal;
 
 typedef enum
 {

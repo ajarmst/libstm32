@@ -56,7 +56,7 @@ void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
 // (i.e. 'Go see if there's a character there, and come back if not.')
 int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
 {
-  
+  return urteSuccess;
 }
 
 //////////////////////////////////////////////////////////////////////

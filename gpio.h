@@ -65,7 +65,7 @@ typedef enum
   gpieErrClock = -2,
   gpieErrPinMode = -3,
   gpieErrPinAction = -4
-} gpiError;
+} gpiRetVal;
 
 
 //Let's create a type that encapsulates both a port and a pin
