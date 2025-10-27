@@ -115,6 +115,18 @@ typedef enum
   gpieNop = 0b11u
 } gpiAction;
 
+typedef enum
+{
+  gpieAF0 = 0b0000,
+  gpieAF1 = 0b0001,
+  gpieAF2 = 0b0010,
+  gpieAF3 = 0b0011,
+  gpieAF4 = 0b0100,
+  gpieAF5 = 0b0101,
+  gpieAF6 = 0b0110,
+  gpieAF7 = 0b0111
+} gpiAltFunc;
+
 
 /** Global variables (even constants) defined in the .c file **/
 //TODO: Should this be ported over to a NUCLEO board specific header?
@@ -126,7 +138,7 @@ int gpiStartClock(gpiPin gp);
  
 //Takes a gpioPin and initializes it 
 gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
-    gpiOutputType otyp, int altFunc);
+    gpiOutputType otyp, gpiAltFunc altFunc);
 
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
