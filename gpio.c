@@ -153,7 +153,7 @@ int gpiStartClock(gpiPin gp)
  
 //Takes a gpioPin and initializes it 
 gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, 
-  gpiOutputSpeed ospd, gpiOutputType otyp, int altFunc)
+  gpiOutputSpeed ospd, gpiOutputType otyp, gpiAltFunc altFunc)
 {
   //Bail if my pin isn't valid
  // Validate that the port pin is valid (0-15)
