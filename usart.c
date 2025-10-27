@@ -5,7 +5,6 @@
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
-
   // Ensure that the port clock is turned on for GPIOA
   _GPIO_ClockEnable(GPIOA);
 
@@ -32,15 +31,23 @@ void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
 {
   // Wait for the TXFNF flag of USART_ISR to set (USART_ISR (RM::33.8.9)). 
   // Note: the TXFNF register name is odd in the derivative file!
-  while(!(pUSART->ISR & USART_ISR_TXE_TXFNF));
+  while(!(pUSART->ISR & USART_ISR_TXE_TXFNF)); //Wait until the TX Empty bit is one
 
+  // If I got here, I'm clear to send a byte
   // Write the data to USART_TDR (USART_TDR (RM::33.8.13))
-
+  pUSART->TDR = data; //TDR is only one byte
 }
 
-// generic non-blocking RxByte function
+// generic non-blocking RxByte function. My version will return
+// the number of characters read (right now, 0 or 1)
 int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
 {
-
+  //See if there is something to read:
+  if (pUSART->ISR & USART_ISR_RXNE_RXFNE)
+  {
+    //Store my new byte
+    *pData = pUSART->RDR;
+    return 1;
+  }
   return 0;
 }
