@@ -6,7 +6,8 @@
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
-  _GPIO_ClockEnable(GPIOA);
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__, 
+    "Port unavailable", utieHang);;
 
   // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
   RCC->APBENR1 |= RCC_APBENR1_USART2EN;
@@ -15,13 +16,18 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
   _GPIO_SetPinAlternateFunction(GPIOA, 2, 1);
   _GPIO_SetPinAlternateFunction(GPIOA, 3, 1);
 
-  // Turn on the transmitter and receiver for the USART (USART_CR1 (RM::33.8.1))
-  USART2->CR1 |= USART_CR1_TE | USART_CR1_RE;
+  // Ensure the device is off before fooling with the baud rate (this prevents baud
+  // barf and spurious transmissions when changing baud)
+  USART2->CR1 &= ~USART_CR1_UE;
 
   // Set the BAUD rate for the UART, using 10x fixed point arithmetic conversion 
   // with the provided bus rate and desired BAUD rate in the calculation. (USART_BRR (RM::33.8.5))
   USART2->BRR = ((bus_rate * 10l / baud_rate) + 5l ) / 10l; //Round up division.
-  
+
+  // Turn on the transmitter and receiver for the USART (USART_CR1 (RM::33.8.1))
+  // This should start up at the correct baud rate and transmitting idle when started
+  USART2->CR1 |= USART_CR1_TE | USART_CR1_RE;
+
   // Turn on the USART (USART_CR1 (RM::33.8.1)) (must be done after configuration) 
   USART2->CR1 |= USART_CR1_UE;
 }

@@ -98,16 +98,16 @@ int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, 
   if (PinNumber > 7) // Use High Register
   {
     //Clear my three bits. Note Pin 8 is offset 0, hence the -8
-    pPort->AFR[1] &= ~(0b111 << (PinNumber - 8)*3); //3-bit fields
+    pPort->AFR[1] &= ~(0xF << (PinNumber - 8)*4); //4-bit fields
     //Write my desired Function number
-    pPort->AFR[1] |= FunctionNumber << (PinNumber - 8)*3;
+    pPort->AFR[1] |= FunctionNumber << (PinNumber - 8)*4;
   }
   else //Low register. Tiny bit easier.
   {
     //Clear my three bits.
-    pPort->AFR[0] &= ~(0b111 << PinNumber*3); //3-bit fields
+    pPort->AFR[0] &= ~(0xF << PinNumber*4); //3-bit fields
     //Write my desired Function number
-    pPort->AFR[0] |= FunctionNumber << PinNumber*3;
+    pPort->AFR[0] |= FunctionNumber << PinNumber*4;
   }
 
   //Finally, turn on the pin with the alternate function enabled
