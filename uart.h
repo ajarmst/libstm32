@@ -14,6 +14,18 @@
 
 #include "stm32g0xx.h"
 
+#define _USART_COLS 80
+#define _USART_ROWS 24
+#define _USART_BUFFSIZE 255
+
+typedef enum
+{
+  _USART_RX_ENFORCE_ANY,    // permit any printable character
+  _USART_RX_ENFORCE_DIGIT,  // permit only 0-9
+  _USART_RX_ENFORCE_HEX     // permit only 0-9,a-f,A-F
+} _USART_RX_ENFORCE;
+
+
 // non-generic version of port init
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate);
@@ -39,13 +51,6 @@ void _USART_ClearScreen (USART_TypeDef * pUSART);
 
 // generic version of RxByte (blocking)
 unsigned char _USART_RxByteB (USART_TypeDef * pUSART);
-
-typedef enum
-{
-  _USART_RX_ENFORCE_ANY,    // permit any printable character
-  _USART_RX_ENFORCE_DIGIT,  // permit only 0-9
-  _USART_RX_ENFORCE_HEX     // permit only 0-9,a-f,A-F
-} _USART_RX_ENFORCE;
 
 // advanced:
 // input up to (iBufferLength - 1) characters from the terminal

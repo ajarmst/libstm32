@@ -1,5 +1,6 @@
-#include "usart.h"
+#include "uart.h"
 #include "gpio.h"
+#include <stdio.h>
 
 // non-generic version of port init
 // NOTE: assumes USART2 on PA2/PA3
@@ -63,25 +64,43 @@ int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
 
 void _USART_TxString (USART_TypeDef * pUSART, char * pStr)
 {
+  //Sanity Check
+  if(!pUSART || !pStr) //Got sent an invalid pointer (0)
+    return; 
   //Iterate over non-NUL characters at pStr, using TxByte
   //When a NUL character is found (could be first) return
+  while(*pStr) //Until we have a null (0) character (end of string)
+    {
+      _USART_TxByte(pUSART, *pStr);
+      ++pStr; //Go to next character in string. (Pointer arithmetic)
+    }
 }
 
+//Remember, VT100 are 1-based, not zero based
 void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
 {
+  char szBuffer[_USART_BUFFSIZE]={0}; //Array of chars for string
   //You may do limited error checking on iCol/iRow
+  if (iCol > _USART_COLS || iRow > _USART_ROWS) return; //Invalid row or col
   //Format an escape sequence based on \x1b[R;CH using sprintf
+  //Sequence: move to row, column: <ESC>[<row>;<col>H
+  sprintf(szBuffer, "\x1b[%d;%dH", iRow, iCol);
   //Send the formatted string to the USART with Tx_String
+  _USART_TxString(USART2, szBuffer);
 }
 
 void _USART_TxStringXY (USART_TypeDef * pUSART, int iCol, int iRow, char * pStr)
 {
   //Use the GotoXY and TxString functions to build this function.
+  _USART_GotoXY(pUSART, iCol, iRow);
+  _USART_TxString(pUSART, pStr);
 }
 
 void _USART_ClearScreen (USART_TypeDef * pUSART)
 {
   //Use the \x1b[2J and \x1b[H escape sequences to clear the screen and go home.
+  _USART_TxString(pUSART,"\x1b[2J"); //Clear screen
+  _USART_TxString(pUSART,"\x1b[H"); //Cursor to home (1,1)
 }
 
 unsigned char _USART_RxByteB (USART_TypeDef * pUSART)
