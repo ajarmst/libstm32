@@ -55,5 +55,60 @@ int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
     *pData = pUSART->RDR;
     return 1;
   }
+  else if(pUSART->ISR & USART_ISR_ORE) //Overrun Error
+    //Clear the Overrun Error (dropping lost bytes)
+    pUSART->ICR |= USART_ICR_ORECF;
   return 0;
 }
+
+void _USART_TxString (USART_TypeDef * pUSART, char * pStr)
+{
+  //Iterate over non-NUL characters at pStr, using TxByte
+  //When a NUL character is found (could be first) return
+}
+
+void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
+{
+  //You may do limited error checking on iCol/iRow
+  //Format an escape sequence based on \x1b[R;CH using sprintf
+  //Send the formatted string to the USART with Tx_String
+}
+
+void _USART_TxStringXY (USART_TypeDef * pUSART, int iCol, int iRow, char * pStr)
+{
+  //Use the GotoXY and TxString functions to build this function.
+}
+
+void _USART_ClearScreen (USART_TypeDef * pUSART)
+{
+  //Use the \x1b[2J and \x1b[H escape sequences to clear the screen and go home.
+}
+
+unsigned char _USART_RxByteB (USART_TypeDef * pUSART)
+{
+  //Block waiting for USART_ISR_RXNE_RXFNE to set
+  //Return the value RDR
+  return 0;
+}
+
+int _USART_RxString (USART_TypeDef * pUSART, unsigned char * pTargetBuffer, unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType)
+{
+  //If the target buffer is NULL or the buffer length is < 1, return 0
+  //While the target index (starts at 0) is less than the buffer length - 1:
+  //Block waiting for a character from the terminal
+  //If the character is ‘backspace’ (consult ASCII table), backup the target 
+      //index (if possible, and echo the backspace character to the terminal
+  //If the character is ‘enter’, set the current buffer target to NUL and 
+      //return the target position
+  //Depending on the enforcement type, if the character is valid, set the 
+      //current buffer target to the received character, echo it, and advance 
+      //the target position.
+  //If the target position equals the buffer length - 1, set the target buffer 
+      //at the target position to NUL (or just blindly set the last buffer position
+      //to NUL).
+  //Return the target position
+  return 0;
+}
+
+
+

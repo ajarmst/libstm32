@@ -1,95 +1,114 @@
-#include "uart.h"
-#include "gpio.h" //For the pin enable and alternate function stuff
-
-// non-generic version of port init
-// NOTE: assumes USART1 on PA9/PA10
-void _USART_Init_USART1 (long bus_rate, long baud_rate)
-{
-    long brr = 0; // The value that will one day be in the baud rate register
-    //You want to use a pin, you have to turn on a clock
-    //but I already have a perfectly good function for that...
-    _GPIO_ClockEnable(GPIOA); //my SetPinAlt...already does this, but...
-
-    //Turn on alternate function mode, with alternate function AF1 for
-    //both pins (see notes for Port A alternate functions by pin)
-    _GPIO_SetPinAlternateFunction(GPIOA, 9, 0b001u);
-    _GPIO_SetPinAlternateFunction(GPIOA, 10, 0b001u);
-
-    //Now set the baud rate, using an old trick for rounding rather than truncating
-    //without having to use floating point
-    brr = ((bus_rate * 10 / baud_rate) + 5) / 10;
-}
+#include "usart.h"
+#include "gpio.h"
 
 // non-generic version of port init
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
-    //You want to use a pin, you have to turn on a clock
-    //but I already have a perfectly good function for that...
-    _GPIO_ClockEnable(GPIOA); //my SetPinAlt...already does this, but...
-    //Also start the USART2-specific clock 
-    RCC->APBENR1 |= RCC_APBENR1_USART2EN;   // Enable USART2 clock
+  // Ensure that the port clock is turned on for GPIOA
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__, 
+    "Port unavailable", utieHang);;
 
-    //Turn on alternate function mode, with alternate function AF1 for
-    //both pins (see notes for Port A alternate functions)
-    _GPIO_SetPinAlternateFunction(GPIOA, 2, 0b001u);
-    _GPIO_SetPinAlternateFunction(GPIOA, 3, 0b001u);
+  // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
+  RCC->APBENR1 |= RCC_APBENR1_USART2EN;
 
-    //Now set the baud rate, using an old trick for rounding rather than truncating
-    //without having to use floating point (baud rate is base 10, so round on tenths)
-    USART2->BRR = ((bus_rate * 10ul / baud_rate) + 5ul) / 10ul;
+  // Set pins PA2 and PA3 to alternate function 1 (DS::P40)
+  _GPIO_SetPinAlternateFunction(GPIOA, 2, 1);
+  _GPIO_SetPinAlternateFunction(GPIOA, 3, 1);
 
-    //Turn on the transmitter and receiver for UART2, as well as device itself.
-    USART2->CR1 |= USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
+  // Ensure the device is off before fooling with the baud rate (this prevents baud
+  // barf and spurious transmissions when changing baud)
+  USART2->CR1 &= ~USART_CR1_UE;
+
+  // Set the BAUD rate for the UART, using 10x fixed point arithmetic conversion 
+  // with the provided bus rate and desired BAUD rate in the calculation. (USART_BRR (RM::33.8.5))
+  USART2->BRR = ((bus_rate * 10l / baud_rate) + 5l ) / 10l; //Round up division.
+
+  // Turn on the transmitter and receiver for the USART (USART_CR1 (RM::33.8.1))
+  // This should start up at the correct baud rate and transmitting idle when started
+  USART2->CR1 |= USART_CR1_TE | USART_CR1_RE;
+
+  // Turn on the USART (USART_CR1 (RM::33.8.1)) (must be done after configuration) 
+  USART2->CR1 |= USART_CR1_UE;
 }
 
 // generic blocking TxByte function
-// (i.e. 'Send this character as soon as you are able')
 void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
 {
-    //Block until I'm allowed to send
-    
+  // Wait for the TXFNF flag of USART_ISR to set (USART_ISR (RM::33.8.9)). 
+  // Note: the TXFNF register name is odd in the derivative file!
+  while(!(pUSART->ISR & USART_ISR_TXE_TXFNF)); //Wait until the TX Empty bit is one
 
+  // If I got here, I'm clear to send a byte
+  // Write the data to USART_TDR (USART_TDR (RM::33.8.13))
+  pUSART->TDR = data; //TDR is only one byte
 }
 
-// generic non-blocking RxByte function
-// (i.e. 'Go see if there's a character there, and come back if not.')
+// generic non-blocking RxByte function. My version will return
+// the number of characters read (right now, 0 or 1)
 int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
 {
-  return urteSuccess;
+  //See if there is something to read:
+  if (pUSART->ISR & USART_ISR_RXNE_RXFNE)
+  {
+    //Store my new byte
+    *pData = pUSART->RDR;
+    return 1;
+  }
+  else if(pUSART->ISR & USART_ISR_ORE) //Overrun Error
+    //Clear the Overrun Error (dropping lost bytes)
+    pUSART->ICR |= USART_ICR_ORECF;
+  return 0;
 }
 
-//////////////////////////////////////////////////////////////////////
-// AJA's Interface
-//////////////////////////////////////////////////////////////////////
-
-
-int urtInit(USART_TypeDef* pUSART, urtBaud baud, urtDirection direct, int interupt)
+void _USART_TxString (USART_TypeDef * pUSART, char * pStr)
 {
-  
-  return urteSuccess;
+  //Iterate over non-NUL characters at pStr, using TxByte
+  //When a NUL character is found (could be first) return
 }
 
-int urtSendByte(USART_TypeDef* pUSART, byte const* b)
+void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
 {
-  
-  return urteSuccess;
+  //You may do limited error checking on iCol/iRow
+  //Format an escape sequence based on \x1b[R;CH using sprintf
+  //Send the formatted string to the USART with Tx_String
 }
 
-int urtRecvByte(USART_TypeDef* pUSART, byte* pb)
+void _USART_TxStringXY (USART_TypeDef * pUSART, int iCol, int iRow, char * pStr)
 {
-  
-  return urteSuccess;
+  //Use the GotoXY and TxString functions to build this function.
 }
 
-int urtSendString(USART_TypeDef* pUSART, char const * sz)
+void _USART_ClearScreen (USART_TypeDef * pUSART)
 {
-  
-  return urteSuccess;
+  //Use the \x1b[2J and \x1b[H escape sequences to clear the screen and go home.
 }
 
-int urtRecvString(USART_TypeDef* pUSART, char * sz, int buff_size)
+unsigned char _USART_RxByteB (USART_TypeDef * pUSART)
 {
-  
-  return urteSuccess;
+  //Block waiting for USART_ISR_RXNE_RXFNE to set
+  //Return the value RDR
+  return 0;
 }
+
+int _USART_RxString (USART_TypeDef * pUSART, unsigned char * pTargetBuffer, unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType)
+{
+  //If the target buffer is NULL or the buffer length is < 1, return 0
+  //While the target index (starts at 0) is less than the buffer length - 1:
+  //Block waiting for a character from the terminal
+  //If the character is ‘backspace’ (consult ASCII table), backup the target 
+      //index (if possible, and echo the backspace character to the terminal
+  //If the character is ‘enter’, set the current buffer target to NUL and 
+      //return the target position
+  //Depending on the enforcement type, if the character is valid, set the 
+      //current buffer target to the received character, echo it, and advance 
+      //the target position.
+  //If the target position equals the buffer length - 1, set the target buffer 
+      //at the target position to NUL (or just blindly set the last buffer position
+      //to NUL).
+  //Return the target position
+  return 0;
+}
+
+
+
