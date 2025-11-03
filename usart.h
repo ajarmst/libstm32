@@ -14,6 +14,10 @@
 
 #include "stm32g0xx.h"
 
+#define _USART_BUFFSIZE 256
+#define _USART_ROWS 28
+#define _USART_COLS 80
+
 // non-generic version of port init
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate);

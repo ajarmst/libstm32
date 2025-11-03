@@ -1,5 +1,6 @@
 #include "usart.h"
 #include "gpio.h"
+#include <stdio.h>
 
 // non-generic version of port init
 // NOTE: assumes USART2 on PA2/PA3
