@@ -64,26 +64,25 @@ int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
 
 void _USART_TxString (USART_TypeDef * pUSART, char * pStr)
 {
-  /*
   //Iterate over non-NUL characters at pStr, using TxByte
   //When a NUL character is found (could be first) return
   //Smoke test/sanity check
   if(!pUSART || !pStr) return; //I got passed an invalid pointer
 
   //Standard string-walk
-  while(*pStr)
+  while(*pStr) //Until I am pointing to the NUL at the end
   {
     //Process character
     _USART_TxByte(pUSART, *pStr);
     pStr++; //Go to next character
   }
-  */
   //One-Liner version.  Muwhahahah.
-  if(pUSART && pStr) while (*pStr) _USART_TxByte(pUSART, *(pStr++));
+  //if(pUSART && pStr) while (*pStr) _USART_TxByte(pUSART, *(pStr++));
 }
 
 void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
 {
+  //Need a buffer--in C, you are responsible for your own memory
   char szBuffer[_USART_BUFFSIZE] = {0};
   //You may do limited error checking on iCol/iRow
   if (iCol < 0  || iCol > _USART_COLS || iRow < 0 || iRow > _USART_COLS)
