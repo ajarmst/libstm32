@@ -1,5 +1,6 @@
 #include "usart.h"
 #include "gpio.h"
+#include <ctype.h>
 #include <stdio.h>
 
 // non-generic version of port init
@@ -34,7 +35,7 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
 }
 
 // generic blocking TxByte function
-void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
+void _USART_TxByte (USART_TypeDef * pUSART, char data)
 {
   // Wait for the TXFNF flag of USART_ISR to set (USART_ISR (RM::33.8.9)). 
   // Note: the TXFNF register name is odd in the derivative file!
@@ -47,7 +48,7 @@ void _USART_TxByte (USART_TypeDef * pUSART, unsigned char data)
 
 // generic non-blocking RxByte function. My version will return
 // the number of characters read (right now, 0 or 1)
-int _USART_RxByte (USART_TypeDef * pUSART, unsigned char * pData)
+int _USART_RxByte (USART_TypeDef * pUSART, char * pData)
 {
   //See if there is something to read:
   if (pUSART->ISR & USART_ISR_RXNE_RXFNE)
@@ -95,40 +96,121 @@ void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
 
 void _USART_TxStringXY (USART_TypeDef * pUSART, int iCol, int iRow, char * pStr)
 {
+  //Simple call to each function in turn.
   _USART_GotoXY(pUSART, iCol, iRow);
   _USART_TxString(pUSART, pStr);
-
 }
 
 void _USART_ClearScreen (USART_TypeDef * pUSART)
 {
   //Use the \x1b[2J and \x1b[H escape sequences to clear the screen and go home.
+  _USART_TxString(pUSART,"\x1b[2J"); //Clear screen
+  _USART_TxString(pUSART,"\x1b[H"); //Cursor to home (1,1)
 }
 
-unsigned char _USART_RxByteB (USART_TypeDef * pUSART)
+char _USART_RxByteB (USART_TypeDef * pUSART)
 {
+  //Error check. I could wait a long time if I get into overflow
+  if(pUSART->ISR & USART_ISR_ORE) //Overrun Error
+    //Clear the Overrun Error (dropping lost bytes)
+    pUSART->ICR |= USART_ICR_ORECF;
   //Block waiting for USART_ISR_RXNE_RXFNE to set
+  while(!(pUSART->ISR & USART_ISR_RXNE_RXFNE));
   //Return the value RDR
-  return 0;
+  return pUSART->RDR;
 }
 
-int _USART_RxString (USART_TypeDef * pUSART, unsigned char * pTargetBuffer, unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType)
+int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer, 
+                      unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType)
 {
+  char c = 0; //Scratch character for storing input from usart.
+  char* p = 0; // This is a pointer I will use to keep track of where I am in the string
   //If the target buffer is NULL or the buffer length is < 1, return 0
+  //Check inputs (sanity check)
+  if(!pUSART || !pTargetBuffer || iBufferLength < 1) return 0;
+
+  //Make my pointer point to the beginning of the buffer
+  //I could just move pTargetBuffer around, but I like keeping the reference
+  //to the beginning of the buffer when doing anything complicated.
+  p = pTargetBuffer; 
+
   //While the target index (starts at 0) is less than the buffer length - 1:
-  //Block waiting for a character from the terminal
-  //If the character is ‘backspace’ (consult ASCII table), backup the target 
+  while(p - pTargetBuffer < iBufferLength - 1) // p-pTargetBuffer is distance from begin
+  {
+    //Block waiting for a character from the terminal
+    c = _USART_RxByteB(pUSART);
+    //If the character is ‘backspace’ (consult ASCII table), backup the target 
       //index (if possible, and echo the backspace character to the terminal
-  //If the character is ‘enter’, set the current buffer target to NUL and 
+    if(c ==0x08 || c==0x7f) // Backspace or delete
+    {
+      //I want to delete the previous character, so just move my pointer back
+      p--;
+      // But, p cannot be before the buffer, so check:
+      if(p < pTargetBuffer) p = pTargetBuffer;
+      //If I'm not at the beginning, send the "backspace" to the buffer:
+      else _USART_TxByte(pUSART, 0x08);
+    }
+    //If the character is ‘enter’, set the current buffer target to NUL and 
       //return the target position
-  //Depending on the enforcement type, if the character is valid, set the 
+    else if(c == 13) //13 is CR, 10 IS LF, you may need to test what your terminal sends
+    {
+      //Ok, we're done here, put a null at the end of the string
+      *p = 0;
+      //Echo the enter back
+      _USART_TxByte(pUSART, c);
+      //Return how many characters we accepted
+      return p - pTargetBuffer;
+    }
+    //Depending on the enforcement type, if the character is valid, set the 
       //current buffer target to the received character, echo it, and advance 
       //the target position.
-  //If the target position equals the buffer length - 1, set the target buffer 
+    //If I got here, handle the character
+    switch(EnforceType)
+    {
+      case _USART_RX_ENFORCE_DIGIT:  // permit only 0-9
+        if (c >= '0' && c <= '9') //This is a keeper, otherwise ignore
+        {
+          *p = c; //Store c in the current buffer location
+          p++; //Advance to next buffer location.
+          //Echo the character back
+          _USART_TxByte(pUSART, c);
+        }
+      break;
+     
+      case  _USART_RX_ENFORCE_HEX:    // permit only 0-9,a-f,A-F
+        //I don't feel like writing that, so I'm going to use the libraries
+        //<ctype.h> gives us the delightful isxdigit:
+        if(isxdigit(c))
+        {
+          *p = c; //Store c in the current buffer location
+          p++; //Advance to next buffer location.
+          //Echo the character back
+          _USART_TxByte(pUSART, c);
+        }
+      break;
+      
+      case _USART_RX_ENFORCE_ANY:    // permit any printable character
+      default: //Assume "Any" if I get something I don't understand
+        //<ctype.h> to the rescue again
+        if(isprint(c))
+        {
+          *p = c; //Store c in the current buffer location
+          p++; //Advance to next buffer location.
+          //Echo the character back
+          _USART_TxByte(pUSART, c);
+        }
+    } 
+    //If the target position equals the buffer length - 1, set the target buffer 
       //at the target position to NUL (or just blindly set the last buffer position
       //to NUL).
+    //I'll always just do this right before I return.  It's not a problem to have 
+    //multiple nulls (the first one is the one the counts), and this makes sure that
+    //I don't ever return a string without a null
+  }
+  //Write terminating null, just in case
+  pTargetBuffer[iBufferLength-1] = 0;
   //Return the target position
-  return 0;
+  return p-pTargetBuffer; //Which is, of course, the length of the string.
 }
 
 
