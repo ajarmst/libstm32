@@ -18,7 +18,7 @@ int stkInit(uint freq)
 
   //Set the clock rate (this will give you approx freq ticks per second)
   //i.e. freq is frequency of ticks in hertz.
-
+  //SystemCoreClock should be kept up to date by other parts of the system.
   SysTick->LOAD = (SystemCoreClock / freq - 1U) & 0xFFFFFF; // Set reload value (24-bit)
   SysTick->VAL = 0; // Clear current value
   SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | // Use processor clock

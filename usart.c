@@ -8,7 +8,7 @@
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
- if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__, 
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__,
     "Port unavailable", utieHang);;
 
   // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
@@ -22,7 +22,7 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
   // barf and spurious transmissions when changing baud)
   USART2->CR1 &= ~USART_CR1_UE;
 
-  // Set the BAUD rate for the UART, using 10x fixed point arithmetic conversion 
+  // Set the BAUD rate for the UART, using 10x fixed point arithmetic conversion
   // with the provided bus rate and desired BAUD rate in the calculation. (USART_BRR (RM::33.8.5))
   USART2->BRR = ((bus_rate * 10l / baud_rate) + 5l ) / 10l; //Round up division.
 
@@ -30,14 +30,14 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
   // This should start up at the correct baud rate and transmitting idle when started
   USART2->CR1 |= USART_CR1_TE | USART_CR1_RE;
 
-  // Turn on the USART (USART_CR1 (RM::33.8.1)) (must be done after configuration) 
+  // Turn on the USART (USART_CR1 (RM::33.8.1)) (must be done after configuration)
   USART2->CR1 |= USART_CR1_UE;
 }
 
 // generic blocking TxByte function
 void _USART_TxByte (USART_TypeDef * pUSART, char data)
 {
-  // Wait for the TXFNF flag of USART_ISR to set (USART_ISR (RM::33.8.9)). 
+  // Wait for the TXFNF flag of USART_ISR to set (USART_ISR (RM::33.8.9)).
   // Note: the TXFNF register name is odd in the derivative file!
   while(!(pUSART->ISR & USART_ISR_TXE_TXFNF)); //Wait until the TX Empty bit is one
 
@@ -120,8 +120,8 @@ char _USART_RxByteB (USART_TypeDef * pUSART)
   return pUSART->RDR;
 }
 
-int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer, 
-                      unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType)
+int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
+                    unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType)
 {
   char c = 0; //Scratch character for storing input from usart.
   char* p = 0; // This is a pointer I will use to keep track of where I am in the string
@@ -132,86 +132,83 @@ int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
   //Make my pointer point to the beginning of the buffer
   //I could just move pTargetBuffer around, but I like keeping the reference
   //to the beginning of the buffer when doing anything complicated.
-  p = pTargetBuffer; 
+  p = pTargetBuffer;
 
   //While the target index (starts at 0) is less than the buffer length - 1:
   while(p - pTargetBuffer < iBufferLength - 1) // p-pTargetBuffer is distance from begin
-  {
-    //Block waiting for a character from the terminal
-    c = _USART_RxByteB(pUSART);
-    //If the character is ‘backspace’ (consult ASCII table), backup the target 
+    {
+      //Block waiting for a character from the terminal
+      c = _USART_RxByteB(pUSART);
+      //If the character is ‘backspace’ (consult ASCII table), backup the target
       //index (if possible, and echo the backspace character to the terminal
-    if(c ==0x08 || c==0x7f) // Backspace or delete
-    {
-      //I want to delete the previous character, so just move my pointer back
-      p--;
-      // But, p cannot be before the buffer, so check:
-      if(p < pTargetBuffer) p = pTargetBuffer;
-      //If I'm not at the beginning, send the "backspace" to the buffer:
-      else _USART_TxByte(pUSART, 0x08);
-    }
-    //If the character is ‘enter’, set the current buffer target to NUL and 
-      //return the target position
-    else if(c == 13) //13 is CR, 10 IS LF, you may need to test what your terminal sends
-    {
-      //Ok, we're done here, put a null at the end of the string
-      *p = 0;
-      //Echo the enter back
-      _USART_TxByte(pUSART, c);
-      //Return how many characters we accepted
-      return p - pTargetBuffer;
-    }
-    //Depending on the enforcement type, if the character is valid, set the 
-      //current buffer target to the received character, echo it, and advance 
+      if(c ==0x08 || c==0x7f) // Backspace or delete
+        {
+          //I want to delete the previous character, so just move my pointer back
+          p--;
+          // But, p cannot be before the buffer, so check:
+          if(p < pTargetBuffer) p = pTargetBuffer;
+            //If I'm not at the beginning, send the "backspace" to the buffer:
+          else _USART_TxByte(pUSART, 0x08);
+        }
+        //If the character is ‘enter’, set the current buffer target to NUL and
+        //return the target position
+      else if(c == 13) //13 is CR, 10 IS LF, you may need to test what your terminal sends
+        {
+          //Ok, we're done here, put a null at the end of the string
+          *p = 0;
+          //Echo the enter back
+          _USART_TxByte(pUSART, c);
+          //Return how many characters we accepted
+          return p - pTargetBuffer;
+        }
+      //Depending on the enforcement type, if the character is valid, set the
+      //current buffer target to the received character, echo it, and advance
       //the target position.
-    //If I got here, handle the character
-    switch(EnforceType)
-    {
-      case _USART_RX_ENFORCE_DIGIT:  // permit only 0-9
-        if (c >= '0' && c <= '9') //This is a keeper, otherwise ignore
+      //If I got here, handle the character
+      switch(EnforceType)
         {
-          *p = c; //Store c in the current buffer location
-          p++; //Advance to next buffer location.
-          //Echo the character back
-          _USART_TxByte(pUSART, c);
+        case _USART_RX_ENFORCE_DIGIT:  // permit only 0-9
+          if (c >= '0' && c <= '9') //This is a keeper, otherwise ignore
+            {
+              *p = c; //Store c in the current buffer location
+              p++; //Advance to next buffer location.
+              //Echo the character back
+              _USART_TxByte(pUSART, c);
+            }
+          break;
+
+        case  _USART_RX_ENFORCE_HEX:    // permit only 0-9,a-f,A-F
+          //I don't feel like writing that, so I'm going to use the libraries
+          //<ctype.h> gives us the delightful isxdigit:
+          if(isxdigit(c))
+            {
+              *p = c; //Store c in the current buffer location
+              p++; //Advance to next buffer location.
+              //Echo the character back
+              _USART_TxByte(pUSART, c);
+            }
+          break;
+
+        case _USART_RX_ENFORCE_ANY:    // permit any printable character
+        default: //Assume "Any" if I get something I don't understand
+          //<ctype.h> to the rescue again
+          if(isprint(c))
+            {
+              *p = c; //Store c in the current buffer location
+              p++; //Advance to next buffer location.
+              //Echo the character back
+              _USART_TxByte(pUSART, c);
+            }
         }
-      break;
-     
-      case  _USART_RX_ENFORCE_HEX:    // permit only 0-9,a-f,A-F
-        //I don't feel like writing that, so I'm going to use the libraries
-        //<ctype.h> gives us the delightful isxdigit:
-        if(isxdigit(c))
-        {
-          *p = c; //Store c in the current buffer location
-          p++; //Advance to next buffer location.
-          //Echo the character back
-          _USART_TxByte(pUSART, c);
-        }
-      break;
-      
-      case _USART_RX_ENFORCE_ANY:    // permit any printable character
-      default: //Assume "Any" if I get something I don't understand
-        //<ctype.h> to the rescue again
-        if(isprint(c))
-        {
-          *p = c; //Store c in the current buffer location
-          p++; //Advance to next buffer location.
-          //Echo the character back
-          _USART_TxByte(pUSART, c);
-        }
-    } 
-    //If the target position equals the buffer length - 1, set the target buffer 
+      //If the target position equals the buffer length - 1, set the target buffer
       //at the target position to NUL (or just blindly set the last buffer position
       //to NUL).
-    //I'll always just do this right before I return.  It's not a problem to have 
-    //multiple nulls (the first one is the one the counts), and this makes sure that
-    //I don't ever return a string without a null
-  }
+      //I'll always just do this right before I return.  It's not a problem to have
+      //multiple nulls (the first one is the one the counts), and this makes sure that
+      //I don't ever return a string without a null
+    }
   //Write terminating null, just in case
   pTargetBuffer[iBufferLength-1] = 0;
   //Return the target position
   return p-pTargetBuffer; //Which is, of course, the length of the string.
 }
-
-
-

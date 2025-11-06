@@ -13,6 +13,7 @@
 // always include your own header
 #include "gpio.h"
 #include "util.h"
+#include <ctype.h>
 #include <string.h>
 
 ///////////////////////////////////////////////////////////////////////
@@ -136,6 +137,12 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber)
 /** Externs declared in header **/
 //TODO: This is NUCLEO32-G031K8 specific. Add headers for NUCLEO devices?
 const gpiPin gpiUserLed = {GPIOC, 6};
+//Keep track of which systick server slot the waveform server is occupying
+//initialized to -1, it's also an indicator if waveforms is running.
+int gpigWaveformSystickSlot = -1;
+
+//Set of waveforms that can be served.
+gpiWaveform gpigWaveforms[gpiWFSLOTS] = {{{NULL,0},0,0,""}};
 
 /** Function Definitions, as promised in the header **/
 
@@ -280,10 +287,12 @@ int gpiDo(gpiPin gp, gpiAction act)
   return gpiRead(gp);
 }
 
-int gpiWaveForm(gpiPin gp, char const * const szWave)
+//Useful for stepping through a bitbang waveform as part of a timed loop,
+//one step per loop.  Because uses a static, only good for one wave
+//on one pin, but doesn't need timers and interrupts and stuff.
+//If you need more than one, I'd go with the waveform server
+int gpiWaveformStep(gpiPin gp, char const * const szWave)
 {
-  //FIXME: Need slots to keep our single static from getting
-  //tripped up by multiple pins.  On string, one static per pin.
   static int count = 0;
 
   if (count >= strlen(szWave)) count = 0; //Past the end, start over
@@ -296,3 +305,108 @@ int gpiWaveForm(gpiPin gp, char const * const szWave)
   return (count++);
 }
 
+//Initialize the waveform server by registering it with my systick server
+//period is integral number of systick ticks per wave tick, typically 1 
+//(or a wave tick per 1 systick).  Waveform event rate is a multiple of systick
+int gpiWaveformInit(uint period)
+{
+  //If systick ain't started, let's start it with a 1 ms period
+  if (!stkgTickFreq) stkInit(1000); //1 kHz == 1ms period
+  //Now, we just register our server with systick, to fire every period ticks:
+  //  this returns the slot my server is running in, a -ve in there means not running
+  gpigWaveformSystickSlot = stkRegisterEvent(gpiWaveformServer, 0, period);
+  return gpieSuccess;
+}
+
+//Add a waveform to the server
+//Assumes pin already set up as output!
+int gpiRegisterWaveform(gpiPin gp, uint period, char const * szWave)
+{
+  int slotNumber = 0;
+
+  //Is there a thing that can run this?
+  if(gpigWaveformSystickSlot < 0) // Never initialized, or an error
+    return utiError(gpieErrNoWaveformServer, __PRETTY_FUNCTION__, 
+        "Waveform server not registered with systick.", utieReturn);
+    
+  //Do I even need a a slot? 
+  if(!szWave || !period) // Nothing to do with these
+    return utiError(gpieErrInvalidArguments, __PRETTY_FUNCTION__, 
+        "Invalid waveform or period specification.", utieReturn);
+
+  //Find the first available slot
+  while(slotNumber < stkSLOTS && stkgEvents[slotNumber].pd) slotNumber++;
+  if (slotNumber >= stkSLOTS) return utiError(gpieErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
+      "No Waveform slots available.", utieReturn);
+
+  //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)
+  //Can't just assign, because string.
+  gpigWaveforms[slotNumber].pin = gp;
+  gpigWaveforms[slotNumber].period = period;
+  gpigWaveforms[slotNumber].index = 0; //Start with the first value
+  strncpy(gpigWaveforms[slotNumber].szWave,szWave,gpiWFBUFFSIZE);
+
+  return slotNumber;
+}
+
+//My systick service
+//val is currently ignored.  The function signature for systick events allows
+//an argument that I don't currently need.
+//Algorithm here is simple.  Iterate throught the waveforms (with non-zero periods)
+//if the period is an even divisor of the current number of waveform events, do
+//the next one.
+
+int gpiWaveformServer(int val)
+{
+  //Uses a hex value to count down up to n iterations.  So, ending in B would mean cyle 11 times
+  static int count = 0; //To keep track of how many cycles we've been through
+  for(int i = 0; i < gpiWFSLOTS; ++i)
+  {
+    if(gpigWaveforms[i].period &&  //If period is 0, means ignore
+       !(count % gpigWaveforms[i].period) && //Time to do an event
+       gpigWaveforms[i].szWave[0] && // There has to be at least one char in string
+       !isxdigit(gpigWaveforms[i].szWave[0])) //The first character isn't a counter
+      {
+        //Handle special characters at the index point
+        switch(gpigWaveforms[i].szWave[gpigWaveforms[i].index])
+        {
+          case 0: // I hit the end of the string! Go back to the beginning
+            gpigWaveforms[i].index = 0;
+            break;
+
+          case '0': case 'X': //We're done.  Stop here
+            gpigWaveforms[i].index = 0;
+            gpigWaveforms[i].period = 0; //Shut off
+            break;
+
+          case '1' : case '2' : case '3' : case '4' : //Just decrement this value and repeat
+          case '5' : case '6' : case '7' : case '8' : 
+          case '9' : case 'b' : case 'B' :
+          case 'c' : case 'C' : case 'd' : case 'D' :
+          case 'e' : case 'E' : case 'f' : case 'F' :  
+            gpigWaveforms[i].szWave[gpigWaveforms[i].index]--; //decrement ascii;
+            gpigWaveforms[i].index = 0; //Repeat
+            break; 
+
+          case 'a' : case 'A' : //This particular one doesn't decrement correctly in ascii
+            gpigWaveforms[i].szWave[gpigWaveforms[i].index] = '9'; //decrement ascii;
+            gpigWaveforms[i].index = 0; //Repeat
+            
+          default: //Do nothing
+        }         
+        //Make sure I didn't just shut this one off
+        if(gpigWaveforms[i].period)
+        {
+          //Check the character at my current index to see if the pin should go hi or lo
+          if(gpigWaveforms[i].szWave[gpigWaveforms[i].index] == '_') //low
+            gpiDo(gpigWaveforms[i].pin,gpieClear);
+          else //high
+            gpiDo(gpigWaveforms[i].pin,gpieSet);
+          gpigWaveforms[i].index++; //next part of wave
+        }
+      }
+  }
+  //Increment my count
+  count++;
+  return gpieSuccess;
+}

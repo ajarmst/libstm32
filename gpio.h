@@ -14,7 +14,7 @@
 
 #include <stm32g031xx.h>
 #include "util.h"
-
+#include "systick.h" //For waveform server
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -56,6 +56,10 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber);
 // AJA's Interface
 ///////////////////////////////////////////////////////////////////////
 
+/** Constants **/
+#define gpiWFBUFFSIZE 256 //Max number of segments of a waveform
+#define gpiWFSLOTS 10 //Number of discrete waveform slots for server
+
 /** Type Definitions **/
 
 //I pretty much always need an enumeration for error handling
@@ -64,7 +68,10 @@ typedef enum
   gpieSuccess = 0,
   gpieErrClock = -2,
   gpieErrPinMode = -3,
-  gpieErrPinAction = -4
+  gpieErrPinAction = -4,
+  gpieErrInvalidArguments = -5,
+  gpieErrNoSlotsAvailable = -6,
+  gpieErrNoWaveformServer = -7
 } gpiRetVal;
 
 
@@ -127,10 +134,25 @@ typedef enum
   gpieAF7 = 0b0111
 } gpiAltFunc;
 
+//One waveform, served asyncronously using systick.
+typedef struct
+{
+  gpiPin pin; //Which pin
+  int period; //Scale - 1 means one systick count per element
+  int index; //where is it on its waveform (which character is next?)
+  char szWave[gpiWFBUFFSIZE]; //elements: _ is low, anything (but 0) is high
+} gpiWaveform;
 
 /** Global variables (even constants) defined in the .c file **/
 //TODO: Should this be ported over to a NUCLEO board specific header?
 extern const gpiPin gpiUserLed;
+
+//Keep track of which systick server slot the waveform server is occupying
+//initialized to -1, it's also an indicator if waveforms is running.
+extern int gpigWaveformSystickSlot;
+
+//Set of waveforms that can be served.
+extern gpiWaveform gpigWaveforms[gpiWFSLOTS];
   
 /** Function Declarations **/
 
@@ -143,10 +165,24 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd,
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
 
+//Find out the current state of a pin (input or output)
 int gpiRead(gpiPin gp);
 
 //Iterate through a string, one character per call, and set a pin according to the character (_ is low - is high).
+//Every time you call this, it will do the next character's state (high or low), then wrap
+//Call this inside a timed loop to generate a waveform that can change state each tick
 //DOES NOT INITIALIZE PORT
-int gpiWaveForm(gpiPin gp, char const * const szWave);
+int gpiWaveformStep(gpiPin gp, char const * const szWave);
+
+//Initialize the waveform server by registering it with my systick server
+//period is integral number of systick ticks per wave tick, typically 1 
+//(or a wave tick per 1 systick).  Waveform event rate is a multiple of systick
+int gpiWaveformInit(uint period);
+
+//Add a waveform to the server
+int gpiRegisterWaveform(gpiPin gp, uint period, char const * szWave);
+
+//My systick service
+int gpiWaveformServer(int val);
 
 #endif
