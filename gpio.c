@@ -29,7 +29,7 @@ int _GPIO_ClockEnable (GPIO_TypeDef * pPort)
   else if (pPort == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
   else if (pPort == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
   else return utiError(gpieErrClock, __PRETTY_FUNCTION__, 
-    "Port unavailable", utieHang);
+    "Port unavailable", utieErrSOS|utieErrHang);
   return gpieSuccess;
 }
 
@@ -38,7 +38,8 @@ int _GPIO_PinToggle (GPIO_TypeDef * pPort, int PinNumber)
 {
   // Validate that the port pin is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
-    return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, "Invalid Pin Number", utieHang);
+    return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, 
+      "Invalid Pin Number", utieErrSOS|utieErrHang);
   
   // Use the ODR register of the provided port to toggle the pin state (XOR operation)
   pPort->ODR ^= OMASK(PinNumber);
@@ -51,7 +52,8 @@ int _GPIO_PinSet (GPIO_TypeDef * pPort, int PinNumber)
 {
   // Validate that the port pin is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
-    return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, "Invalid Pin Number", utieHang);
+    return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, 
+      "Invalid Pin Number", utieErrSOS|utieErrHang);
   
   // Use the BSRR register of the provided port to set the pin
   pPort->BSRR |= OMASK(PinNumber);
@@ -64,7 +66,8 @@ int _GPIO_PinClear (GPIO_TypeDef * pPort, int PinNumber)
 {
   // Validate that the port pin is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
-    return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, "Invalid Pin Number", utieHang);
+    return utiError(gpieErrPinAction, __PRETTY_FUNCTION__, 
+      "Invalid Pin Number", utieErrSOS|utieErrHang);
   
   // Use the BSRR register of the provided port to clear the pin
   pPort->BRR |= OMASK(PinNumber); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
@@ -77,7 +80,8 @@ int _GPIO_SetPinMode (GPIO_TypeDef * pPort, int PinNumber, _GPIO_PinMode mode)
 {
   //Ensure that the Port Clock is up
   if (_GPIO_ClockEnable(pPort)) //An error will return non-zero.
-    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__, "Failed to start port clock.", utieHang);
+    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__, 
+      "Failed to start port clock.", utieErrSOS|utieErrHang);
   //Clear the mode bits
   pPort->MODER &= ~(0b11u << (2 * PinNumber)); //MODER fields are 2 bits
   //Insert the 2-bit pattern encoded in my mode enum
@@ -85,14 +89,17 @@ int _GPIO_SetPinMode (GPIO_TypeDef * pPort, int PinNumber, _GPIO_PinMode mode)
   return gpieSuccess;
 }
 
-int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, unsigned int FunctionNumber)
+int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber, 
+                                    unsigned int FunctionNumber)
 {
   //enforce that the pin number is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
-    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__, "Invalid Pin Number", utieHang);
+    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__, 
+      "Invalid Pin Number", utieErrSOS|utieErrHang);
   //enforce that the alternate function number is valid (0-7)
   if (FunctionNumber < 0 | FunctionNumber > 7) 
-    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__, "Invalid Function Number", utieHang);
+    return utiError(gpieErrPinMode, __PRETTY_FUNCTION__, 
+      "Invalid Function Number", utieErrSOS|utieErrHang);
   //power up the port clock for the desired port (optional (could be managed by caller))
   _GPIO_ClockEnable(pPort);
   //set the AFR register for the desired alternate function
@@ -154,7 +161,7 @@ int gpiStartClock(gpiPin gp)
   else if (gp.Port == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
   else if (gp.Port == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
   else return utiError(gpieErrClock, __PRETTY_FUNCTION__, 
-      "Port unavailable", utieHang);
+      "Port unavailable", utieErrSOS|utieErrHang);
   return gpieSuccess;
 }
  
@@ -166,7 +173,7 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
  // Validate that the port pin is valid (0-15)
   if (gp.Pin < 0 | gp.Pin  > 15) 
     utiError(gpieErrPinAction, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utieHang);
+      "Invalid Pin Number", utieErrSOS|utieErrHang);
   
   //Start the clock (not an issue if it's already started).
   gpiStartClock(gp);
@@ -205,7 +212,7 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
       //First, make sure the function number is sane
       if (altFunc < 0 | altFunc > 7) 
         utiError(gpieErrPinMode, __PRETTY_FUNCTION__, 
-          "Invalid Function Number", utieHang);
+          "Invalid Function Number", utieErrSOS|utieErrHang);
       //If we got here, we should be good.
       
       //set the AFR register for the desired alternate function
@@ -254,7 +261,7 @@ int gpiRead(gpiPin gp)
       break;
     default:
       return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
-        "Attempt to read from a non-digital pin", utieHang);
+        "Attempt to read from a non-digital pin", utieErrSOS|utieErrHang);
   }
   return gpieSuccess; //Shouldn't happen.
 }
@@ -266,7 +273,7 @@ int gpiDo(gpiPin gp, gpiAction act)
   int mode = (gp.Port->MODER & OMASK2(gp.Pin)) >> gp.Pin*2;
   if(mode != gpieOutput)
     return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
-        "Attempt to affect a non-digital output pin", utieHang);
+        "Attempt to affect a non-digital output pin", utieErrSOS|utieErrHang);
   //If I got here, I have an output pin I can manipulate
   switch(act)
   {
@@ -327,17 +334,17 @@ int gpiRegisterWaveform(gpiPin gp, uint period, char const * szWave)
   //Is there a thing that can run this?
   if(gpigWaveformSystickSlot < 0) // Never initialized, or an error
     return utiError(gpieErrNoWaveformServer, __PRETTY_FUNCTION__, 
-        "Waveform server not registered with systick.", utieReturn);
+        "Waveform server not registered with systick.", utieErrReturn);
     
   //Do I even need a a slot? 
   if(!szWave || !period) // Nothing to do with these
     return utiError(gpieErrInvalidArguments, __PRETTY_FUNCTION__, 
-        "Invalid waveform or period specification.", utieReturn);
+        "Invalid waveform or period specification.", utieErrReturn);
 
   //Find the first available slot
   while(slotNumber < stkSLOTS && stkgEvents[slotNumber].pd) slotNumber++;
   if (slotNumber >= stkSLOTS) return utiError(gpieErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
-      "No Waveform slots available.", utieReturn);
+      "No Waveform slots available.", utieErrReturn);
 
   //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)
   //Can't just assign, because string.
