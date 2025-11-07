@@ -59,11 +59,15 @@ typedef enum
   utieLogError
 } utiLogType;
 
-//Different ways to handle an error;
+//Different ways to handle an error
+//Using bit flags to allow multiple handlers.
 typedef enum
 {
-  utieHang,
-  utieReturn
+  utieErrReturn = 0, //This is my default, will always return unless hang
+  utieErrHang = 1,
+  utieErrSOS = 2,
+  utieErrUSART = 4,
+  utieErr7Seg = 8
 } utiErrorHandler;
 
 int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
