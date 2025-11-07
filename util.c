@@ -38,8 +38,8 @@ int utiError(int errNumber, char const * const szUnit,
 
     switch(handler)
     {
-      case utieHang: for (;;); break; // Stay here till the stars go out
-      case utieReturn: return errNumber; // Return err message to caller
+      case utieErrHang: for (;;); break; // Stay here till the stars go out
+      case utieErrReturn: return errNumber; // Return err message to caller
       default: return errNumber;
     }
     return errNumber;
