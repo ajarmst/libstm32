@@ -1,5 +1,6 @@
 #include "systick.h"
 #include "util.h"
+#include <stddef.h> //For NULL
 
 //Externs declared in the header
 volatile uint32_t stkgCount = 0;
@@ -40,12 +41,12 @@ int stkRegisterEvent(stkFunc func, int arg, uint period)
     //Do I even need a a slot? 
     if(!func || !period) // Nothing to do with these
       return utiError(stkeErrInvalidArguments, __PRETTY_FUNCTION__, 
-          "Invalid function or period specification.", utieReturn);
+          "Invalid function or period specification.", utieErrReturn);
 
     //Find the first available slot
     while(slotNumber < stkSLOTS && stkgEvents[slotNumber].pd) slotNumber++;
     if (slotNumber >= stkSLOTS) return utiError(stkeErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
-          "No SysTick slots available.", utieReturn);
+          "No SysTick slots available.", utieErrReturn);
 
     //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)
     stkgEvents[slotNumber] = (stkEvent){func,arg,period};
@@ -53,6 +54,7 @@ int stkRegisterEvent(stkFunc func, int arg, uint period)
     return slotNumber;
 }
 
+//Systick interrupt handler, which marshalls calls to registered functions.
 void SysTick_Handler(void)
 {
     for(int i=0 ; i < stkSLOTS ; ++i)
