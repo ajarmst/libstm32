@@ -14,7 +14,6 @@
 
 #include <stm32g031xx.h>
 #include <stdint.h>
-#include <string.h> //For NULL, maybe SUCCESS
 
 /** Macros **/
 #define utiNOPSMS 1145//NOPs per ms (empirical)
@@ -35,7 +34,7 @@
 //4-bit fields
 #define OMASK4(fld) (15u << 4*(fld))
 #define AMASK4(fld) (~(OMASK4(fld)))
-#define VMASK4(fls,val) ((val) << (4*(fld)))
+#define VMASK4(fld,val) ((val) << (4*(fld)))
 
 /** Type Definitions **/
 
