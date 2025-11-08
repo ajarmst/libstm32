@@ -3,6 +3,10 @@
 #include <ctype.h>
 #include <stdio.h>
 
+///////////////////////////////////////////////////////////////////////
+// CMPE2150 - 1251 Standard Interface
+///////////////////////////////////////////////////////////////////////
+
 // non-generic version of port init
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
@@ -32,6 +36,9 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
 
   // Turn on the USART (USART_CR1 (RM::33.8.1)) (must be done after configuration)
   USART2->CR1 |= USART_CR1_UE;
+
+  //This is for AJ's libraries, but for compatibility, update the system usart baud
+  urtSysBaud = baud_rate;
 }
 
 // generic blocking TxByte function
@@ -211,4 +218,55 @@ int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
   pTargetBuffer[iBufferLength-1] = 0;
   //Return the target position
   return p-pTargetBuffer; //Which is, of course, the length of the string.
+}
+
+///////////////////////////////////////////////////////////////////////
+// AJA's Interface
+///////////////////////////////////////////////////////////////////////
+
+
+long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
+
+//Initialize usart to baud
+int urtInit(USART_TypeDef * usart, urtBaud baud, int options)
+{
+
+
+  if (usart == urtSys) // Oooh, this is the special one
+    urtSysBaud = baud;
+  return urteSuccess;
+}
+
+//Send one byte to usart (blocks)
+int urtTxByte(USART_TypeDef * usart, char val)
+{
+
+  return urteSuccess;
+}
+
+//Send string to usart (blocks)
+int urtTxSz(USART_TypeDef * usart, char const * szVal)
+{
+  
+  return 0;
+}
+
+//Non-blocking recieve byte 
+char urtRxByte(USART_TypeDef * usart)
+{
+  
+  return 0;
+}
+
+//Blocking recieve byte
+char urtRxByteB(USART_TypeDef * usart)
+{
+
+  return 0;
+}
+
+//Recieve filtered string
+int urtRxSz(USART_TypeDef * usart, char * szBuffer, urtFilter filter)
+{
+  return 0;
 }

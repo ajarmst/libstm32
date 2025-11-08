@@ -9,10 +9,14 @@
 // 
 ///////////////////////////////////////////////////////////////////////
 
-#ifndef _USART_Lib
-#define _USART_Lib
+#ifndef USARTH
+#define USARTH
 
 #include "stm32g0xx.h"
+
+///////////////////////////////////////////////////////////////////////
+// CMPE2150 - 1251 Standard Interface
+///////////////////////////////////////////////////////////////////////
 
 #define _USART_BUFFSIZE 256
 #define _USART_ROWS 28
@@ -61,5 +65,65 @@ char _USART_RxByteB (USART_TypeDef * pUSART);
 // enforce type will limit character entry to specified values
 int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType);
 
+
+///////////////////////////////////////////////////////////////////////
+// AJA's Interface
+///////////////////////////////////////////////////////////////////////
+
+#define urtBUFFSIZE 256
+#define urtROWS 28
+#define urtCOLS 80
+
+#define ESC "\x1b"
+#define urtCURSOR(row, col) ESC "[" #row ";" #col "H"
+#define urtCOLOUR(clr) ESC "[" #clr "m"
+#define urtRESET ESC "[0m"
+#define urtHOME ESC "[2J" ESC "[H"
+
+#define urtBLACK   30
+#define urtRED     31
+#define urtGREEN   32
+#define urtYELLOW  33
+#define urtBLUE    34
+#define urtMAGENTA 35
+#define urtCYAN    36
+#define urtWHITE   37
+
+typedef enum
+{
+  urteSuccess = 0
+} urtRetVal;
+
+typedef enum
+{
+  urte9600 = 9600l,
+  urte14400 = 14400l,
+  urte19200 = 19200l,
+  urte38400 = 38400l,
+  urte115200 = 115200l
+} urtBaud;
+
+typedef enum
+{
+  urtTx = 1,
+  urtRx = 2,
+  urtDuplex = 3,
+  urtControl=4,
+  urtAll=7
+} urtOptions;
+
+//Returns true iff char matches criteria
+typedef int (*urtFilter)(char);
+
+// Store the baud of the system usart
+extern USART_TypeDef * urtSys;
+extern long urtSysBaud; //Also useful as an indicator that it has been started
+
+int urtInit(USART_TypeDef * usart, urtBaud baud, int options); //Initialize usart to baud
+int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks)
+int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
+char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 
+char urtRxByteB(USART_TypeDef * usart); //Blocking recieve byte
+int urtRxSz(USART_TypeDef * usart, char * szBuffer, urtFilter filter); //Recieve filtered string
 
 #endif
