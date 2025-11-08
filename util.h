@@ -72,7 +72,7 @@ typedef enum
 int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
 int utiNOPs(int nops); //Basic busy-wait delay, microsec(ish) scale.
 int utiError(int errNumber, char const * const szUnit, 
-              char const * const szMessage, utiErrorHandler handler); //Error handler
+              char const * const szMessage, int handlers); //Error handler
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage); //Logging facility
 
