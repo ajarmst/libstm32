@@ -59,6 +59,15 @@ typedef enum
   utieLogError
 } utiLogType;
 
+//Different places to send Log messages
+//Bit flags so multiple paths possible
+typedef enum
+{
+  utieChanNone = 0, //Default is do nothing
+  utieChanConsole = 1,
+  utieChanUSART = 2
+} utiLogChannel;
+
 //Different ways to handle an error
 //Using bit flags to allow multiple handlers.
 typedef enum
@@ -70,11 +79,20 @@ typedef enum
   utieErr7Seg = 8
 } utiErrorHandler;
 
+//Default Handlers, specified in .c somewhere.
+extern int utiDfltErrHandler;
+extern int utiDfltLogChannel;
+
 int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
 int utiNOPs(int nops); //Basic busy-wait delay, microsec(ish) scale.
+
+//Error handling and logging.
 int utiError(int errNumber, char const * const szUnit, 
               char const * const szMessage, int handlers); //Error handler
+//Quick, concise error handler (macro to allow use of __func__)
+#define utiQERROR(i,sz) utiError(i,__func__,sz,utiDfltErrHandler)
+
 int utiLog(utiLogType type, char const * const szUnit, 
-              char const * const szMessage); //Logging facility
+              char const * const szMessage, int channels); //Logging facility
 
 #endif

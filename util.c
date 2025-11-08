@@ -12,6 +12,10 @@
 #include "util.h"
 #include <stdio.h> 
 
+//Default handlers, used for Q macros, my own calls
+int utiDfltErrHandler = utieErrSOS | utieErrHang;
+int utiDfltLogChannel = utieChanConsole | utieChanUSART;
+
 //Basic busy-wait delay.
 int utiDelay(int ms) 
 { 
@@ -46,11 +50,18 @@ int utiError(int errNumber, char const * const szUnit,
 //Logging messages to console
 //TODO: Update to use varargs to allow a sprintf interface
 int utiLog(utiLogType type, char const * const szUnit, 
-              char const * const szMessage)
+              char const * const szMessage, int channels)
 {
     static uint logCount = 0;
-    printf("Log Event %d (Type %d):\n\tFrom: %s\n\tMess: %s\n", logCount++,
-              type, szUnit, szMessage);
+
+    //Escape early if no log channel
+    //TODO:Right now, this doesn't increment the logCount. Correct?
+    if(!channels) return utieSuccess;
+
+    if(channels | utieChanConsole) //Debug console, use terse messaging
+      printf("%d(%d):%s:%s\n", logCount, type, szUnit, szMessage);
+
+    logCount++;
     return type;
 }
 
