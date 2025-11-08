@@ -273,7 +273,7 @@ int gpiDo(gpiPin gp, gpiAction act)
   int mode = (gp.Port->MODER & OMASK2(gp.Pin)) >> gp.Pin*2;
   if(mode != gpieOutput)
     return utiError(gpieErrPinMode, __PRETTY_FUNCTION__,
-        "Attempt to affect a non-digital output pin", utieErrSOS|utieErrHang);
+        "Attempt to write to a non-digital output pin", utieErrSOS|utieErrHang);
   //If I got here, I have an output pin I can manipulate
   switch(act)
   {
@@ -378,7 +378,7 @@ int gpiWaveformServer(int val)
         switch(gpigWaveforms[i].szWave[gpigWaveforms[i].index])
         {
           case 0: // I hit the end of the string! Go back to the beginning
-            gpigWaveforms[i].index = 0;
+            gpigWaveforms[i].index = 0; //Repeat wave
             break;
 
           case '0': case 'X': //We're done.  Stop here
@@ -392,14 +392,16 @@ int gpiWaveformServer(int val)
           case 'c' : case 'C' : case 'd' : case 'D' :
           case 'e' : case 'E' : case 'f' : case 'F' :  
             gpigWaveforms[i].szWave[gpigWaveforms[i].index]--; //decrement ascii;
-            gpigWaveforms[i].index = 0; //Repeat
+            gpigWaveforms[i].index = 0; //Repeat wave
             break; 
 
           case 'a' : case 'A' : //This particular one doesn't decrement correctly in ascii
             gpigWaveforms[i].szWave[gpigWaveforms[i].index] = '9'; //decrement ascii;
-            gpigWaveforms[i].index = 0; //Repeat
-            
+            gpigWaveforms[i].index = 0; //Repeat wave
+            break;
+
           default: //Do nothing
+            break;
         }         
         //Make sure I didn't just shut this one off
         if(gpigWaveforms[i].period)
