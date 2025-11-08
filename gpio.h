@@ -145,7 +145,7 @@ typedef struct
 
 /** Global variables (even constants) defined in the .c file **/
 //TODO: Should this be ported over to a NUCLEO board specific header?
-extern const gpiPin gpiUserLed;
+extern gpiPin gpiUserLed;
 
 //Keep track of which systick server slot the waveform server is occupying
 //initialized to -1, it's also an indicator if waveforms is running.

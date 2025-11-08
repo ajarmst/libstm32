@@ -142,8 +142,7 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber)
 ///////////////////////////////////////////////////////////////////////
 
 /** Externs declared in header **/
-//TODO: This is NUCLEO32-G031K8 specific. Add headers for NUCLEO devices?
-const gpiPin gpiUserLed = {GPIOC, 6};
+
 //Keep track of which systick server slot the waveform server is occupying
 //initialized to -1, it's also an indicator if waveforms is running.
 int gpigWaveformSystickSlot = -1;
