@@ -16,7 +16,8 @@
 #include <stdint.h>
 
 /** Macros **/
-#define utiNOPSMS 1145//NOPs per ms (empirical)
+#define utiNOPSMS 1145 //NOPs per ms (empirical)
+#define utiBUFFSIZE 256 
 
 //Function macros for generating masks
 //1-bit fields
