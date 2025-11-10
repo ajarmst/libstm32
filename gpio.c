@@ -294,21 +294,27 @@ int gpiDo(gpiPin gp, gpiAction act)
 }
 
 //Useful for stepping through a bitbang waveform as part of a timed loop,
-//one step per loop.  Because uses a static, only good for one wave
-//on one pin, but doesn't need timers and interrupts and stuff.
-//If you need more than one, I'd go with the waveform server
-int gpiWaveformStep(gpiPin gp, char const * const szWave)
+//one step per loop. Does not require the use of timers and interrupts, 
+//but requires you to manage your own state (original version used a 
+//static, but that shared state meant I could only have one waveform
+//This version accepts the index of the one to set, and returns the 
+//index of the next one.
+int gpiWaveformStep(int index, gpiPin gp, char const * const szWave)
 {
-  static int count = 0;
+  if (index >= strlen(szWave)) index = 0; //Past the end, start over
 
-  if (count >= strlen(szWave)) count = 0; //Past the end, start over
-
-  if (szWave[count] == '_')
-    gpiDo(gp, gpieClear);
-  else if (szWave[count] == '-')
-    gpiDo(gp, gpieSet);
-
-  return (count++);
+  switch(szWave[index])
+  {
+    case '_':
+      gpiDo(gp, gpieClear);
+      break;
+    case '-' : case '^' : case '=' :
+      gpiDo(gp, gpieSet);
+      break;
+    default: //Do nothing
+      break;
+  }
+  return (index++);
 }
 
 //Initialize the waveform server by registering it with my systick server

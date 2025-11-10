@@ -168,11 +168,13 @@ int gpiDo(gpiPin gp, gpiAction act);
 //Find out the current state of a pin (input or output)
 int gpiRead(gpiPin gp);
 
-//Iterate through a string, one character per call, and set a pin according to the character (_ is low - is high).
-//Every time you call this, it will do the next character's state (high or low), then wrap
+//Iterate through a string, one character per call, and set a pin according to the character 
+//(_ is low -,=,^ are all high).
+//Every time you call this, it will do the index aracter's state (high or low), then wrap
+//returns the next index value.  Should automatically wrap to first if you pass the null back
 //Call this inside a timed loop to generate a waveform that can change state each tick
 //DOES NOT INITIALIZE PORT
-int gpiWaveformStep(gpiPin gp, char const * const szWave);
+int gpiWaveformStep(int index, gpiPin gp, char const * const szWave);
 
 //Initialize the waveform server by registering it with my systick server
 //period is integral number of systick ticks per wave tick, typically 1 
@@ -182,7 +184,7 @@ int gpiWaveformInit(uint period);
 //Add a waveform to the server
 int gpiRegisterWaveform(gpiPin gp, uint period, char const * szWave);
 
-//My systick service
+//My systick service, added to the systick server with freq 1.
 int gpiWaveformServer(int val);
 
 #endif
