@@ -12,7 +12,7 @@
 #ifndef USARTH
 #define USARTH
 
-#include "stm32g0xx.h"
+#include "gpio.h"
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -78,7 +78,8 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 #define urtCURSOR(row, col) ESC "[" #row ";" #col "H"
 #define urtCOLOUR(clr) ESC "[" #clr "m"
 #define urtRESET ESC "[0m"
-#define urtHOME ESC "[2J" ESC "[H"
+#define urtHOME ESC "[H"
+#define urtCLS ESC "[2J" ESC "[H"
 
 #define urtBLACK   30
 #define urtRED     31
@@ -91,7 +92,8 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 
 typedef enum
 {
-  urteSuccess = 0
+  urteSuccess = 0,
+  urteInitializationError = -1
 } urtRetVal;
 
 typedef enum
@@ -103,23 +105,51 @@ typedef enum
   urte115200 = 115200l
 } urtBaud;
 
+//Bitflags with combinations. Allows us
+//to simply test for bits at 1,2,4 to see
+//which combos of TX,RX,{CTS + RTS}
 typedef enum
 {
+  urtDisabled = 0, //Tells system to shut off the pins?
   urtTx = 1,
   urtRx = 2,
-  urtDuplex = 3,
-  urtControl=4,
-  urtAll=7
+  urtDuplex = 3, //Tx and Rx
+  urtCTS = 4,
+  urtRTS = 8,
+  urtControl = 12, //CTS and RTS (both)
+  urtFull = 15 //all four
 } urtOptions;
+
+//Structure to store which gpiPins map to 
+//USART device connections. Declared in hardware
+//specific headers. Null in USART indicates no such
+//USART.  Null in gpiPin.port indicates that pin not
+//supported this USART. Theoretically, all the information
+//to bare-metal bring a generic USART1 or USART2 up on
+//that particular hardware.
+typedef struct
+{
+  USART_TypeDef* USART;
+  int altFunc; //Alternate function number
+  gpiPin Tx;
+  gpiPin Rx;
+  gpiPin CTS;
+  gpiPin RTS;
+} urtPortMap;
 
 //Returns true iff char matches criteria
 typedef int (*urtFilter)(char);
 
-// Store the baud of the system usart
-extern USART_TypeDef * urtSys;
-extern long urtSysBaud; //Also useful as an indicator that it has been started
+//The system USART port 
+extern urtPortMap urtSysPort;
+//others may get defined in hardware headers
 
-int urtInit(USART_TypeDef * usart, urtBaud baud, int options); //Initialize usart to baud
+//Pointer to the system USART(the one connected to the USB port, in general)
+//used as a shorthand after configured using above.
+//A null would mean no such USART available 
+extern USART_TypeDef * urtSys;
+
+USART_TypeDef * urtInit(urtPortMap const * port, urtBaud baud, int options); //Initialize usart to baud
 int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks)
 int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
 char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 
