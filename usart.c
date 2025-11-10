@@ -36,9 +36,6 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
 
   // Turn on the USART (USART_CR1 (RM::33.8.1)) (must be done after configuration)
   USART2->CR1 |= USART_CR1_UE;
-
-  //This is for AJ's libraries, but for compatibility, update the system usart baud
-  urtSysBaud = baud_rate;
 }
 
 // generic blocking TxByte function
@@ -228,13 +225,25 @@ int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
 long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
 
 //Initialize usart to baud
-int urtInit(USART_TypeDef * usart, urtBaud baud, int options)
+
+//FIXME: What happens if called twice with different options?
+//       (Real scenario, maybe my hardware code started up the
+//        system USART, and now I want to reconfigure.)
+//Fix?: Pins that are found to be already configured for THIS
+//USART (easy enough to check if already at that AF) are set to
+//Analog mode if they are not set in this configuration. Null
+//pins in the configuration ignored, of course.  Getting a zero
+//configuration means disable all pins registered for that USART.
+USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
 {
-
-
-  if (usart == urtSys) // Oooh, this is the special one
-    urtSysBaud = baud;
-  return urteSuccess;
+  USART_TypeDef * usart = port?port->USART:NULL;
+  if(!usart) 
+  {
+    utiError(urteInitializationError,__PRETTY_FUNCTION__, 
+      "Invalid USART port", utiDfltErrHandler);
+    return NULL;
+  }
+  return usart;
 }
 
 //Send one byte to usart (blocks)
