@@ -12,10 +12,6 @@
 #include "util.h"
 #include <stdio.h> 
 
-//Default handlers, used for Q macros, my own calls
-int utiDfltErrHandler = utieErrSOS | utieErrHang;
-int utiDfltLogChannel = utieChanConsole | utieChanUSART;
-
 //Basic busy-wait delay.
 int utiDelay(int ms) 
 { 
