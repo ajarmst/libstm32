@@ -53,6 +53,7 @@ typedef enum
 //Different types of Log messages
 typedef enum
 {
+  utieLogQuick,
   utieLogMessage,
   utieLogEvent,
   utieLogWarning,
@@ -94,5 +95,7 @@ int utiError(int errNumber, char const * const szUnit,
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility
+//Quick, concise log handler (macro to allow use of __func__)
+#define utiQLOG(sz) utiLog(utieLogQuick,__func__,sz,utiDfltLogChannel)
 
 #endif
