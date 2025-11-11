@@ -37,6 +37,7 @@ int nucInit(void)
   //Initialize System USART
   if ((urtSys = urtInit(&urtSysPort,urte38400,urteDuplex)))//Check for null return
     utiQLOG("Initialized System USART to 38400 baud...");
+  //Start Proof of Life: 50 ms 
 
   return 0;
 }
