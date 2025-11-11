@@ -327,32 +327,45 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
 //Send one byte to usart (blocks)
 int urtTxByte(USART_TypeDef * usart, char val)
 {
-
+  //Block waiting for the buffer to clear
+  //effectively waiting for not full to be false == empty
+  while(!(usart->ISR & USART_ISR_TXE_TXFNF));
+  //If I got here, I'm good to send, so do so
+  usart->TDR = val;
   return urteSuccess;
 }
 
 //Send string to usart (blocks)
+//TODO: Consider if worth returning number of characters transmitted.
 int urtTxSz(USART_TypeDef * usart, char const * szVal)
 {
-  
-  return 0;
+  //First, sanity check.
+  if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
+  if (!szVal) return utiQERROR(urteErrInvalidArgument, "Null input string.");
+  //This is just iterating through the string calling urTxByte
+  while(*szVal) urtTxByte(usart, *(szVal++));
+  return utieSuccess;
 }
 
-//Non-blocking recieve byte 
+//Non-blocking recieve single byte 
 char urtRxByte(USART_TypeDef * usart)
 {
+  //First, sanity check.
+  if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
   
-  return 0;
+  return utieSuccess;
 }
 
-//Blocking recieve byte
+//Blocking recieve single byte
 char urtRxByteB(USART_TypeDef * usart)
 {
 
   return 0;
 }
 
-//Recieve filtered string
+//Recieve filtered string (blocking)
+//Filter is an int (*) (char) that returns true if character is to be accepted
+//<ctype.h> is full of useful examples.
 int urtRxSz(USART_TypeDef * usart, char * szBuffer, urtFilter filter)
 {
   return 0;
