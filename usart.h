@@ -130,7 +130,8 @@ typedef enum
 //USART.  Null in gpiPin.port indicates that pin not
 //supported this USART. Theoretically, all the information
 //to bare-metal bring a generic USART1 or USART2 up on
-//that particular hardware.
+//that particular hardware (Except clock, for now)
+//TODO: Add register, bit for starting clock?
 typedef struct
 {
   USART_TypeDef* USART;

@@ -266,8 +266,12 @@ long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
 //Analog mode if they are not set in this configuration. Null
 //pins in the configuration ignored, of course.  Getting a zero
 //configuration means disable all pins registered for that USART.
+//NOPE: Do I really want to be disabling pins I'm not using? What
+//if something else is?  For now, this function only changes to USART,
+//not away to something else (like disabled)
 USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
 {
+  //First check that I got passed the basics
   USART_TypeDef * usart = port?port->USART:NULL;
   if(!usart) 
   {
@@ -275,6 +279,48 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
       "Invalid USART port", utiDfltErrHandler);
     return NULL;
   }
+  //TODO: Break this out into a (possibly harware-specific) "start clock" and 
+  //"stop clock" function.  Maybe with registers paired with bitmasks indexed by device.
+  //Start the appropriate USART clock (doesn't matter if we repeat this)
+  if(usart == USART1) // this one is usually special
+    RCC->APBENR2 |= RCC_APBENR2_USART1EN;
+  else if (usart == USART2)
+    RCC->APBENR1 |= RCC_APBENR1_USART2EN;
+  else
+  {
+    utiError(urteInitializationError,__PRETTY_FUNCTION__, 
+      "Invalid USART port", utiDfltErrHandler);
+    return NULL;
+  }
+  //If I got here, I have a port and a clock.  Time to enable some pins, based
+  //on the bitflags in options
+  if (options | urteTx && port->Tx.Port) //Pin exists and want it enabled
+   gpiALTERNATE(port->Tx,port->altFunc);
+  if (options | urteRx && port->Rx.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port->Rx,port->altFunc);
+  if (options | urteCTS && port->CTS.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port->CTS,port->altFunc);
+  if (options | urteRTS && port->RTS.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port->RTS,port->altFunc);
+  //TODO: What other settings need to be adjusted to enable CTS, RTS?
+  //(This really just expects Tx, Rx to be used for now.
+    
+  //All right.  Time to set up the USART itself. First, shut it off.
+  usart->CR1 &= ~USART_CR1_UE;
+
+  //Set the baud rate using a round by tenths trick:
+  //SystemCoreClock should be being maintained in hertz
+  usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
+  
+  //Turn on the expected functionality
+  if (options | urteTx && port->Tx.Port) usart->CR1 |= USART_CR1_TE;
+  if (options | urteRx && port->Rx.Port) usart->CR1 |= USART_CR1_RE;
+  if (options | urteCTS && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
+  if (options | urteRTS && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
+
+  //Finally, turn on the port
+  usart->CR1 |= USART_CR1_UE;
+
   return usart;
 }
 
