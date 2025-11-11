@@ -13,6 +13,7 @@
 #define USARTH
 
 #include "gpio.h"
+#include <stddef.h>
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -161,6 +162,6 @@ int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks
 int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
 char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 
 char urtRxByteB(USART_TypeDef * usart); //Blocking recieve byte
-int urtRxSz(USART_TypeDef * usart, char * szBuffer, urtFilter filter); //Recieve filtered string
+int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
 
 #endif

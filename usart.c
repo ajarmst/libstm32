@@ -350,23 +350,52 @@ int urtTxSz(USART_TypeDef * usart, char const * szVal)
 //Non-blocking recieve single byte 
 char urtRxByte(USART_TypeDef * usart)
 {
+  //TODO: Evaluate how to manage return values and errors
   //First, sanity check.
   if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
-  
-  return utieSuccess;
+  //Is my isart in a valid state?
+  if (usart->ICR & USART_ISR_ORE) //Overflow error that needs clearing
+    usart->ICR |= USART_ICR_ORECF; // Clear it
+  //Now, check if there's anything waiting to be read
+  if(usart->ISR & USART_ISR_RXNE_RXFNE) //Not empty == full when only one byte
+    return usart->RDR; //Reading this should clear the flag
+  return 0; //Means no character recieved, error cleared or nothing incoming instead.
 }
 
 //Blocking recieve single byte
 char urtRxByteB(USART_TypeDef * usart)
 {
-
-  return 0;
+  //Really quite similar to urtRxByte, save instead of bailing if the buffer
+  //doesn't have a character, wait until it doesn't. This one shouldn't return 0
+  //very often.
+  //First, we're going to error check, because if we don't clear any existing
+  //overrun error we're going to end up waitng until the stars go out
+  if(usart->ISR & USART_ISR_ORE) //See? Overrun error
+    usart->ICR |= USART_ICR_ORECF; //Clear it 
+  //Now, wait for something to come in...
+  while(!(usart->ISR & USART_ISR_RXNE_RXFNE)); //Wait until the Not empty is set
+  return usart->RDR; //Send the thing we got 
 }
 
 //Recieve filtered string (blocking)
 //Filter is an int (*) (char) that returns true if character is to be accepted
 //<ctype.h> is full of useful examples.
-int urtRxSz(USART_TypeDef * usart, char * szBuffer, urtFilter filter)
+int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter)
 {
+  //This is, of course, blocking.  It also has some unique rules
+  //(1) If the other end sends a carriage return or linefeed or null, or if we have
+  //    used up the alloted buffer space, the string is is terminated at the 
+  //    insertion point and returned. One of these is our typical exit condition.
+  //    A carriage return/linefeed pair is echoed back to the other end.
+  //(2) If the other end sends a backspace or delete, the preceding character is 
+  //    deleted and the insertion point moved back one (but never past the beginning
+  //    of the buffer).  A backspace (8) is echoed back.
+  //(3) If some other character is received, it is checked against the filter
+  //    function.  If the filter function returns true, the character is 
+  //    (a) added to the buffer and the insertion point advanced
+  //    (b) the character is echoed back.
+  //    Otherwise, the character is ignored and not echoed. In the special case
+  //    of a NULL filter function, any character (except the line termination, 
+  //    backspace special characters described above) is accepted.
   return 0;
 }
