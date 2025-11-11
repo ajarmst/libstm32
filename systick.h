@@ -25,9 +25,9 @@ typedef int(*stkFunc)(int);
 //Struct to contain the information needed to run a periodic
 //function call (accepting one argument, every pd systick events
 typedef struct{
-  stkFunc func;
-  int arg;
-  uint pd;
+  stkFunc func; //The function to call
+  int arg; //The argument to send it
+  uint pd; //The period repetition (every pd ticks, typically 1ms ticks)
 } stkEvent; // Represents a systick event 
 
 extern volatile uint32_t stkgCount; //stk Tick Counter
