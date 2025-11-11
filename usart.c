@@ -318,7 +318,7 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
   if (options | urteCTS && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
   if (options | urteRTS && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
 
-  //Finally, turn on the port
+  //Finally, turn the port back on
   usart->CR1 |= USART_CR1_UE;
 
   return usart;
