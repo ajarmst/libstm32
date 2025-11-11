@@ -114,14 +114,14 @@ typedef enum
 //which combos of TX,RX,{CTS + RTS}
 typedef enum
 {
-  urtDisabled = 0, //Tells system to shut off the pins?
-  urtTx = 1,
-  urtRx = 2,
-  urtDuplex = 3, //Tx and Rx
-  urtCTS = 4,
-  urtRTS = 8,
-  urtControl = 12, //CTS and RTS (both)
-  urtFull = 15 //all four
+  urteDisabled = 0, //Tells system to shut off the pins?
+  urteTx = 1,
+  urteRx = 2,
+  urteDuplex = 3, //Tx and Rx
+  urteCTS = 4,
+  urteRTS = 8,
+  urteControl = 12, //CTS and RTS (both)
+  urteFull = 15 //all four
 } urtOptions;
 
 //Structure to store which gpiPins map to 

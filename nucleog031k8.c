@@ -35,7 +35,7 @@ int nucInit(void)
   gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
   utiQLOG("Initialized User LED...");
   //Initialize System USART
-  if ((urtSys = urtInit(&urtSysPort,urte38400,urtDuplex)))//Check for null return
+  if ((urtSys = urtInit(&urtSysPort,urte38400,urteDuplex)))//Check for null return
     utiQLOG("Initialized System USART to 38400 baud...");
 
   return 0;
