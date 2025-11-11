@@ -33,6 +33,10 @@ typedef enum
 // NOTE: assumes USART2 on PA2/PA3
 void _USART_Init_USART2 (long bus_rate, long baud_rate);
 
+// non-generic version of port init
+// NOTE: assumes USART1 on PA9/PA10
+void _USART_Init_USART1 (long bus_rate, long baud_rate);
+
 // generic blocking TxByte function
 void _USART_TxByte (USART_TypeDef * pUSART, char data);
 
