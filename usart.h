@@ -97,7 +97,9 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 typedef enum
 {
   urteSuccess = 0,
-  urteInitializationError = -1
+  urteErrInvalidArgument = -1,
+  urteErrInitialization = -2, 
+  urteErrInvalidUSART = -3
 } urtRetVal;
 
 typedef enum
