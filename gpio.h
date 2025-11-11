@@ -165,6 +165,7 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd,
 #define gpiINPUT(gp) gpiInit(gp, gpieInput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
 #define gpiOUTPUT(gp) gpiInit(gp, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
 #define gpiDRAIN(gp) gpiInit(gp, gpieOutput, gpieNoPull, gpieVeryLow, gpieOpenDrain, 0)
+#define gpiALTERNATE(gp,alt) gpiInit(gp, gpieAlternate, gpieNoPull, gpieVeryLow, gpiePushPull, alt)
 
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
