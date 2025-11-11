@@ -59,6 +59,7 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber);
 /** Constants **/
 #define gpiWFBUFFSIZE 256 //Max number of segments of a waveform
 #define gpiWFSLOTS 10 //Number of discrete waveform slots for server
+#define gpiszSOS "-_-_-_---_---_---_-_-_-_______" //Waveform: Morse SOS
 
 /** Type Definitions **/
 

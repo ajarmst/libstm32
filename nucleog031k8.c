@@ -29,15 +29,20 @@ int nucInit(void)
 
   //Initialize SysTick Server
   if(!stkInit(1000)) // 1 ms Ticks
-    utiQLOG("Initialized SysTick Service...");
+    utiQLOG("Initialized SysTick Service at 1 ms intervals...");
   //Initialize User LED
   //To do: any way to gracefully return an error from this?
   gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
+  //Throw three blinks of the User LED just to say we're awake
+  gpiRegisterWaveform(gpiUserLed, 250, "-_3");
   utiQLOG("Initialized User LED...");
   //Initialize System USART
   if ((urtSys = urtInit(&urtSysPort,urte38400,urteDuplex)))//Check for null return
     utiQLOG("Initialized System USART to 38400 baud...");
-  //Start Proof of Life: 50 ms 
-
+  //Proof of life...
+  //Start 1 Hz watchdog on PA0 (this frequency useful for testing startup)
+  //should be one edge every 500 ms
+  if (!gpiRegisterWaveform((gpiPin){GPIOA,0}, 500, "_-"))
+    utiQLOG("Initialized 1 Hz Watchdog on PA0...");
   return 0;
 }
