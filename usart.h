@@ -80,6 +80,7 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 #define urtCOLS 80
 
 #define ESC "\x1b"
+#define CRLF "\r\n"
 #define urtCURSOR(row, col) ESC "[" #row ";" #col "H"
 #define urtCOLOUR(clr) ESC "[" #clr "m"
 #define urtRESET ESC "[0m"
