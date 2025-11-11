@@ -275,7 +275,7 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
   USART_TypeDef * usart = port?port->USART:NULL;
   if(!usart) 
   {
-    utiError(urteInitializationError,__PRETTY_FUNCTION__, 
+    utiError(urteErrInitialization,__PRETTY_FUNCTION__, 
       "Invalid USART port", utiDfltErrHandler);
     return NULL;
   }
@@ -288,8 +288,8 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
     RCC->APBENR1 |= RCC_APBENR1_USART2EN;
   else
   {
-    utiError(urteInitializationError,__PRETTY_FUNCTION__, 
-      "Invalid USART port", utiDfltErrHandler);
+    utiError(urteErrInitialization,__PRETTY_FUNCTION__, 
+      "Unknown USART port", utiDfltErrHandler);
     return NULL;
   }
   //If I got here, I have a port and a clock.  Time to enable some pins, based
