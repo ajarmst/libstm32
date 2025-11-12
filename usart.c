@@ -365,6 +365,8 @@ char urtRxByte(USART_TypeDef * usart)
 //Blocking recieve single byte
 char urtRxByteB(USART_TypeDef * usart)
 {
+  //First, sanity check.
+  if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
   //Really quite similar to urtRxByte, save instead of bailing if the buffer
   //doesn't have a character, wait until it doesn't. This one shouldn't return 0
   //very often.
