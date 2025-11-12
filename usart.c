@@ -382,6 +382,7 @@ char urtRxByteB(USART_TypeDef * usart)
 //<ctype.h> is full of useful examples.
 int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter)
 {
+  //TODO: Clean up magic numbers
   //This is, of course, blocking.  It also has some unique rules
   //(1) If the other end sends a carriage return or linefeed or null, or if we have
   //    used up the alloted buffer space, the string is is terminated at the 
@@ -397,5 +398,66 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
   //    Otherwise, the character is ignored and not echoed. In the special case
   //    of a NULL filter function, any character (except the line termination, 
   //    backspace special characters described above) is accepted.
-  return 0;
+  //Returns number of characters accepted or a (negative) error value.
+
+  char c = 0; // scratch character
+  char * p = 0; //Pointer to current insertion point in buffer
+
+  //TODO: Feature: add forward and back arrow support by reusing buffer, so you can reuse
+  //previous line (up arrow just shows existing buffer?). Add ctrl-a ctrl-e? Could have a flag
+  //that leaves buffer as is once you type a non-special character.
+
+  //Smoke test
+  if(!usart || !szBuffer || BuffSize < 1) 
+    return utiQERROR(urteErrInvalidArgument, "Invalid pointer or buffer size.");
+
+  //Start at beginning of buffer
+  p = szBuffer;
+
+  //As long as I have buffer space left
+  while(p - szBuffer < BuffSize - 1) //Leave one space for a null
+  {
+    //Grab a character (blocking)
+    c = urtRxByteB(usart);
+    //Check for my special characters. VT100 traffic tends to be 
+    //CRLF endings, so I am going to test on CR only, ignoring
+    //LFs. This is my most common return point.
+    if(c == '\r')
+    {
+      //We're done! Terminate the string here
+      *p = 0;
+      //Echo back a CRLF
+      urtTxSz(usart, "\r\n");
+      //Return my size
+      return p - szBuffer; 
+    }
+
+    //Ignore \n so we don't do two lines
+    if(c == '\n') continue;
+
+    if(c == 0x08 || c == 0x7f) //Either backspace or delete
+    {
+      //Delete previous character in buffer (by just resetting insertion point)
+      --p;
+      //Correct if we're past the beginning
+      if(p < szBuffer) p = szBuffer;
+      else urtTxByte(usart, 0x08); //Otherwise, send a backspace (not del) back to the host
+      continue;
+    }
+
+    // Now just test if we don't have a filter or if the character passes the filter
+    if(!filter || filter(c))
+    {
+      //Character is a keeper, store it, advance  pointer, echo it back
+      *p = c;
+      ++p;
+      urtTxByte(usart, c);
+    }
+    //Otherwise, ignore character
+  }// End While
+
+  //If we got here, we fell through, likely because out of space. Add a null terminator and 
+  //exit with number of characters (likely BuffSize-1)
+  szBuffer[BuffSize-1] = 0;
+  return p-szBuffer;
 }
