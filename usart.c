@@ -279,6 +279,15 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
       "Invalid USART port", utiDfltErrHandler);
     return NULL;
   }
+
+  //Special case: No pins selected for operation.  Will treat
+  //as a "disable this usart" command.
+  if(!options)
+  {
+    usart->CR1 &= ~USART_CR1_UE; //Shut off usart
+    return usart;
+  }
+
   //TODO: Break this out into a (possibly harware-specific) "start clock" and 
   //"stop clock" function.  Maybe with registers paired with bitmasks indexed by device.
   //Start the appropriate USART clock (doesn't matter if we repeat this)
