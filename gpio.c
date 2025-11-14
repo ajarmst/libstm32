@@ -218,16 +218,16 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
       if (gp.Pin > 7) // Use High Register
       {
         //Clear my three bits. Note Pin 8 is offset 0, hence the -8
-        gp.Port->AFR[1] &= AMASK3(gp.Pin-8);
+        gp.Port->AFR[1] &= AMASK4(gp.Pin-8);
         //Write my desired Function number
-        gp.Port->AFR[1] |= VMASK3(gp.Pin-8, altFunc);
+        gp.Port->AFR[1] |= VMASK4(gp.Pin-8, altFunc);
       }
       else //Low register. Tiny bit easier.
       {
         //Clear my three bits.
-        gp.Port->AFR[0] &= AMASK3(gp.Pin); //3-bit fields
+        gp.Port->AFR[0] &= AMASK4(gp.Pin); //3-bit fields
         //Write my desired Function number
-        gp.Port->AFR[0] |= VMASK3(gp.Pin, altFunc);
+        gp.Port->AFR[0] |= VMASK4(gp.Pin, altFunc);
       }
 
       //Set up the output type (push/pull or open drain)
