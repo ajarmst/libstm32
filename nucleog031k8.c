@@ -18,6 +18,8 @@ gpiPin gpiUserLed = {GPIOC, 6};
 urtPortMap urtSysPort = {USART2,1,{GPIOA,2},{GPIOA,3},{NULL,0},{NULL,0}};
 urtPortMap urtPort1 = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
 urtPortMap urtPort2 = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
+urtPortMap urtPort3 = {0};
+urtPortMap urtPort4 = {0};
 
 USART_TypeDef *  urtSys = NULL;
 
