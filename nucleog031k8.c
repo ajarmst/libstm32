@@ -37,7 +37,7 @@ int nucInit(void)
   gpiRegisterWaveform(gpiUserLed, 250, "-_3");
   utiQLOG("Initialized User LED...");
   //Initialize System USART
-  if ((urtSys = urtInit(&urtSysPort,urte38400,urteDuplex)))//Check for null return
+  if ((urtSys = urtInit(urtSysPort,urte38400,urteDuplex)))//Check for null return
     utiQLOG("Initialized System USART to 38400 baud...");
   //Proof of life...
   //Start 1 Hz watchdog on PA0 (this frequency useful for testing startup)

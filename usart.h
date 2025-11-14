@@ -157,8 +157,13 @@ extern urtPortMap urtSysPort;
 //used as a shorthand after configured using above.
 //A null would mean no such USART available 
 extern USART_TypeDef * urtSys;
+//Standard USART definitions.  Probably won't use all of these.
+extern urtPortMap urtPort1;
+extern urtPortMap urtPort2;
+extern urtPortMap urtPort3;
+extern urtPortMap urtPort4;
 
-USART_TypeDef * urtInit(urtPortMap const * port, urtBaud baud, int options); //Initialize usart to baud
+USART_TypeDef * urtInit(urtPortMap port, urtBaud baud, int options); //Initialize usart to baud
 int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks)
 int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
 char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 

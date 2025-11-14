@@ -258,22 +258,10 @@ int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
 long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
 
 //Initialize usart to baud
-
-//FIXME: What happens if called twice with different options?
-//       (Real scenario, maybe my hardware code started up the
-//        system USART, and now I want to reconfigure.)
-//Fix?: Pins that are found to be already configured for THIS
-//USART (easy enough to check if already at that AF) are set to
-//Analog mode if they are not set in this configuration. Null
-//pins in the configuration ignored, of course.  Getting a zero
-//configuration means disable all pins registered for that USART.
-//NOPE: Do I really want to be disabling pins I'm not using? What
-//if something else is?  For now, this function only changes to USART,
-//not away to something else (like disabled)
-USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
+USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
 {
   //First check that I got passed the basics
-  USART_TypeDef * usart = port?port->USART:NULL;
+  USART_TypeDef * usart = port.USART;
   if(!usart) 
   {
     utiError(urteErrInitialization,__PRETTY_FUNCTION__, 
@@ -304,14 +292,14 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
   }
   //If I got here, I have a port and a clock.  Time to enable some pins, based
   //on the bitflags in options
-  if (options | urteTx && port->Tx.Port) //Pin exists and want it enabled
-   gpiALTERNATE(port->Tx,port->altFunc);
-  if (options | urteRx && port->Rx.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port->Rx,port->altFunc);
-  if (options | urteCTS && port->CTS.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port->CTS,port->altFunc);
-  if (options | urteRTS && port->RTS.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port->RTS,port->altFunc);
+  if (options | urteTx && port.Tx.Port) //Pin exists and want it enabled
+   gpiALTERNATE(port.Tx,port.altFunc);
+  if (options | urteRx && port.Rx.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port.Rx,port.altFunc);
+  if (options | urteCTS && port.CTS.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port.CTS,port.altFunc);
+  if (options | urteRTS && port.RTS.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port.RTS,port.altFunc);
   //TODO: What other settings need to be adjusted to enable CTS, RTS?
   //(This really just expects Tx, Rx to be used for now.
     
@@ -323,10 +311,10 @@ USART_TypeDef *urtInit(urtPortMap const * port, urtBaud baud, int options)
   usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
   
   //Turn on the expected functionality
-  if (options | urteTx && port->Tx.Port) usart->CR1 |= USART_CR1_TE;
-  if (options | urteRx && port->Rx.Port) usart->CR1 |= USART_CR1_RE;
-  if (options | urteCTS && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
-  if (options | urteRTS && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
+  if (options | urteTx && port.Tx.Port) usart->CR1 |= USART_CR1_TE;
+  if (options | urteRx && port.Rx.Port) usart->CR1 |= USART_CR1_RE;
+  if (options | urteCTS && port.CTS.Port) usart->CR3 |= USART_CR3_CTSE;
+  if (options | urteRTS && port.RTS.Port) usart->CR3 |= USART_CR3_RTSE;
 
   //Finally, turn the port back on
   usart->CR1 |= USART_CR1_UE;
