@@ -47,8 +47,9 @@ void _USART_Init_USART1 (long bus_rate, long baud_rate)
  if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__,
     "Port unavailable", utieErrSOS|utieErrHang);;
 
-  // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
-  RCC->APBENR1 |= RCC_APBENR1_USART2EN;
+  // Ensure that the peripheral clock is enabled for USART1
+  // USART1 and USART2 clocks are on different buses, so different command.
+  RCC->APBENR2 |= RCC_APBENR2_USART1EN;
 
   // Set pins PA2 and PA3 to alternate function 1 (DS::P40)
   _GPIO_SetPinAlternateFunction(GPIOA, 9, 1);
