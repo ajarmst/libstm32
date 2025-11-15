@@ -61,12 +61,88 @@ int btnRegister(gpiPin gp, btnFunc handler, btnTrigger trigger, int argument)
 // (5-10 ms)
 int btnServer(int val)
 {
+  byte readState; //Current state as read
   //Check through each button in turn
-
-  //Update State
-
-  //Handle Even if Necessary
-
+  for(int slot = 0; slot < btnSLOTS; slot++)
+  {
+    //Get the current pin state
+    readState = gpiRead(btngButtons[slot].pin);
+    //Now we do our basic button state machine, of which new state
+    //and event calls depend on current state, last state, and the state 
+    //we just read
+    if(btngButtons[slot].state) //Currently in a "1" state
+    {
+      if(btngButtons[slot].last) // Last time, I got a 1
+      {
+        if(readState) //I just got a 1 (111)
+        {
+          //Nothing to do, we're just staying a 1
+          btngButtons[slot].state = 1;
+          btngButtons[slot].last = 1;
+        }
+        if(!readState) //I just got a 0 (110)
+        {
+          //Might be the first part of a state change, have to wait, though
+          btngButtons[slot].state = 1;
+          btngButtons[slot].last = 0;
+        }
+      }
+      else //Last time, I got a 0
+      {
+        if(readState) //I just got a 1 (101)
+        {
+          //Just noise, not long enough to pass debounce, ignore
+          btngButtons[slot].state = 1;
+          btngButtons[slot].last = 1;
+        }
+        else //I just got a 0 (100)
+        {
+          //Detected a state transition from 1->0
+          btngButtons[slot].state = 0;
+          btngButtons[slot].last = 0;
+          //This is a trailing edge transition, call handler if needed
+          if(btngButtons[slot].trigger | btneTrailing)
+            btngButtons[slot].handler(btngButtons[slot].argument);
+        }
+      }
+    }
+    else //Currently in a "0" stete
+    {
+      if(btngButtons[slot].last) // Last time, I got a 1
+      {
+        if(readState) //I just got a 1 (011)
+        {
+          //Detected a state change from 0->1
+          btngButtons[slot].state = 1;
+          btngButtons[slot].last = 1;
+          //This is a leading edge transition, call handler if needed
+          if(btngButtons[slot].trigger | btneLeading)
+            btngButtons[slot].handler(btngButtons[slot].argument);
+        }
+        else //I just got a 0 (010)
+        {
+          //Treat as noise, too brief to count as a proper transition
+          btngButtons[slot].state = 0;
+          btngButtons[slot].last = 0;
+        }
+      }
+      else //Last time, I got a 0 
+      {
+        if(readState) //I just got a 1 (001)
+        {
+          //Might be the first part of a state change, have to wait, though
+          btngButtons[slot].state = 0;
+          btngButtons[slot].last = 1;
+        }
+        else //I just got a 0 (000)
+        {
+          //Nothing's happening
+          btngButtons[slot].state = 0;
+          btngButtons[slot].last = 0;
+        }
+      }
+    }
+  }
   return btneSuccess;
 }
 
