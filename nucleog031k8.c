@@ -32,12 +32,18 @@ int nucInit(void)
   //Initialize SysTick Server
   if(!stkInit(1000)) // 1 ms Ticks
     utiQLOG("Initialized SysTick Service at 1 ms intervals...");
-  //Initialize User LED
+  
+  //Initialize GPIO stuff
   //To do: any way to gracefully return an error from this?
   gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
-  //Throw three blinks of the User LED just to say we're awake
-  wavRegister(gpiUserLed, 250, "-_3");
   utiQLOG("Initialized User LED...");
+  //Init waveform service and throw three blinks of the LED to say we're awake
+  wavRegister(gpiUserLed, 250, "-_3");
+  utiQLOG("Initialized Waveform Service...");
+  //Initialize button server to read buttons at 10 msec intervals for debouncing
+  btnInit(10);
+  utiQLOG("Intialized Button Service...");
+
   //Initialize System USART
   if ((urtSys = urtInit(urtSysPort,urte38400,urteDuplex)))//Check for null return
     utiQLOG("Initialized System USART to 38400 baud...");
