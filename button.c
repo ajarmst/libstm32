@@ -116,7 +116,7 @@ int btnServer(int val)
           btngButtons[slot].state = 1;
           btngButtons[slot].last = 1;
           //This is a leading edge transition, call handler if needed
-          if(btngButtons[slot].trigger | btneLeading)
+          if(btngButtons[slot].handler && btngButtons[slot].trigger | btneLeading)
             btngButtons[slot].handler(btngButtons[slot].argument);
         }
         else //I just got a 0 (010)
