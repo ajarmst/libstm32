@@ -151,6 +151,10 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd,
 
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
+//Some shorthand versions of Do
+#define gpiSET(gp) gpiDo(gp,gpieSet)
+#define gpiCLEAR(gp) gpiDo(gp,gpieClear)
+#define gpiTOGGLE(gp) gpiDo(gp,gpieToggle)
 
 //Find out the current state of a pin (input or output)
 int gpiRead(gpiPin gp);
