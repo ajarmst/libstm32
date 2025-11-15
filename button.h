@@ -43,7 +43,7 @@ typedef struct
 extern int btngSystickSlot;
 
 //Set of waveforms that can be served.
-extern btnButton btnButtons[btnSLOTS];
+extern btnButton btngButtons[btnSLOTS];
 
 /*** Declarations ***/
 //Initialize the button server by registering it with my systick server

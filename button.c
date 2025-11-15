@@ -4,8 +4,8 @@
 //initialized to -1, it's also an indicator if the button server is running.
 int btngSystickSlot = -1;
 
-//Set of waveforms that can be served.
-btnButton btnButtons[btnSLOTS] = {0};
+//Set of buttons that are being served.
+btnButton btngButtons[btnSLOTS] = {0};
 
 /*** Declarations ***/
 //Initialize the button server by registering it with my systick server
