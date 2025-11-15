@@ -7,7 +7,7 @@
 
 /*** Constants ***/
 
-#define btnSLOTS 10 //Number of discrete button slots for server
+#define btnSLOTS 16 //Number of discrete button slots for server
 
 /*** Types ***/
 
@@ -15,7 +15,10 @@ typedef int(*btnFunc)(int);
 
 typedef enum
 {
-  btneSuccess = 0
+  btneSuccess = 0,
+  btneErrNoServer = -1,
+  btneErrNoSlotsAvailable = -2,
+  btneErrInvalidGPIO = -3
 }btnRetVal;
 
 typedef enum
