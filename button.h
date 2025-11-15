@@ -1,7 +1,60 @@
 #ifndef BUTTONH
 #define BUTTONH
 
-//My button service, typically added to the systic server with 
+#include "util.h"
+#include "gpio.h"
+
+
+/*** Constants ***/
+
+#define btnSLOTS 10 //Number of discrete button slots for server
+
+/*** Types ***/
+
+typedef int(*btnFunc)(int);
+
+typedef enum
+{
+  btneSuccess = 0
+}btnRetVal;
+
+typedef enum
+{
+  btneNone = 0,
+  btneLeading = 1,
+  btneTrailing = 2,
+  btneBoth = 3 //Not sure anyone needs this.
+} btnTrigger;
+
+typedef struct
+{
+  gpiPin pin; //GPIO pin button is connected to
+  btnFunc handler; //Function to call if the specified event happents
+  btnTrigger trigger; //Which edge(s) to trigger the function on
+  byte state:1; //Debounced state of switch (high or low at port)
+  byte last:1; //Most recent (but one) reading of button state (for debounce)
+}btnButton;
+
+/*** Extern Variables ***/
+
+
+//Keep track of which systick server slot the button server is occupying
+//initialized to -1, it's also an indicator if the button server is running.
+extern int btngSystickSlot;
+
+//Set of waveforms that can be served.
+extern btnButton btnButtons[btnSLOTS];
+
+/*** Declarations ***/
+//Initialize the button server by registering it with my systick server
+//period is integral number of systick ticks before checking buttons, typically 10 
+//(or check the buttons every 10 systicks). Duration should be appropriate for debouncing
+int btnInit(uint period);
+
+//Add a waveform to the server.  Returns either a negative error or slot the button is in
+int btnRegister(gpiPin gp, btnFunc handler, btnTrigger trigger);
+
+//My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
 // (5-10 ms)
 int btnServer(int val);
