@@ -9,6 +9,8 @@
 #include "systick.h"
 #include "gpio.h"
 #include "usart.h"
+#include "button.h"
+#include "waveform.h"
 
 //Function Prototypes
 int nucInit(void); // Initialize all my standard values and services
