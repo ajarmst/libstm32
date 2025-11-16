@@ -24,7 +24,7 @@ typedef struct
 extern int wavgSystickSlot;
 
 //Set of waveforms that can be served.
-extern wavWaveform wavWaveforms[wavSLOTS];
+extern wavWaveform wavgWaveforms[wavSLOTS];
 
 //Iterate through a string, one character per call, and set a pin according to the character 
 //(_ is low -,=,^ are all high).

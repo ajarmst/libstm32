@@ -7,8 +7,7 @@
 
 //Keep track of which systick server slot the waveform server is occupying
 //initialized to -1, it's also an indicator if waveforms is running.
-int wavWaveformSystickSlot = -1;
-
+int wavgSystickSlot = -1;
 //Set of waveforms that can be served.
 wavWaveform wavgWaveforms[wavSLOTS] = {{{NULL,0},0,0,""}};
 
@@ -87,13 +86,13 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
 //if the period is an even divisor of the current number of waveform events, do
 //the next one.
 
-int gpiWaveformServer(int val)
+int wavServer(int val)
 {
   //Uses a hex value to count down up to n iterations.  So, ending in B would mean cyle 11 times
   static int count = 0; //To keep track of how many cycles we've been through
   for(int i = 0; i < wavSLOTS; ++i)
   {
-    if(wavWaveforms[i].period &&  //If period is 0, means ignore
+    if(wavgWaveforms[i].period &&  //If period is 0, means ignore
        !(count % wavgWaveforms[i].period) && //Time to do an event
        wavgWaveforms[i].szWave[0] && // There has to be at least one char in string
        !isxdigit(wavgWaveforms[i].szWave[0])) //The first character isn't a counter
