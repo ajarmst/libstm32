@@ -58,7 +58,7 @@ extern btnButton btngButtons[btnSLOTS];
 int btnInit(uint period);
 
 //Add a waveform to the server.  Returns either a negative error or slot the button is in
-int btnRegister(gpiPin gp, btnFunc handler, btnTrigger trigger, int argument);
+int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, int argument);
 
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
