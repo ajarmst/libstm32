@@ -97,5 +97,6 @@ int utiLog(utiLogType type, char const * const szUnit,
               char const * const szMessage, int channels); //Logging facility
 //Quick, concise log handler (macro to allow use of __func__)
 #define utiQLOG(sz) utiLog(utieLogQuick,__func__,sz,utiDfltLogChannel)
+#define utiQLOGN(sz,n) utiLog(n,__func__,sz,utiDfltLogChannel)
 
 #endif

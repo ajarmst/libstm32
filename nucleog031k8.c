@@ -51,7 +51,7 @@ int nucInit(void)
   //Proof of life...
   //Start 1 Hz watchdog on PA0 (this frequency useful for testing startup)
   //should be one edge every 500 ms
-  if (!wavRegister((gpiPin){GPIOA,0}, 500, "_-"))
-    utiQLOG("Initialized 1 Hz Watchdog on PA0...");
+  //if (!wavRegister((gpiPin){GPIOA,0}, 500, "_-"))
+  //  utiQLOG("Initialized 1 Hz Watchdog on PA0...");
   return 0;
 }
