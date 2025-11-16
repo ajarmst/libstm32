@@ -65,12 +65,15 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
         "Invalid waveform or period specification.", utieErrReturn);
 
   //Find the first available slot
-  while(slotNumber < stkSLOTS && stkgEvents[slotNumber].pd) slotNumber++;
-  if (slotNumber >= stkSLOTS) return utiError(gpieErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
+  while(slotNumber < wavSLOTS && wavgWaveforms[slotNumber].period) slotNumber++;
+  if (slotNumber >= wavSLOTS) return utiError(gpieErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
       "No Waveform slots available.", utieErrReturn);
 
   //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)
   //Can't just assign, because string.
+
+  //First, initialize the pin as output
+  gpiOUTPUT(gp);
   wavgWaveforms[slotNumber].pin = gp;
   wavgWaveforms[slotNumber].period = period;
   wavgWaveforms[slotNumber].index = 0; //Start with the first value

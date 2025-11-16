@@ -38,6 +38,7 @@ int nucInit(void)
   gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
   utiQLOG("Initialized User LED...");
   //Init waveform service and throw three blinks of the LED to say we're awake
+  wavInit(1);
   wavRegister(gpiUserLed, 250, "-_3");
   utiQLOG("Initialized Waveform Service...");
   //Initialize button server to read buttons at 10 msec intervals for debouncing
