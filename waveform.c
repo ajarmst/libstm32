@@ -106,13 +106,15 @@ int wavServer(int val)
           case 0: // I hit the end of the string! Go back to the beginning
             wavgWaveforms[i].index = 0; //Repeat wave
             break;
-
-          case '0': case 'X': //We're done.  Stop here
+          //'1' included below, because the cycle always decrements *after* 
+          //sending the waveform, both '1' and '0' mean do it once.
+          case '1' : case '0': case 'X': //We're done.  Stop here
             wavgWaveforms[i].index = 0;
             wavgWaveforms[i].period = 0; //Shut off
+            utiQLOG("Waveform cycle shut off.");
             break;
 
-          case '1' : case '2' : case '3' : case '4' : //Just decrement this value and repeat
+          case '2' : case '3' : case '4' : //Just decrement this value and repeat
           case '5' : case '6' : case '7' : case '8' : 
           case '9' : case 'b' : case 'B' :
           case 'c' : case 'C' : case 'd' : case 'D' :
@@ -135,7 +137,7 @@ int wavServer(int val)
           //Check the character at my current index to see if the pin should go hi or lo
           if(wavgWaveforms[i].szWave[wavgWaveforms[i].index] == '_') //low
             gpiDo(wavgWaveforms[i].pin,gpieClear);
-          else //high
+          else
             gpiDo(wavgWaveforms[i].pin,gpieSet);
           wavgWaveforms[i].index++; //next part of wave
         }
