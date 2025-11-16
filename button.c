@@ -38,7 +38,7 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, int argument)
 
   //Find the first available slot (a null pin port indicates unused)
   while(slotNumber < btnSLOTS && btngButtons[slotNumber].pin.Port) slotNumber++;
-  if (slotNumber >= stkSLOTS) return utiError(btneErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
+  if (slotNumber >= btnSLOTS) return utiError(btneErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
       "No button slots available.", utieErrReturn);
 
   //Otherwise, I'm clear to add this (I found a slot with null port, meaning disabled)
