@@ -10,6 +10,13 @@
 #define wavszSOS "-_-_-_---_---_---_-_-_-_______" //Waveform: Morse SOS
 
 /*** Types ***/
+
+//Return values
+typedef enum
+{
+  waveSuccess = 0
+} wavRetVal;
+
 //One waveform, served asyncronously using systick.
 typedef struct
 {

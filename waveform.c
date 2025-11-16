@@ -140,5 +140,5 @@ int wavServer(int val)
   }
   //Increment my count
   count++;
-  return gpieSuccess;
+  return waveSuccess;
 }
