@@ -193,8 +193,8 @@ int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
         {
           //Ok, we're done here, put a null at the end of the string
           *p = 0;
-          //Echo the enter back
-          _USART_TxByte(pUSART, c);
+          //Echo full CRLF to ensure console goes to new line.
+          _USART_TxString(pUSART, "\r\n");
           //Return how many characters we accepted
           return p - pTargetBuffer;
         }
