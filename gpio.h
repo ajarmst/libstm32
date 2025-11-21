@@ -144,10 +144,10 @@ int gpiStartClock(gpiPin gp);
 gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
     gpiOutputType otyp, gpiAltFunc altFunc);
 //Some shorthand versions of init to use defaults
-#define gpiINPUT(gp) gpiInit(gp, gpieInput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
-#define gpiOUTPUT(gp) gpiInit(gp, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
-#define gpiDRAIN(gp) gpiInit(gp, gpieOutput, gpieNoPull, gpieVeryLow, gpieOpenDrain, 0)
-#define gpiALTERNATE(gp,alt) gpiInit(gp, gpieAlternate, gpieNoPull, gpieVeryLow, gpiePushPull, alt)
+#define gpiINPUT(port,pin) gpiInit((gpiPin){port,pin}, gpieInput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
+#define gpiOUTPUT(port,pin) gpiInit((gpiPin){port,pin}, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
+#define gpiDRAIN(port,pin) gpiInit((gpiPin){port,pin}, gpieOutput, gpieNoPull, gpieVeryLow, gpieOpenDrain, 0)
+#define gpiALTERNATE(port,pin,alt) gpiInit((gpiPin){port,pin}, gpieAlternate, gpieNoPull, gpieVeryLow, gpiePushPull, alt)
 
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
