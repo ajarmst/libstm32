@@ -79,12 +79,18 @@ int btnServer(int val)
           //Nothing to do, we're just staying a 1
           btngButtons[slot].state = 1;
           btngButtons[slot].last = 1;
+          //This is a high state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneHigh)
+            btngButtons[slot].handler(btngButtons[slot].argument);
         }
         if(!readState) //I just got a 0 (110)
         {
           //Might be the first part of a state change, have to wait, though
           btngButtons[slot].state = 1;
           btngButtons[slot].last = 0;
+          //This is a high state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneHigh)
+            btngButtons[slot].handler(btngButtons[slot].argument);
         }
       }
       else //Last time, I got a 0
@@ -94,19 +100,25 @@ int btnServer(int val)
           //Just noise, not long enough to pass debounce, ignore
           btngButtons[slot].state = 1;
           btngButtons[slot].last = 1;
+          //This is a high state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneHigh)
+            btngButtons[slot].handler(btngButtons[slot].argument);
         }
         else //I just got a 0 (100)
         {
           //Detected a state transition from 1->0
           btngButtons[slot].state = 0;
           btngButtons[slot].last = 0;
+          //This is a low state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneLow)
+            btngButtons[slot].handler(btngButtons[slot].argument);
           //This is a trailing edge transition, call handler if needed
           if(btngButtons[slot].handler && btngButtons[slot].trigger & btneTrailing)
             btngButtons[slot].handler(btngButtons[slot].argument);
         }
       }
     }
-    else //Currently in a "0" stete
+    else //Currently in a "0" state
     {
       if(btngButtons[slot].last) // Last time, I got a 1
       {
@@ -115,6 +127,9 @@ int btnServer(int val)
           //Detected a state change from 0->1
           btngButtons[slot].state = 1;
           btngButtons[slot].last = 1;
+          //This is a high state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneHigh)
+            btngButtons[slot].handler(btngButtons[slot].argument);
           //This is a leading edge transition, call handler if needed
           if(btngButtons[slot].handler && btngButtons[slot].trigger & btneLeading)
             btngButtons[slot].handler(btngButtons[slot].argument);
@@ -124,6 +139,9 @@ int btnServer(int val)
           //Treat as noise, too brief to count as a proper transition
           btngButtons[slot].state = 0;
           btngButtons[slot].last = 0;
+          //This is a low state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneLow)
+            btngButtons[slot].handler(btngButtons[slot].argument);
         }
       }
       else //Last time, I got a 0 
@@ -133,12 +151,18 @@ int btnServer(int val)
           //Might be the first part of a state change, have to wait, though
           btngButtons[slot].state = 0;
           btngButtons[slot].last = 1;
+          //This is a low state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneLow)
+            btngButtons[slot].handler(btngButtons[slot].argument);
         }
         else //I just got a 0 (000)
         {
           //Nothing's happening
           btngButtons[slot].state = 0;
           btngButtons[slot].last = 0;
+          //This is a low state, call handler if needed
+          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneLow)
+            btngButtons[slot].handler(btngButtons[slot].argument);
         }
       }
     }
