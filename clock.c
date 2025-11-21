@@ -39,47 +39,43 @@ void _CLOCK_PLL_To_64 (void)
 
   // Step 2 - configure the necessary primary and secondary clocks, and make clock selections:
   //    (a) Turn on the HSI16 clock in the RCC_CR register, and wait for it to be ready.
-  RCC->CR |= RCC_CR_HSION;
-  //while(!(RCC->CR & RCC_CR_HSIRDY)) {} //Wait for it to be ready
-
+  RCC->CR |= RCC_CR_HSION_Msk;
+  while(!(RCC->CR & RCC_CR_HSIRDY_Msk)) {;;} //Wait for it to be ready
+  //Move the system clock over to HSI16, in case it is currently pointed at the PLL
+  //Select HSI16 as the clock source for SYSCLK (RCC_CFGR)
+  RCC->CFGR &= ~RCC_CFGR_SW_Msk;
+  RCC->CFGR |= 0b000 << RCC_CFGR_SW_Pos; //5.4.3: 000 is HSISYS
+  //wait to be sure it took:
+  while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b000 << RCC_CFGR_SWS_Pos)) {}
   //    (b) Bring up the PLLRCLK at 64MHz, and select it as the SYSCLK (section 5.2.4):
   //        (i) Turn off the PLL in RCC_CR.
-  RCC->CR &= ~RCC_CR_PLLON;
+  RCC->CR &= ~RCC_CR_PLLON_Msk;
   //        (ii) Wait for the PLL to fully stop (RCC_CR_PLLRDY)
-  //while(RCC->CR | RCC_CR_PLLRDY){} //A 1 in this bit means locked and ready for use.
+  while(RCC->CR & RCC_CR_PLLRDY_Msk){} //A 1 in this bit means locked and ready for use, we want 0
   //        (iii) Configure RCC_PLLCFGR as:
-  //            PLLR / 2
-  //            PLLREN = 0
-  //            PLLQ / 4 (we won’t use this necessarily, not yet anyway)
-  //            PLLQEN = 0
-  //            PLLP / 2
-  //            PLLPEN = 0
-  //            PLLN = x8
-  //            PLLM = /1
-  //            PLLSRC = HSI16
-  temp = 0b001 << RCC_PLLCFGR_PLLREN_Pos   |
-         0b0 << RCC_PLLCFGR_PLLREN_Pos     |
-         0b011 << RCC_PLLCFGR_PLLQ_Pos     |
-         0b0 << RCC_PLLCFGR_PLLQEN_Pos     |
-         0b00001 << RCC_PLLCFGR_PLLP_Pos   |
-         0b0 << RCC_PLLCFGR_PLLPEN_Pos     |
-         0b0001000 << RCC_PLLCFGR_PLLN_Pos |
-         0b000 << RCC_PLLCFGR_PLLM_Pos     |
-         0b10 << RCC_PLLCFGR_PLLSRC_Pos;
+  temp =    0b001 << RCC_PLLCFGR_PLLR_Pos   | // /2
+              0b0 << RCC_PLLCFGR_PLLREN_Pos | //Disable
+            0b011 << RCC_PLLCFGR_PLLQ_Pos   | // /4
+              0b0 << RCC_PLLCFGR_PLLQEN_Pos | //Disable
+           0b00001 << RCC_PLLCFGR_PLLP_Pos  | // /2
+              0b0 << RCC_PLLCFGR_PLLPEN_Pos | //Disable
+        0b0001000 << RCC_PLLCFGR_PLLN_Pos   | // X8
+            0b000 << RCC_PLLCFGR_PLLM_Pos   | // /1
+             0b10 << RCC_PLLCFGR_PLLSRC_Pos;  // HSI
   RCC->PLLCFGR = temp; // Write everything at once (only do this if happy changeing EVERY field in the register
   //        (iv) Enable PLLREN in RCC_PLLCFGR (this can’t be done at the same time changes are made to the PLL factors)
-  RCC->PLLCFGR |= (RCC_PLLCFGR_PLLPEN | RCC_PLLCFGR_PLLREN);
+  RCC->PLLCFGR |= RCC_PLLCFGR_PLLREN_Msk;
   //        (v) Turn on the PLL in RCC_CR
-  RCC->CR |= RCC_CR_PLLON;
+  RCC->CR |= RCC_CR_PLLON_Msk;
   //        (vi) Wait for the PLL to be ready (RCC_CR_PLLRDY)
-  while(!(RCC->CR | RCC_CR_PLLRDY)){}
+  while(!(RCC->CR & RCC_CR_PLLRDY_Msk)){;;}
   //        (vii) Select PLL as the clock source for SYSCLK (RCC_CFGR)
-  RCC->CFGR &= ~RCC_CFGR_SWS_Msk;
-  RCC->CFGR |= 0b010 << RCC_CFGR_SWS_Pos; //5.4.3: 010 is PLLRCLCK
+  RCC->CFGR &= ~RCC_CFGR_SW_Msk;
+  RCC->CFGR |= 0b010 << RCC_CFGR_SW_Pos; //5.4.3: 010 is PLLRCLCK
   //wait to be sure it took:
-  //while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b010 << RCC_CFGR_SWS_Pos)) {}
+  while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b010 << RCC_CFGR_SWS_Pos)) {}
   //Reset System Core Clock value
-  //SystemCoreClock = 64000000;
-  SystemCoreClockUpdate(); //USING CMSIS, BAD AJ?
-  printf("System core clock = %u",SystemCoreClock);
+  SystemCoreClock = 64000000;
+  //SystemCoreClockUpdate(); //USING CMSIS, BAD AJ?
+  //printf("System core clock = %u",SystemCoreClock);
 }
