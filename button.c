@@ -49,7 +49,7 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, int argument)
   btngButtons[slotNumber].last = 0; //Assume previous state of zero
 
   //Now, we're going to fire up the pin and load the initial value into the current state.
-  gpiINPUT(gp); //Initialize port pin as input with default settings.
+  gpiINPUT(gp.Port,gp.Pin); //Initialize port pin as input with default settings.
   btngButtons[slotNumber].state = gpiRead(btngButtons[slotNumber].pin);
   
   //In case the calling scope wants to keep a reference to this button

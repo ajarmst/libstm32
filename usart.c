@@ -293,13 +293,13 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
   //If I got here, I have a port and a clock.  Time to enable some pins, based
   //on the bitflags in options
   if (options | urteTx && port.Tx.Port) //Pin exists and want it enabled
-   gpiALTERNATE(port.Tx,port.altFunc);
+   gpiALTERNATE(port.Tx.Port,port.Tx.Pin,port.altFunc);
   if (options | urteRx && port.Rx.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port.Rx,port.altFunc);
+    gpiALTERNATE(port.Rx.Port,port.Rx.Pin,port.altFunc);
   if (options | urteCTS && port.CTS.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port.CTS,port.altFunc);
+    gpiALTERNATE(port.CTS.Port,port.CTS.Pin,port.altFunc);
   if (options | urteRTS && port.RTS.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port.RTS,port.altFunc);
+    gpiALTERNATE(port.RTS.Port,port.RTS.Pin,port.altFunc);
   //TODO: What other settings need to be adjusted to enable CTS, RTS?
   //(This really just expects Tx, Rx to be used for now.
     

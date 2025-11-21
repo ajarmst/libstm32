@@ -73,7 +73,7 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
   //Can't just assign, because string.
 
   //First, initialize the pin as output
-  gpiOUTPUT(gp);
+  gpiOUTPUT(gp.Port,gp.Pin);
   wavgWaveforms[slotNumber].pin = gp;
   wavgWaveforms[slotNumber].period = period;
   wavgWaveforms[slotNumber].index = 0; //Start with the first value
