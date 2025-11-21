@@ -111,7 +111,6 @@ int wavServer(int val)
           case '1' : case '0': case 'X': //We're done.  Stop here
             wavgWaveforms[i].index = 0;
             wavgWaveforms[i].period = 0; //Shut off
-            utiQLOG("Waveform cycle shut off.");
             break;
 
           case '2' : case '3' : case '4' : //Just decrement this value and repeat
