@@ -19,18 +19,18 @@ void _CLOCK_PLL_To_64 (void)
   PWR->CR1 = temp; // Set/unset all bits in one operation.
 
   //    (b) wait for VOSF to clear
-  while(PWR->SR2 & PWR_SR2_VOSF){}
+  while(PWR->SR2 & PWR_SR2_VOSF_Msk){;;}
 
   //Also turn on instruction cache (see (e) below)
-  FLASH->ACR |= FLASH_ACR_ICEN;
+  FLASH->ACR |= FLASH_ACR_ICEN_Msk;
   //and the prefetch  (see (e) below)
-  FLASH->ACR |= FLASH_ACR_PRFTEN;
+  FLASH->ACR |= FLASH_ACR_PRFTEN_Msk;
 
   //    (c) adjust wait states (and FLASH options) for the desired frequency in FLASH_ACR
   //        3.7.1: Latency is a three-bit register, and the value I want (2 latency) is 010
   FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear
   FLASH->ACR |= 0b010 << FLASH_ACR_LATENCY_Pos;
- // while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 0b010 << FLASH_ACR_LATENCY_Pos) {} //Wait for it to set
+  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 0b010 << FLASH_ACR_LATENCY_Pos) {} //Wait for it to set
   //    (d) continue with increase to system frequency procedure (below)
   //    (e) While you are digging around in FLASH_ACR, you can turn on the instruction cache and CPU prefetch options. 
   //           We are somewhat immune to the drawbacks of these performance enhancing options, so we can turn them on. 
