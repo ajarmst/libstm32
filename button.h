@@ -26,7 +26,9 @@ typedef enum
   btneNone = 0,
   btneLeading = 1,
   btneTrailing = 2,
-  btneBoth = 3 //Not sure anyone needs this.
+  btneBothEdges = 3,//Not sure anyone needs this.
+  btneHigh = 4,
+  btneLow = 8
 } btnTrigger;
 
 //Information about a button and state.  A null GPIO port indicates no button.
