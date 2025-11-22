@@ -369,7 +369,7 @@ char urtRxByteB(USART_TypeDef * usart)
   //doesn't have a character, wait until it doesn't. This one shouldn't return 0
   //very often.
   //First, we're going to error check, because if we don't clear any existing
-  //overrun error we're going to end up waitng until the stars go out
+  //overrun error we're going to end up waiting until the stars go out
   if(usart->ISR & USART_ISR_ORE) //See? Overrun error
     usart->ICR |= USART_ICR_ORECF; //Clear it 
   //Now, wait for something to come in...
@@ -384,8 +384,8 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
 {
   //TODO: Clean up magic numbers
   //This is, of course, blocking.  It also has some unique rules
-  //(1) If the other end sends a carriage return or linefeed or null, or if we have
-  //    used up the alloted buffer space, the string is is terminated at the 
+  //(1) If the other end sends a carriage return (optionally with linefeed) or null, or
+  //    if we have used up the alloted buffer space, the string is is terminated at the 
   //    insertion point and returned. One of these is our typical exit condition.
   //    A carriage return/linefeed pair is echoed back to the other end.
   //(2) If the other end sends a backspace or delete, the preceding character is 
