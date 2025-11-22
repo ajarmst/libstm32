@@ -30,7 +30,7 @@ void _CLOCK_PLL_To_64 (void)
   //        3.7.1: Latency is a three-bit register, and the value I want (2 latency) is 010
   FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear
   FLASH->ACR |= 0b010 << FLASH_ACR_LATENCY_Pos;
-  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 0b010 << FLASH_ACR_LATENCY_Pos) {} //Wait for it to set
+  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 0b010 << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
   //    (d) continue with increase to system frequency procedure (below)
   //    (e) While you are digging around in FLASH_ACR, you can turn on the instruction cache and CPU prefetch options. 
   //           We are somewhat immune to the drawbacks of these performance enhancing options, so we can turn them on. 
@@ -46,12 +46,12 @@ void _CLOCK_PLL_To_64 (void)
   RCC->CFGR &= ~RCC_CFGR_SW_Msk;
   RCC->CFGR |= 0b000 << RCC_CFGR_SW_Pos; //5.4.3: 000 is HSISYS
   //wait to be sure it took:
-  while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b000 << RCC_CFGR_SWS_Pos)) {}
+  while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b000 << RCC_CFGR_SWS_Pos)) {;;}
   //    (b) Bring up the PLLRCLK at 64MHz, and select it as the SYSCLK (section 5.2.4):
   //        (i) Turn off the PLL in RCC_CR.
   RCC->CR &= ~RCC_CR_PLLON_Msk;
   //        (ii) Wait for the PLL to fully stop (RCC_CR_PLLRDY)
-  while(RCC->CR & RCC_CR_PLLRDY_Msk){} //A 1 in this bit means locked and ready for use, we want 0
+  while(RCC->CR & RCC_CR_PLLRDY_Msk){;;} //A 1 in this bit means locked and ready for use, we want 0
   //        (iii) Configure RCC_PLLCFGR as:
   temp =    0b001 << RCC_PLLCFGR_PLLR_Pos   | // /2
               0b0 << RCC_PLLCFGR_PLLREN_Pos | //Disable
@@ -73,7 +73,7 @@ void _CLOCK_PLL_To_64 (void)
   RCC->CFGR &= ~RCC_CFGR_SW_Msk;
   RCC->CFGR |= 0b010 << RCC_CFGR_SW_Pos; //5.4.3: 010 is PLLRCLCK
   //wait to be sure it took:
-  while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b010 << RCC_CFGR_SWS_Pos)) {}
+  while((RCC->CFGR & RCC_CFGR_SWS_Msk) != (0b010 << RCC_CFGR_SWS_Pos)) {;;}
   //Reset System Core Clock value
   SystemCoreClock = 64000000;
   //SystemCoreClockUpdate(); //USING CMSIS, BAD AJ?
