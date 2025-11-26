@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stm32g031xx.h>
 #include "util.h"
-#include "pll.h"
+#include "clock.h"
 #include "systick.h"
 #include "gpio.h"
 #include "usart.h"
