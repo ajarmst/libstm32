@@ -83,7 +83,7 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 #define CRLF "\r\n"
 #define urtCURSOR(row, col) ESC "[" #row ";" #col "H"
 #define urtCOLOUR(clr) ESC "[" #clr "m"
-#define urtRESET ESC "[0m"
+#define urtRESET ESC "[0m" //Reset colour to system normal
 #define urtHOME ESC "[H"
 #define urtCLS ESC "[2J" ESC "[H"
 
