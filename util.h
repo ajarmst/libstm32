@@ -17,7 +17,14 @@
 
 /** Macros **/
 #define utiNOPSMS 1145 //NOPs per ms (empirical)
-#define utiBUFFSIZE 256 
+#define utiBUFFSIZE 256 //Standard string buffer
+#define utiTIMEOUT 10000 //Number of 
+
+//Stringify FLMacro for stringifying and concatenation of macros
+#define STR_IMPL(x) #x
+#define STR(x) STR_IMPL(x)
+//Local context (file:linenumber)
+#define CONTEXT __FILE__ ":" STR(__LINE__)
 
 //Function macros for generating masks
 //1-bit fields
@@ -47,7 +54,8 @@ typedef uint32_t uint;
 //return values (mostly errors)
 typedef enum
 {
-  utieSuccess = 0
+  utieSuccess = 0,
+  utieTimeout = -1
 } utiRetVal;
 
 //Different types of Log messages
@@ -88,10 +96,13 @@ int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
 int utiNOPs(int nops); //Basic busy-wait delay, microsec(ish) scale.
 
 //Error handling and logging.
-int utiError(int errNumber, char const * const szUnit, 
+int utiError(int errNumber, char const * const szContext, char const * const szUnit, 
               char const * const szMessage, int handlers); //Error handler
 //Quick, concise error handler (macro to allow use of __func__)
-#define utiQERROR(i,sz) utiError(i,__func__,sz,utiDfltErrHandler)
+#define utiQERROR(i,sz) utiError(i,CONTEXT,__PRETTY_FUNCTION__,sz,utiDfltErrHandler)
+//Special macro to wait for something to be true, but fail with error after TIMEOUT
+#define TIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
+#define WAITUNTIL(test) for(unsigned int c = 1; (test) || (c <= utiTIMEOUT) ; ++c){if(test) break; if (c >= utiTIMEOUT) utiQERROR(utieTimeout, TIMEOUTMESSAGE(test));}
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility
