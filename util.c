@@ -31,10 +31,10 @@ int utiNOPs(int nops)
 
 //Print error to debug console and return an error number
 //TODO: Update to use varargs to allow a sprintf interface
-int utiError(int errNumber, char const * const szUnit, 
+int utiError(int errNumber, char const * const szContext, char const * const szUnit, 
                   char const * const szMessage, int handlers)
 {
-    printf("Error %d in %s: %s\n", errNumber, szUnit, szMessage);
+    printf("Error:%d:%s:%s - %s\n", errNumber,szContext, szUnit, szMessage);
 
     //Should always be the last one checked
     if(handlers | utieErrHang) for (;;); // Stay here till the stars go out
