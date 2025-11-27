@@ -102,7 +102,10 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
 #define utiQERROR(i,sz) utiError(i,CONTEXT,__PRETTY_FUNCTION__,sz,utiDfltErrHandler)
 //Special macro to wait for something to be true, but fail with error after TIMEOUT
 #define TIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
-#define WAITUNTIL(test) for(unsigned int c = 1; (test) || (c <= utiTIMEOUT) ; ++c){if(test) break; if (c >= utiTIMEOUT) utiQERROR(utieTimeout, TIMEOUTMESSAGE(test));}
+#define WAITUNTIL(test) \
+      for(unsigned int c = 1; (test) || (c <= utiTIMEOUT) ; ++c){ \
+          if(test) break; \
+          if (c >= utiTIMEOUT) utiQERROR(utieTimeout, TIMEOUTMESSAGE(test));}
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility
