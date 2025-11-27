@@ -56,17 +56,17 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
 
   //Is there a thing that can run this?
   if(wavgSystickSlot < 0) // Never initialized, or an error
-    return utiError(gpieErrNoWaveformServer, __PRETTY_FUNCTION__, 
+    return utiError(gpieErrNoWaveformServer, CONTEXT, __PRETTY_FUNCTION__, 
         "Waveform server not registered with systick.", utieErrReturn);
     
   //Do I even need a a slot? 
   if(!szWave || !period) // Nothing to do with these
-    return utiError(gpieErrInvalidArguments, __PRETTY_FUNCTION__, 
+    return utiError(gpieErrInvalidArguments, CONTEXT, __PRETTY_FUNCTION__, 
         "Invalid waveform or period specification.", utieErrReturn);
 
   //Find the first available slot
   while(slotNumber < wavSLOTS && wavgWaveforms[slotNumber].period) slotNumber++;
-  if (slotNumber >= wavSLOTS) return utiError(gpieErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
+  if (slotNumber >= wavSLOTS) return utiError(gpieErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__, 
       "No Waveform slots available.", utieErrReturn);
 
   //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)

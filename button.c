@@ -28,17 +28,17 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, int argument)
    int slotNumber = 0;
 
   //Do I even have a valid port?
-  if(!gp.Port) return utiError(btneErrInvalidGPIO, __PRETTY_FUNCTION__,
+  if(!gp.Port) return utiError(btneErrInvalidGPIO, CONTEXT, __PRETTY_FUNCTION__,
         "Button GPIO port invalid.", utieErrReturn);
 
   //Is there a thing that can run this?
   if(btngSystickSlot < 0) // Never initialized, or an error
-    return utiError(btneErrNoServer, __PRETTY_FUNCTION__, 
+    return utiError(btneErrNoServer, CONTEXT, __PRETTY_FUNCTION__, 
         "Button server not registered with systick.", utieErrReturn);
 
   //Find the first available slot (a null pin port indicates unused)
   while(slotNumber < btnSLOTS && btngButtons[slotNumber].pin.Port) slotNumber++;
-  if (slotNumber >= btnSLOTS) return utiError(btneErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
+  if (slotNumber >= btnSLOTS) return utiError(btneErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__, 
       "No button slots available.", utieErrReturn);
 
   //Otherwise, I'm clear to add this (I found a slot with null port, meaning disabled)

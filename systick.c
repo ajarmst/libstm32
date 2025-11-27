@@ -40,12 +40,12 @@ int stkRegisterEvent(stkFunc func, int arg, uint period)
     
     //Do I even need a a slot? 
     if(!func || !period) // Nothing to do with these
-      return utiError(stkeErrInvalidArguments, __PRETTY_FUNCTION__, 
+      return utiError(stkeErrInvalidArguments, CONTEXT, __PRETTY_FUNCTION__, 
           "Invalid function or period specification.", utieErrReturn);
 
     //Find the first available slot
     while(slotNumber < stkSLOTS && stkgEvents[slotNumber].pd) slotNumber++;
-    if (slotNumber >= stkSLOTS) return utiError(stkeErrNoSlotsAvailable, __PRETTY_FUNCTION__, 
+    if (slotNumber >= stkSLOTS) return utiError(stkeErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__, 
           "No SysTick slots available.", utieErrReturn);
 
     //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)

@@ -12,7 +12,7 @@
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
- if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__,
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, CONTEXT, __PRETTY_FUNCTION__,
     "Port unavailable", utieErrSOS|utieErrHang);;
 
   // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
@@ -44,7 +44,7 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
 void _USART_Init_USART1 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
- if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, __PRETTY_FUNCTION__,
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, CONTEXT, __PRETTY_FUNCTION__,
     "Port unavailable", utieErrSOS|utieErrHang);;
 
   // Ensure that the peripheral clock is enabled for USART1
@@ -264,7 +264,7 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
   USART_TypeDef * usart = port.USART;
   if(!usart) 
   {
-    utiError(urteErrInitialization,__PRETTY_FUNCTION__, 
+    utiError(urteErrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
       "Invalid USART port", utiDfltErrHandler);
     return NULL;
   }
@@ -286,7 +286,7 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
     RCC->APBENR1 |= RCC_APBENR1_USART2EN;
   else
   {
-    utiError(urteErrInitialization,__PRETTY_FUNCTION__, 
+    utiError(urteErrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
       "Unknown USART port", utiDfltErrHandler);
     return NULL;
   }
