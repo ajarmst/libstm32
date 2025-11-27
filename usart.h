@@ -87,14 +87,14 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 #define urtHOME ESC "[H"
 #define urtCLS ESC "[2J" ESC "[H"
 
-#define urtBLACK   30
-#define urtRED     31
-#define urtGREEN   32
-#define urtYELLOW  33
-#define urtBLUE    34
-#define urtMAGENTA 35
-#define urtCYAN    36
-#define urtWHITE   37
+#define urtBLACK   urtCOLOUR(30)
+#define urtRED     urtCOLOUR(31)
+#define urtGREEN   urtCOLOUR(32)
+#define urtYELLOW  urtCOLOUR(33)
+#define urtBLUE    urtCOLOUR(34)
+#define urtMAGENTA urtCOLOUR(35)
+#define urtCYAN    urtCOLOUR(36)
+#define urtWHITE   urtCOLOUR(37)
 
 typedef enum
 {
