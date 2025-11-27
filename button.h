@@ -11,7 +11,7 @@
 
 /*** Types ***/
 
-typedef int(*btnFunc)(int);
+typedef int(*btnFunc)(void *);
 
 typedef enum
 {
@@ -38,7 +38,7 @@ typedef struct
   gpiPin pin; //GPIO pin button is connected to
   btnFunc handler; //Function to call if the specified event happents
   btnTrigger trigger; //Which edge(s) to trigger the function on
-  int argument; //Argument to pass the handler when called
+  void * argument; //Argument to pass the handler when called
   byte state:1; //Debounced state of switch (high or low at port)
   byte last:1; //Most recent (but one) reading of button state (for debounce)
 }btnButton;
@@ -60,11 +60,11 @@ extern btnButton btngButtons[btnSLOTS];
 int btnInit(uint period);
 
 //Add a waveform to the server.  Returns either a negative error or slot the button is in
-int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, int argument);
+int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void * argument);
 
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
 // (5-10 ms)
-int btnServer(int val);
+int btnServer(int);
 
 #endif

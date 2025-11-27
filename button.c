@@ -22,7 +22,7 @@ int btnInit(uint period)
 }
 
 //Add a button to the server.  Returns either a negative error or slot the button is in
-int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, int argument)
+int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void* argument)
 {
   //Slot number to insert into, assuming I can find an empty one
    int slotNumber = 0;
