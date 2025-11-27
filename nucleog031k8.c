@@ -24,34 +24,61 @@ urtPortMap urtPort4 = {0};
 USART_TypeDef *  urtSys = NULL;
 
 // Initialize all my standard values and services
-int nucInit(void)
+int nucInit(nucFeatures feat)
 {
   utiQLOG("Starting Nucleo G031K8...");
-  //Set up PLL for 64 MHz
 
-  //Initialize SysTick Server
-  if(!stkInit(1000)) // 1 ms Ticks
-    utiQLOG("Initialized SysTick Service at 1 ms intervals...");
+  if(feat | nucFast)
+  {
+    //Set up PLL for 64 MHz
+    _CLOCK_PLL_To_64();
+    utiQLOG("Set System Clock to 64 MHz...");
+  }
+
+  if(feat | nucSysTick)
+  {
+    //Initialize SysTick Server
+    if(!stkInit(1000)) // 1 ms Ticks
+      utiQLOG("Initialized SysTick Service at 1 ms intervals...");
+  }
+
+  if(feat | nucGPIO)
+  {
+    //Initialize GPIO stuff
+    //To do: any way to gracefully return an error from this?
+    gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
+    utiQLOG("Initialized User LED...");
+  }
+    //Init waveform service and throw three blinks of the LED to say we're awake
+  if(feat | nucWaveform)
+  {
+    wavInit(1);
+    wavRegister(gpiUserLed, 250, "-_3");
+    utiQLOG("Initialized Waveform Service...");
+  }
+
+  if(feat | nucButtons)
+  {
+    //Initialize button server to read buttons at 10 msec intervals for debouncing
+    btnInit(10);
+    utiQLOG("Intialized Button Service...");
+  }
+
+  if(feat | nucUSART)
+  {
+    //Initialize System USART
+    if ((urtSys = urtInit(urtSysPort,urte38400,urteDuplex)))//Check for null return
+      utiQLOG("Initialized System USART to 38400 baud...");
+  }
+
+  if(feat | nucWatchDog)
+  {
+    //Proof of life...
+    //Start 1 Hz watchdog on PA0 (this frequency useful for testing startup)
+    //should be one edge every 500 ms
+    if (!wavRegister((gpiPin){GPIOA,0}, 500, "_-"))
+      utiQLOG("Initialized 1 Hz Watchdog on PA0...");
+  }
   
-  //Initialize GPIO stuff
-  //To do: any way to gracefully return an error from this?
-  gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
-  utiQLOG("Initialized User LED...");
-  //Init waveform service and throw three blinks of the LED to say we're awake
-  wavInit(1);
-  wavRegister(gpiUserLed, 250, "-_3");
-  utiQLOG("Initialized Waveform Service...");
-  //Initialize button server to read buttons at 10 msec intervals for debouncing
-  btnInit(10);
-  utiQLOG("Intialized Button Service...");
-
-  //Initialize System USART
-  if ((urtSys = urtInit(urtSysPort,urte38400,urteDuplex)))//Check for null return
-    utiQLOG("Initialized System USART to 38400 baud...");
-  //Proof of life...
-  //Start 1 Hz watchdog on PA0 (this frequency useful for testing startup)
-  //should be one edge every 500 ms
-  if (!wavRegister((gpiPin){GPIOA,0}, 500, "_-"))
-    utiQLOG("Initialized 1 Hz Watchdog on PA0...");
   return 0;
 }
