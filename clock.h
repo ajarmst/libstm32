@@ -30,21 +30,35 @@ typedef enum
 //A structure that allows me to encode a particular PLL configuration
 //this allows me to predefine some standard speeds, but also generate
 //a detailed map in code.
+typedef struct
+{
+  clkSource source; //Where to get the VOC input
+  byte M; // M PLL VOC Divisor
+  byte N; // N PLL VOC Multiplier
+  byte P; // PLLPCLK Divisor
+  byte Q; // PLLQCLK Divisor
+  byte R; // PLLRCLK Divisor
+}clkPLLSetting;
+
+//A structure for flash settings, often needing adjustment for clock changes
+typedef struct
+{
+  byte waitStates:2; //Wait states (extra 1, 2,...) cycles
+  byte preFetch:1; //Turn on instruction prefetch?
+}clkFlashSetting;
+
+//A whole set of settings for a clock configuration.
 //Allocated with bitfield decorations in case my compiler
 //Can trim out some of the flab.
 typedef struct
 {
   uint sysCoreClock; // The actual core speed associated with this setting in Hz.
   clkSource sysSource; // The primary system clock source for this setting
-  uint sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
+  byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
+  clkPLLSetting pllConfig; //PLL Configuration if needed
   clkSource mcoSource; // The source that should be directed to the MCO pin
-  uint M; // M PLL VOC Divisor (value, not corresponding bit pattern)
-  uint N; // N PLL VOC Multiplier
-  uint P; // PLLPCLK Divisor
-  uint Q; // PLLQCLK Divisor
-  uint R; // PLLRCLK Divisor
-  uint vRange; // Voltage Range (1 or 2) for voltage scaling
-  uint mLatency; // Latency Cycles for Flash Memory
+  byte vRange; // Voltage Range (1 or 2) for voltage scaling
+  clkFlashSetting flashConfig; // Latency Cycles for Flash Memory
 }clkSetting;
 
 //Settings to be specified in a Nucleo header, PLL settings appropriate for various regimes
@@ -77,7 +91,9 @@ typedef enum
 }clkRetVal;
 
 int clkInit(clkSetting set);
+int clkSetSysClock(clkSource src);
+int clkSetPLL(clkPLLSetting set);
 int clkSetVOC(uint rng); //Set voltage range
-int clkSetLatency(uint lat); //Set FLASH latency cycles
+int clkSetFlash(clkFlashSetting set); //Set FLASH latency cycles as well as other memory stuff.
 
 #endif
