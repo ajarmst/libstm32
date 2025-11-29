@@ -54,13 +54,14 @@ typedef struct
 //Can trim out some of the flab.
 typedef struct
 {
-  uint sysCoreClock; // The actual core speed associated with this setting in Hz.
+  uint sysCoreClock:3; // The actual core speed associated with this setting in Hz.
+  byte vRange:2; // Voltage Range (1 or 2) for voltage scaling
+  clkFlashSetting flashConfig; // Latency Cycles etc. for Flash Memory
   clkSource sysSource; // The primary system clock source for this setting
   byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
   clkPLLSetting pllConfig; //PLL Configuration if needed
   clkSource mcoSource; // The source that should be directed to the MCO pin
-  byte vRange; // Voltage Range (1 or 2) for voltage scaling
-  clkFlashSetting flashConfig; // Latency Cycles for Flash Memory
+  byte mcoDiv; // General divider for that source on the MCO (if relevant)
 }clkSetting;
 
 //Settings to be specified in a Nucleo header, PLL settings appropriate for various regimes
