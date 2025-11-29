@@ -5,8 +5,11 @@
 int utiDfltErrHandler = utieErrSOS | utieErrHang;
 int utiDfltLogChannel = utieChanConsole | utieChanUSART;
 
-//Hardware defined settings from various libraries
+//Hardware defined settings for various libraries
 gpiPin gpiUserLed = {GPIOC, 6};
+gpiPin gpiWatchDogPin = {GPIOA, 0};
+
+int nucWatchDogSlot = -1; //If we start watchdog, it's Wave server slot is here.
 
 //Fields: USART, AltFunc number, 4 pins (Tx,Rx,CTS,RTS) 
 //        (null port means pin not supported).
@@ -16,10 +19,10 @@ gpiPin gpiUserLed = {GPIOC, 6};
 // think uses the RTS, CTS at all, so left NULL.
 // My implementation leaves the Port B USART pins unused
 urtPortMap urtSysPort = {USART2,1,{GPIOA,2},{GPIOA,3},{NULL,0},{NULL,0}};
-urtPortMap urtPort1 = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
-urtPortMap urtPort2 = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
-urtPortMap urtPort3 = {0};
-urtPortMap urtPort4 = {0};
+urtPortMap urtPort1   = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
+urtPortMap urtPort2   = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
+urtPortMap urtPort3   = {0};
+urtPortMap urtPort4   = {0};
 
 USART_TypeDef *  urtSys = NULL;
 
@@ -31,8 +34,8 @@ int nucInit(nucFeatures feat)
   if(feat | nucFast)
   {
     //Set up PLL for 64 MHz
-    _CLOCK_PLL_To_64();
-    utiQLOG("Set System Clock to 64 MHz...");
+    _CLOCK_PLL_To_40();
+    utiQLOG("Set System Clock to 40 MHz...");
   }
 
   if(feat | nucSysTick)
@@ -53,7 +56,7 @@ int nucInit(nucFeatures feat)
   if(feat | nucWaveform)
   {
     wavInit(1);
-    wavRegister(gpiUserLed, 250, "-_3");
+    wavRegister(gpiUserLed, 250, "-_5");
     utiQLOG("Initialized Waveform Service...");
   }
 
@@ -74,10 +77,10 @@ int nucInit(nucFeatures feat)
   if(feat | nucWatchDog)
   {
     //Proof of life...
-    //Start 1 Hz watchdog on PA0 (this frequency useful for testing startup)
+    //Start 1 Hz watchdog on (probably) PA0
     //should be one edge every 500 ms
-    if (!wavRegister((gpiPin){GPIOA,0}, 500, "_-"))
-      utiQLOG("Initialized 1 Hz Watchdog on PA0...");
+    nucWatchDogSlot = wavRegister(gpiWatchDogPin, 500, "_-");
+    if(nucWatchDogSlot >= 0) utiQLOG("Initialized 1 Hz Watchdog...");
   }
   
   return 0;

@@ -133,8 +133,10 @@ typedef enum
 } gpiAltFunc;
 
 /** Global variables (even constants) defined in the .c file **/
-//TODO: Should this be ported over to a NUCLEO board specific header?
-extern gpiPin gpiUserLed;
+/** Externs defined in implementation or in hardware header **/
+
+extern gpiPin gpiUserLed; //See Nucleo code
+extern gpiPin gpiWatchDogPin; //Pin for GPIO Watchdog  (Nucleo)
   
 /** Function Declarations **/
 

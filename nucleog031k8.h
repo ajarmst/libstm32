@@ -12,22 +12,29 @@
 #include "button.h"
 #include "waveform.h"
 
+//Variables
+
+extern int nucWatchDogSlot;
+
+//Types
+
 typedef enum //Bitfield for features to enable
 {
   nucMinimum = 0,
   nucSlow = 1, //Use LSI Clock 
   nucFast = 2, //Use PLL for Max Speed
   nucSysTick = 4, //Initialize SysTick 1 ms server
-  nucWaveform = 12, //Initialize Waveform server (implies SysTick) (actually 8)
-  nucButtons = 20, //Initialize Buttons server (implies SysTick) (actually 16)
-  nucServices = 28, //All systick services
+  nucWaveform = 8 | 4, //Initialize Waveform server (implies SysTick)
+  nucButtons = 16 | 4, //Initialize Buttons server (implies SysTick)
+  nucServices = 16 | 8 | 4, //All systick services
   nucUSART = 32, //System USART
   nucGPIO = 64, //GPIO, initialize System LED, buttons if available
-  nucWatchDog = 192, //GPIO watchdog signal on one pin, implies GPIO
+  nucWatchDog = 192 | 64 | 8 | 4, //GPIO watchdog signal on one pin, implies GPIO, Waveform
   nucAll = 0xFF
 }nucFeatures;
 
-//Function Prototypes
+//Function Declarations
+
 int nucInit(nucFeatures feat); // Initialize all my standard values and services
 
 #endif
