@@ -4,7 +4,6 @@
 #include "util.h"
 #include "gpio.h"
 
-
 /*** Constants ***/
 
 #define btnSLOTS 16 //Number of discrete button slots for server

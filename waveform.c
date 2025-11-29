@@ -1,7 +1,8 @@
-#include "waveform.h"
+#include <ctype.h>
 #include <stddef.h>
 #include <string.h>
-#include <ctype.h>
+#include "systick.h"
+#include "waveform.h"
 
 /*** Extern Definitions ***/
 
