@@ -10,11 +10,8 @@
 //
 ///////////////////////////////////////////////////////////////////////
 
-// always include your own header
 #include "gpio.h"
 #include "util.h"
-#include <ctype.h>
-#include <string.h>
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -269,7 +266,7 @@ int gpiDo(gpiPin gp, gpiAction act)
   //If I got here, I have an output pin I can manipulate
   switch(act)
   {
-    case gpieClear: //Use BSSR register for atomic op
+    case gpieClear: //Use BRR register for atomic op
       gp.Port->BRR |= OMASK(gp.Pin); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
       break;
     case gpieSet: //Use BSSR register for atomic op
