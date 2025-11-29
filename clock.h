@@ -15,6 +15,8 @@ void _CLOCK_PLL_To_40 (void);
 ///////////////////////////////////////////////////////////////////////
 
 /** Constants **/
+//TODO: Where should this be declared? Maybe the Nucleo header?
+#define clkLowVoltageClockLimit 16000000 //Highest speed at VOC 2
 
 /** Type Definitions **/
 
@@ -88,12 +90,14 @@ extern clkSetting clk64Mhz;
 typedef enum
 {
   clkrSuccess = 0,
+  clkrInvalidArgument = -1,
+  clkrLimitViolation = -2
 }clkRetVal;
 
 int clkInit(clkSetting set);
 int clkSetSysClock(clkSource src);
 int clkSetPLL(clkPLLSetting set);
-int clkSetVOC(uint rng); //Set voltage range
+int clkSetVOS(uint rng); //Set voltage range
 int clkSetFlash(clkFlashSetting set); //Set FLASH latency cycles as well as other memory stuff.
 
 #endif

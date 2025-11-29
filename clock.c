@@ -195,14 +195,42 @@ int clkSetPLL(clkPLLSetting set)
 }
 
 
-int clkSetVOC(uint rng) //Set voltage range
+int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
 {
+  word temp = 0; // Scratch space to store a register value for manipulation
+  byte voc = 0; // Current or desired state of the VOS field.
+
+  //Right now, I can only hande ranges 1 and 2.  Are there more?
+  if (rng != 1 && rng != 2)
+    return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
+
+  //Get current VOS setting.
+  voc = (PWR->CR1 & PWR_CR1_VOS_Msk) >> PWR_CR1_VOS_Pos;
+  if(voc == rng) return clkrSuccess; // Nothing to do.  Already there.
+
+  if(voc == 1) // Already at high voltage, so trying to drop
+  {
+    // We have a concern that we not drop voltage below what the current system clock
+    // can tolerate.  Currently, the header specifies a constant for that max speed.
+    if (SystemCoreClock > clkLowVoltageClockLimit) 
+      return utiQERROR(clkrLimitViolation, 
+              "System Clock too fast for requested voltage scaling.");
+  }
+  temp = PWR->CR1; //Get the current state
+  temp &= ~PWR_CR1_VOS_Msk; //Clear the bits in my copy
+  temp |= rng << PWR_CR1_VOS_Pos; //Write requested range (01 or 10) into the field
+  PWR->CR1 = temp; // Set/unset all bits in one operation.
+  while(PWR->SR2 & PWR_SR2_VOSF_Msk){;;} //Loop until VOSF is a zero
   return clkrSuccess;
 }
 
-
 int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other memory stuff.
 {
+  FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits9
+  FLASH->ACR |= 0b001 << FLASH_ACR_LATENCY_Pos; // (1 latency) is 001 - 3.7.1
+  // Wait until we can read that same value back...
+  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 0b001 << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
+
   return clkrSuccess;
 }
 
