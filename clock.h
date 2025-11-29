@@ -16,7 +16,14 @@ void _CLOCK_PLL_To_40 (void);
 
 /** Constants **/
 //TODO: Where should this be declared? Maybe the Nucleo header?
-#define clkLowVoltageClockLimit 16000000 //Highest speed at VOC 2
+#define clkLIMITSYSCORE 64000000 // Max speed for system core clock
+#define clkLIMITLOWVOLT 16000000 //Highest speed at VOS 2
+#define clkLIMITVOS1WS0 24000000 //Highest speed: VOS 1 for 0 Wait States
+#define clkLIMITVOS1WS1 48000000 //Highest speed: VOS 1 for 1 Wait States
+#define clkLIMITVOS1WS2 64000000 //Highest speed: VOS 1 for 2 Wait States
+#define clkLIMITVOS2WS0  8000000 //Highest speed: VOS 2 for 0 Wait States
+#define clkLIMITVOS2WS1 16000000 //Highest speed: VOS 2 for 1 Wait States
+#define clkLIMITVOS2WS2        0 //Highest speed: VOS 2 for 2 Wait States (not allowed)
 
 /** Type Definitions **/
 

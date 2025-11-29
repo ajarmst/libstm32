@@ -210,7 +210,7 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
   {
     // We have a concern that we not drop voltage below what the current system clock
     // can tolerate.  Currently, the header specifies a constant for that max speed.
-    if (SystemCoreClock > clkLowVoltageClockLimit) 
+    if (SystemCoreClock > clkLIMITLOWVOLT) 
       return utiQERROR(clkrLimitViolation, 
               "System Clock too fast for requested voltage scaling.");
   }
