@@ -224,10 +224,23 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
 
 int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other memory stuff.
 {
-  FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits9
-  FLASH->ACR |= 0b001 << FLASH_ACR_LATENCY_Pos; // (1 latency) is 001 - 3.7.1
+  //First handle Flash latency
+  if (set.waitStates > 3)
+    return utiQERROR(clkrInvalidArgument, 
+              "Requested number of wait states not supported.");
+
+  //Confirm that current system clock can handle the requested number of wait states
+  //(Am I going too fast?)
+
+
+
+  FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits
+  FLASH->ACR |= set.waitStates << FLASH_ACR_LATENCY_Pos; // (1 latency) is 001 - 3.7.1
   // Wait until we can read that same value back...
-  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 0b001 << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
+  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 
+                set.waitStates << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
+
+  
 
   return clkrSuccess;
 }
