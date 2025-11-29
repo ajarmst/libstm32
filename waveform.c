@@ -89,7 +89,7 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
 //if the period is an even divisor of the current number of waveform events, do
 //the next one.
 
-int wavServer(int val)
+int wavServer(void * val)
 {
   //Uses a hex value to count down up to n iterations.  So, ending in B would mean cyle 11 times
   static int count = 0; //To keep track of how many cycles we've been through

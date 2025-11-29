@@ -20,13 +20,13 @@ typedef enum
 //Int return type generally dropped, but wanted to keep support
 //for using it in other circumstances.
 
-typedef int(*stkFunc)(int);
+typedef int(*stkFunc)(void*);
 
 //Struct to contain the information needed to run a periodic
 //function call (accepting one argument, every pd systick events
 typedef struct{
   stkFunc func; //The function to call
-  int arg; //The argument to send it
+  void * arg; //The argument to send it
   uint pd; //The period repetition (every pd ticks, typically 1ms ticks)
 } stkEvent; // Represents a systick event 
 
@@ -40,7 +40,7 @@ extern stkEvent stkgEvents[stkSLOTS];
 int stkInit(uint freq);
 
 //Register a function (with an argument) to run every period ticks
-int stkRegisterEvent(stkFunc func, int arg, uint period); 
+int stkRegisterEvent(stkFunc func, void * arg, uint period); 
 
 //void SysTick_Handler(void); (and other handlers) is declared weakly as 
 //  part of the startup code. This is our interrupt handler, implemented in

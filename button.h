@@ -63,6 +63,6 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void * argument)
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
 // (5-10 ms)
-int btnServer(int);
+int btnServer(void *);
 
 #endif

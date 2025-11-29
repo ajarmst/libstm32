@@ -59,7 +59,7 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void* argument)
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
 // (5-10 ms)
-int btnServer(int val)
+int btnServer(void * val)
 {
   byte readState; //Current state as read
   //Check through each button in turn

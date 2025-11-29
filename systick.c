@@ -9,7 +9,7 @@ volatile uint32_t stkgCount = 0;
 uint stkgTickFreq = 0; 
 
 // Array to hold structures describing my periodic events
-stkEvent stkgEvents[stkSLOTS] = {{NULL,0u,0}};;
+stkEvent stkgEvents[stkSLOTS] = {{NULL,NULL,0}};;
 
 //Initialize the SysTick timer (using the CPU clock and known freq)
 //  to a particular frequency.  1000 == 1 khz == 1 tick event per ms.
@@ -34,7 +34,7 @@ int stkInit(uint freq)
 
 //Register a function (with an argument) to run every period ticks
 //Returns either the index of the slot registered or (negative) error number
-int stkRegisterEvent(stkFunc func, int arg, uint period)
+int stkRegisterEvent(stkFunc func, void * arg, uint period)
 {
     int slotNumber = 0;
     

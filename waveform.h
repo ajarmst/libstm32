@@ -50,6 +50,6 @@ int wavInit(uint period);
 int wavRegister(gpiPin gp, uint period, char const * szWave);
 
 //My waveform service, added to the systick server with freq 1.
-int wavServer(int val);
+int wavServer(void * val);
 
 #endif
