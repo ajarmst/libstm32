@@ -62,13 +62,13 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber);
 //I pretty much always need an enumeration for error handling
 typedef enum
 {
-  gpieSuccess = 0,
-  gpieErrClock = -2,
-  gpieErrPinMode = -3,
-  gpieErrPinAction = -4,
-  gpieErrInvalidArguments = -5,
-  gpieErrNoSlotsAvailable = -6,
-  gpieErrNoWaveformServer = -7
+  gpirSuccess = 0,
+  gpirErrClock = -2,
+  gpirErrPinMode = -3,
+  gpirErrPinAction = -4,
+  gpirErrInvalidArguments = -5,
+  gpirErrNoSlotsAvailable = -6,
+  gpirErrNoWaveformServer = -7
 } gpiRetVal;
 
 
@@ -82,53 +82,53 @@ typedef struct
 //An enumeration for port modes
 typedef enum
 {
-  gpieInput = 0b00u,              // digital input
-  gpieOutput = 0b01u,             // digital output
-  gpieAlternate = 0b10u,  // alternate function (peripheral use)
-  gpieAnalog = 0b11u // default   // analog input (default, unmapped)
+  gpimInput = 0b00u,              // digital input
+  gpimOutput = 0b01u,             // digital output
+  gpimAlternate = 0b10u,  // alternate function (peripheral use)
+  gpimAnalog = 0b11u // default   // analog input (default, unmapped)
 } gpiMode;
 
 typedef enum 
 {
-  gpieNoPull = 0b00u,//Usual default, but some ports different (PA11 is reserved)
-  gpiePullUp = 0b01u, 
-  gpiePullDown = 0b10u,
-  gpieReserved = 0b11u
+  gpipNoPull = 0b00u,//Usual default, but some ports different (PA11 is reserved)
+  gpipPullUp = 0b01u, 
+  gpipPullDown = 0b10u,
+  gpipReserved = 0b11u
 } gpiPull;
 
 typedef enum
 {
-  gpiePushPull = 0b0u, //Default
-  gpieOpenDrain = 0b1u
+  gpioPushPull = 0b0u, //Default
+  gpioOpenDrain = 0b1u
 } gpiOutputType;
 
 typedef enum
 {
-  gpieVeryLow = 0b00u, //Usual default, but some ports different (PA11 is very high)
-  gpieMedium = 0b01u,
-  gpieHigh = 0b10u,
-  gpieVeryHigh = 0b11u
+  gpisVeryLow = 0b00u, //Usual default, but some ports different (PA11 is very high)
+  gpisMedium = 0b01u,
+  gpisHigh = 0b10u,
+  gpisVeryHigh = 0b11u
 } gpiOutputSpeed;
 
 //I'll also use an enumeration for what to do with an output pin
 typedef enum
 {
-  gpieClear = 0b00u,
-  gpieSet = 0b01u,
-  gpieToggle = 0b10u,
-  gpieNop = 0b11u
+  gpiaClear = 0b00u,
+  gpiaSet = 0b01u,
+  gpiaToggle = 0b10u,
+  gpiaNop = 0b11u
 } gpiAction;
 
 typedef enum
 {
-  gpieAF0 = 0b0000,
-  gpieAF1 = 0b0001,
-  gpieAF2 = 0b0010,
-  gpieAF3 = 0b0011,
-  gpieAF4 = 0b0100,
-  gpieAF5 = 0b0101,
-  gpieAF6 = 0b0110,
-  gpieAF7 = 0b0111
+  gpiAF0 = 0b0000,
+  gpiAF1 = 0b0001,
+  gpiAF2 = 0b0010,
+  gpiAF3 = 0b0011,
+  gpiAF4 = 0b0100,
+  gpiAF5 = 0b0101,
+  gpiAF6 = 0b0110,
+  gpiAF7 = 0b0111
 } gpiAltFunc;
 
 /** Global variables (even constants) defined in the .c file **/
@@ -145,10 +145,10 @@ int gpiStartClock(gpiPin gp);
 gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
     gpiOutputType otyp, gpiAltFunc altFunc);
 //Some shorthand versions of init to use defaults
-#define gpiINPUT(port,pin) gpiInit((gpiPin){port,pin}, gpieInput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
-#define gpiOUTPUT(port,pin) gpiInit((gpiPin){port,pin}, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0)
-#define gpiDRAIN(port,pin) gpiInit((gpiPin){port,pin}, gpieOutput, gpieNoPull, gpieVeryLow, gpieOpenDrain, 0)
-#define gpiALTERNATE(port,pin,alt) gpiInit((gpiPin){port,pin}, gpieAlternate, gpieNoPull, gpieVeryLow, gpiePushPull, alt)
+#define gpiINPUT(port,pin) gpiInit((gpiPin){port,pin}, gpimInput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)
+#define gpiOUTPUT(port,pin) gpiInit((gpiPin){port,pin}, gpimOutput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)
+#define gpiDRAIN(port,pin) gpiInit((gpiPin){port,pin}, gpimOutput, gpipNoPull, gpisVeryLow, gpioOpenDrain, 0)
+#define gpiALTERNATE(port,pin,alt) gpiInit((gpiPin){port,pin}, gpimAlternate, gpipNoPull, gpisVeryLow, gpioPushPull, alt)
 
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);

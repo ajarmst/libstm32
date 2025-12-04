@@ -49,7 +49,7 @@ int nucInit(nucFeatures feat)
   {
     //Initialize GPIO stuff
     //To do: any way to gracefully return an error from this?
-    gpiInit(gpiUserLed, gpieOutput, gpieNoPull, gpieVeryLow, gpiePushPull, 0);
+    gpiInit(gpiUserLed, gpimOutput, gpipNoPull, gpisVeryLow, gpioPushPull, 0);
     utiQLOG("Initialized User LED...");
   }
     //Init waveform service and throw three blinks of the LED to say we're awake

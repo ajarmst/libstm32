@@ -25,10 +25,10 @@ int wavStep(int index, gpiPin gp, char const * const szWave)
   switch(szWave[index])
   {
     case '_':
-      gpiDo(gp, gpieClear);
+      gpiDo(gp, gpiaClear);
       break;
     case '-' : case '^' : case '=' :
-      gpiDo(gp, gpieSet);
+      gpiDo(gp, gpiaSet);
       break;
     default: //Do nothing
       break;
@@ -46,7 +46,7 @@ int wavInit(uint period)
   //Now, we just register our server with systick, to fire every period ticks:
   //  this returns the slot my server is running in, a -ve in there means not running
   wavgSystickSlot = stkRegisterEvent(wavServer, 0, period);
-  return gpieSuccess;
+  return gpirSuccess;
 }
 
 //Add a waveform to the server
@@ -57,18 +57,18 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
 
   //Is there a thing that can run this?
   if(wavgSystickSlot < 0) // Never initialized, or an error
-    return utiError(gpieErrNoWaveformServer, CONTEXT, __PRETTY_FUNCTION__, 
-        "Waveform server not registered with systick.", utieErrReturn);
+    return utiError(gpirErrNoWaveformServer, CONTEXT, __PRETTY_FUNCTION__, 
+        "Waveform server not registered with systick.", utieReturn);
     
   //Do I even need a a slot? 
   if(!szWave || !period) // Nothing to do with these
-    return utiError(gpieErrInvalidArguments, CONTEXT, __PRETTY_FUNCTION__, 
-        "Invalid waveform or period specification.", utieErrReturn);
+    return utiError(gpirErrInvalidArguments, CONTEXT, __PRETTY_FUNCTION__, 
+        "Invalid waveform or period specification.", utieReturn);
 
   //Find the first available slot
   while(slotNumber < wavSLOTS && wavgWaveforms[slotNumber].period) slotNumber++;
-  if (slotNumber >= wavSLOTS) return utiError(gpieErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__, 
-      "No Waveform slots available.", utieErrReturn);
+  if (slotNumber >= wavSLOTS) return utiError(gpirErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__, 
+      "No Waveform slots available.", utieReturn);
 
   //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)
   //Can't just assign, because string.
@@ -136,9 +136,9 @@ int wavServer(void * val)
         {
           //Check the character at my current index to see if the pin should go hi or lo
           if(wavgWaveforms[i].szWave[wavgWaveforms[i].index] == '_') //low
-            gpiDo(wavgWaveforms[i].pin,gpieClear);
+            gpiDo(wavgWaveforms[i].pin,gpiaClear);
           else
-            gpiDo(wavgWaveforms[i].pin,gpieSet);
+            gpiDo(wavgWaveforms[i].pin,gpiaSet);
           wavgWaveforms[i].index++; //next part of wave
         }
       }
