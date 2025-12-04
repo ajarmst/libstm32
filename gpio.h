@@ -145,17 +145,17 @@ int gpiStartClock(gpiPin gp);
 gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
     gpiOutputType otyp, gpiAltFunc altFunc);
 //Some shorthand versions of init to use defaults
-#define gpiINPUT(port,pin) gpiInit((gpiPin){port,pin}, gpimInput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)
-#define gpiOUTPUT(port,pin) gpiInit((gpiPin){port,pin}, gpimOutput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)
-#define gpiDRAIN(port,pin) gpiInit((gpiPin){port,pin}, gpimOutput, gpipNoPull, gpisVeryLow, gpioOpenDrain, 0)
-#define gpiALTERNATE(port,pin,alt) gpiInit((gpiPin){port,pin}, gpimAlternate, gpipNoPull, gpisVeryLow, gpioPushPull, alt)
+#define gpiINPUT(port,pin) gpiInit((gpiPin){(port),(pin)}, gpimInput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)
+#define gpiOUTPUT(port,pin) gpiInit((gpiPin){(port),(pin)}, gpimOutput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)
+#define gpiDRAIN(port,pin) gpiInit((gpiPin){(port),(pin)}, gpimOutput, gpipNoPull, gpisVeryLow, gpioOpenDrain, 0)
+#define gpiALTERNATE(port,pin,alt) gpiInit((gpiPin){(port),(pin)}, gpimAlternate, gpipNoPull, gpisVeryLow, gpioPushPull, alt)
 
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
 //Some shorthand versions of Do
-#define gpiSET(gp) gpiDo(gp,gpieSet)
-#define gpiCLEAR(gp) gpiDo(gp,gpieClear)
-#define gpiTOGGLE(gp) gpiDo(gp,gpieToggle)
+#define gpiSET(gp) gpiDo((gp),gpieSet)
+#define gpiCLEAR(gp) gpiDo((gp),gpieClear)
+#define gpiTOGGLE(gp) gpiDo((gp),gpieToggle)
 
 //Find out the current state of a pin (input or output)
 int gpiRead(gpiPin gp);

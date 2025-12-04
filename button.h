@@ -66,6 +66,6 @@ int btnServer(void *);
 
 //Helper Macros
 //Get current state of a button
-#define btnSTATE(btnNum) btngButtons[btnNum].state
+#define btnSTATE(btnNum) btngButtons[(btnNum)].state
 
 #endif
