@@ -237,6 +237,13 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
   // Wait until we can read that same value back...
   while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 
                 set.waitStates << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
+  
+  //Now, let's look at other settings.
+  //First, prefetch.
+  if(set.preFetch)
+    FLASH->ACR |= FLASH_ACR_PRFTEN_Msk;
+  else
+    FLASH->ACR &= ~FLASH_ACR_PRFTEN_Msk;
 
   return clkrSuccess;
 }
