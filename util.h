@@ -16,9 +16,10 @@
 #include <stdint.h>
 
 /** Macros **/
+//
 #define utiNOPSMS 1145 //NOPs per ms (empirical)
 #define utiBUFFSIZE 256 //Standard string buffer
-#define utiTIMEOUT 10000 //Number of 
+#define utiTIMEOUT 10000 //Number of iterations before timeout in WAITUNTIL() macro.
 
 //Stringify FLMacro for stringifying and concatenation of macros
 #define STR_IMPL(x) #x
@@ -99,18 +100,18 @@ int utiNOPs(int nops); //Basic busy-wait delay, microsec(ish) scale.
 int utiError(int errNumber, char const * const szContext, char const * const szUnit, 
               char const * const szMessage, int handlers); //Error handler
 //Quick, concise error handler (macro to allow use of __func__)
-#define utiQERROR(i,sz) utiError(i,CONTEXT,__PRETTY_FUNCTION__,sz,utiDfltErrHandler)
-//Special macro to wait for something to be true, but fail with error after TIMEOUT
-#define TIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
-#define WAITUNTIL(test) \
+#define utiQERROR(i,sz) utiError((i),CONTEXT,__PRETTY_FUNCTION__,(sz),utiDfltErrHandler)
+//Special macro to wait for something to be true, but fail with error after TIMEOUT iterations
+#define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
+#define utiWAITUNTIL(test) \
       for(unsigned int c = 1; (test) || (c <= utiTIMEOUT) ; ++c){ \
           if(test) break; \
-          if (c >= utiTIMEOUT) utiQERROR(utieTimeout, TIMEOUTMESSAGE(test));}
+          if (c >= utiTIMEOUT) utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));}
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility
 //Quick, concise log handler (macro to allow use of __func__)
 #define utiQLOG(sz) utiLog(utilQuick,__func__,sz,utiDfltLogChannel)
-#define utiQLOGN(sz,n) utiLog(n,__func__,sz,utiDfltLogChannel)
+#define utiQLOGN(sz,n) utiLog((n),__func__,sz,utiDfltLogChannel)
 
 #endif
