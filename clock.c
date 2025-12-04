@@ -178,6 +178,16 @@ void _CLOCK_PLL_To_40 (void)
 
 int clkInit(clkSetting set)
 {
+  //First, are we going up, or going down?
+  if(set.sysCoreClock > SystemCoreClock) //Going faster, need to be careful
+  {
+    
+  }
+  else //Slowing down
+  {
+
+  }
+
   return clkrSuccess;
 }
 
