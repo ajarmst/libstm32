@@ -98,19 +98,19 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 
 typedef enum
 {
-  urteSuccess = 0,
-  urteErrInvalidArgument = -1,
-  urteErrInitialization = -2, 
-  urteErrInvalidUSART = -3
+  urtrSuccess = 0,
+  urtrInvalidArgument = -1,
+  urtrInitialization = -2, 
+  urtrInvalidUSART = -3
 } urtRetVal;
 
 typedef enum
 {
-  urte9600 = 9600l,
-  urte14400 = 14400l,
-  urte19200 = 19200l,
-  urte38400 = 38400l,
-  urte115200 = 115200l
+  urtb9600 = 9600l,
+  urtb14400 = 14400l,
+  urtb19200 = 19200l,
+  urtb38400 = 38400l,
+  urtb115200 = 115200l
 } urtBaud;
 
 //Bitflags with combinations. Allows us
@@ -118,14 +118,14 @@ typedef enum
 //which combos of TX,RX,{CTS + RTS}
 typedef enum
 {
-  urteDisabled = 0, //Tells system to shut off the pins?
-  urteTx = 1,
-  urteRx = 2,
-  urteDuplex = 3, //Tx and Rx
-  urteCTS = 4,
-  urteRTS = 8,
-  urteControl = 12, //CTS and RTS (both)
-  urteFull = 15 //all four
+  urtoDisabled = 0, //Tells system to shut off the pins?
+  urtoTx = 1,
+  urtoRx = 2,
+  urtoDuplex = 3, //Tx and Rx
+  urtoCTS = 4,
+  urtoRTS = 8,
+  urtoControl = 12, //CTS and RTS (both)
+  urtoFull = 15 //all four
 } urtOptions;
 
 //Structure to store which gpiPins map to 

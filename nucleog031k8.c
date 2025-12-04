@@ -70,7 +70,7 @@ int nucInit(nucFeatures feat)
   if(feat | nucUSART)
   {
     //Initialize System USART
-    if ((urtSys = urtInit(urtSysPort,urte38400,urteDuplex)))//Check for null return
+    if ((urtSys = urtInit(urtSysPort,urtb38400,urtoDuplex)))//Check for null return
       utiQLOG("Initialized System USART to 38400 baud...");
   }
 

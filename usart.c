@@ -12,8 +12,8 @@
 void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
- if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, CONTEXT, __PRETTY_FUNCTION__,
-    "Port unavailable", utieErrSOS|utieErrHang);;
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpirErrClock, CONTEXT, __PRETTY_FUNCTION__,
+    "Port unavailable", utieSOS|utieHang);;
 
   // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
   RCC->APBENR1 |= RCC_APBENR1_USART2EN;
@@ -44,8 +44,8 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
 void _USART_Init_USART1 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
- if(_GPIO_ClockEnable(GPIOA)) utiError(gpieErrClock, CONTEXT, __PRETTY_FUNCTION__,
-    "Port unavailable", utieErrSOS|utieErrHang);;
+ if(_GPIO_ClockEnable(GPIOA)) utiError(gpirErrClock, CONTEXT, __PRETTY_FUNCTION__,
+    "Port unavailable", utieSOS|utieHang);;
 
   // Ensure that the peripheral clock is enabled for USART1
   // USART1 and USART2 clocks are on different buses, so different command.
@@ -264,7 +264,7 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
   USART_TypeDef * usart = port.USART;
   if(!usart) 
   {
-    utiError(urteErrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
+    utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
       "Invalid USART port", utiDfltErrHandler);
     return NULL;
   }
@@ -286,19 +286,19 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
     RCC->APBENR1 |= RCC_APBENR1_USART2EN;
   else
   {
-    utiError(urteErrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
+    utiError(urtrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
       "Unknown USART port", utiDfltErrHandler);
     return NULL;
   }
   //If I got here, I have a port and a clock.  Time to enable some pins, based
   //on the bitflags in options
-  if (options | urteTx && port.Tx.Port) //Pin exists and want it enabled
+  if (options | urtoTx && port.Tx.Port) //Pin exists and want it enabled
    gpiALTERNATE(port.Tx.Port,port.Tx.Pin,port.altFunc);
-  if (options | urteRx && port.Rx.Port) //Pin exists and want it enabled
+  if (options | urtoRx && port.Rx.Port) //Pin exists and want it enabled
     gpiALTERNATE(port.Rx.Port,port.Rx.Pin,port.altFunc);
-  if (options | urteCTS && port.CTS.Port) //Pin exists and want it enabled
+  if (options | urtoCTS && port.CTS.Port) //Pin exists and want it enabled
     gpiALTERNATE(port.CTS.Port,port.CTS.Pin,port.altFunc);
-  if (options | urteRTS && port.RTS.Port) //Pin exists and want it enabled
+  if (options | urtoRTS && port.RTS.Port) //Pin exists and want it enabled
     gpiALTERNATE(port.RTS.Port,port.RTS.Pin,port.altFunc);
   //TODO: What other settings need to be adjusted to enable CTS, RTS?
   //(This really just expects Tx, Rx to be used for now.
@@ -311,10 +311,10 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
   usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
   
   //Turn on the expected functionality
-  if (options | urteTx && port.Tx.Port) usart->CR1 |= USART_CR1_TE;
-  if (options | urteRx && port.Rx.Port) usart->CR1 |= USART_CR1_RE;
-  if (options | urteCTS && port.CTS.Port) usart->CR3 |= USART_CR3_CTSE;
-  if (options | urteRTS && port.RTS.Port) usart->CR3 |= USART_CR3_RTSE;
+  if (options | urtoTx && port.Tx.Port) usart->CR1 |= USART_CR1_TE;
+  if (options | urtoRx && port.Rx.Port) usart->CR1 |= USART_CR1_RE;
+  if (options | urtoCTS && port.CTS.Port) usart->CR3 |= USART_CR3_CTSE;
+  if (options | urtoRTS && port.RTS.Port) usart->CR3 |= USART_CR3_RTSE;
 
   //Finally, turn the port back on
   usart->CR1 |= USART_CR1_UE;
@@ -330,7 +330,7 @@ int urtTxByte(USART_TypeDef * usart, char val)
   while(!(usart->ISR & USART_ISR_TXE_TXFNF));
   //If I got here, I'm good to send, so do so
   usart->TDR = val;
-  return urteSuccess;
+  return urtrSuccess;
 }
 
 //Send string to usart (blocks)
@@ -338,11 +338,11 @@ int urtTxByte(USART_TypeDef * usart, char val)
 int urtTxSz(USART_TypeDef * usart, char const * szVal)
 {
   //First, sanity check.
-  if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
-  if (!szVal) return utiQERROR(urteErrInvalidArgument, "Null input string.");
+  if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!szVal) return utiQERROR(urtrInvalidArgument, "Null input string.");
   //This is just iterating through the string calling urTxByte
   while(*szVal) urtTxByte(usart, *(szVal++));
-  return utieSuccess;
+  return utirSuccess;
 }
 
 //Non-blocking recieve single byte 
@@ -350,7 +350,7 @@ char urtRxByte(USART_TypeDef * usart)
 {
   //TODO: Evaluate how to manage return values and errors
   //First, sanity check.
-  if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
+  if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Is my isart in a valid state?
   if (usart->ICR & USART_ISR_ORE) //Overflow error that needs clearing
     usart->ICR |= USART_ICR_ORECF; // Clear it
@@ -364,7 +364,7 @@ char urtRxByte(USART_TypeDef * usart)
 char urtRxByteB(USART_TypeDef * usart)
 {
   //First, sanity check.
-  if (!usart) return utiQERROR(urteErrInvalidUSART, "Null USART.");
+  if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Really quite similar to urtRxByte, save instead of bailing if the buffer
   //doesn't have a character, wait until it doesn't. This one shouldn't return 0
   //very often.
@@ -409,7 +409,7 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
 
   //Smoke test
   if(!usart || !szBuffer || BuffSize < 1) 
-    return utiQERROR(urteErrInvalidArgument, "Invalid pointer or buffer size.");
+    return utiQERROR(urtrInvalidArgument, "Invalid pointer or buffer size.");
 
   //Start at beginning of buffer
   p = szBuffer;
