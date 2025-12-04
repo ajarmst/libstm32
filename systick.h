@@ -7,13 +7,13 @@
 
 #define stkSLOTS 10 //Number of slots for periodic functions
 
-// Error messages
+// Return Value
 typedef enum
 {
-  stkeSuccess = 0,
-  stkeErrInitialization = -1,
-  stkeErrNoSlotsAvailable = -2,
-  stkeErrInvalidArguments = -3
+  stkrSuccess = 0,
+  stkrErrInitialization = -1,
+  stkrErrNoSlotsAvailable = -2,
+  stkrErrInvalidArguments = -3
 } stkRetVal;
 
 //My handler will take a function and a single int argument.

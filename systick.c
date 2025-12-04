@@ -28,8 +28,8 @@ int stkInit(uint freq)
   //Store our current timer frequency in global so we can check if
   //systick enabled and what frequency.
   stkgTickFreq = freq;
- 
-  return stkeSuccess;
+
+  return stkrSuccess;
 }
 
 //Register a function (with an argument) to run every period ticks
@@ -37,16 +37,16 @@ int stkInit(uint freq)
 int stkRegisterEvent(stkFunc func, void * arg, uint period)
 {
     int slotNumber = 0;
-    
-    //Do I even need a a slot? 
+
+    //Do I even need a a slot?
     if(!func || !period) // Nothing to do with these
-      return utiError(stkeErrInvalidArguments, CONTEXT, __PRETTY_FUNCTION__, 
-          "Invalid function or period specification.", utieErrReturn);
+      return utiError(stkrErrInvalidArguments, CONTEXT, __PRETTY_FUNCTION__,
+          "Invalid function or period specification.", utieReturn);
 
     //Find the first available slot
     while(slotNumber < stkSLOTS && stkgEvents[slotNumber].pd) slotNumber++;
-    if (slotNumber >= stkSLOTS) return utiError(stkeErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__, 
-          "No SysTick slots available.", utieErrReturn);
+    if (slotNumber >= stkSLOTS) return utiError(stkrErrNoSlotsAvailable, CONTEXT, __PRETTY_FUNCTION__,
+          "No SysTick slots available.", utieReturn);
 
     //Otherwise, I'm clear to add this (I found a slot with period 0, meaning disabled)
     stkgEvents[slotNumber] = (stkEvent){func,arg,period};
