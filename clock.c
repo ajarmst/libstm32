@@ -228,7 +228,7 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
   temp &= ~PWR_CR1_VOS_Msk; //Clear the bits in my copy
   temp |= rng << PWR_CR1_VOS_Pos; //Write requested range (01 or 10) into the field
   PWR->CR1 = temp; // Set/unset all bits in one operation.
-  while(PWR->SR2 & PWR_SR2_VOSF_Msk){;;} //Loop until VOSF is a zero
+  utiWAITUNTIL(!(PWR->SR2 & PWR_SR2_VOSF_Msk));  //Loop until VOSF is a zero
   return clkrSuccess;
 }
 
@@ -242,11 +242,12 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
   //Confirm that current system clock can handle the requested number of wait states
   //(Am I going too fast?)
 
+
   FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits
-  FLASH->ACR |= set.waitStates << FLASH_ACR_LATENCY_Pos; // (1 latency) is 001 - 3.7.1
+  FLASH->ACR |= set.waitStates << FLASH_ACR_LATENCY_Pos;
   // Wait until we can read that same value back...
-  while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 
-                set.waitStates << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
+  utiWAITUNTIL((FLASH->ACR & FLASH_ACR_LATENCY_Msk) == 
+                set.waitStates << FLASH_ACR_LATENCY_Pos); //Wait for it to set
   
   //Now, let's look at other settings.
   //First, prefetch.
