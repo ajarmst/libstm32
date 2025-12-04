@@ -68,8 +68,8 @@ char _USART_RxByteB (USART_TypeDef * pUSART);
 // entry is NUL terminated at the end-of-input position
 // buffer must be declared in calling scope, and must allocate at least iBufferLength bytes
 // enforce type will limit character entry to specified values
-int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned short iBufferLength, _USART_RX_ENFORCE EnforceType);
-
+int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned short iBufferLength, 
+      _USART_RX_ENFORCE EnforceType);
 
 ///////////////////////////////////////////////////////////////////////
 // AJA's Interface

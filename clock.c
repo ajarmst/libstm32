@@ -60,7 +60,7 @@ void _CLOCK_PLL_To_64 (void)
               0b0 << RCC_PLLCFGR_PLLREN_Pos | //Disable
             0b011 << RCC_PLLCFGR_PLLQ_Pos   | // /4
               0b0 << RCC_PLLCFGR_PLLQEN_Pos | //Disable
-           0b00001 << RCC_PLLCFGR_PLLP_Pos  | // /2
+          0b00001 << RCC_PLLCFGR_PLLP_Pos   | // /2
               0b0 << RCC_PLLCFGR_PLLPEN_Pos | //Disable
         0b0001000 << RCC_PLLCFGR_PLLN_Pos   | // X8
             0b000 << RCC_PLLCFGR_PLLM_Pos   | // /1
@@ -232,15 +232,11 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
   //Confirm that current system clock can handle the requested number of wait states
   //(Am I going too fast?)
 
-
-
   FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits
   FLASH->ACR |= set.waitStates << FLASH_ACR_LATENCY_Pos; // (1 latency) is 001 - 3.7.1
   // Wait until we can read that same value back...
   while((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != 
                 set.waitStates << FLASH_ACR_LATENCY_Pos) {;;} //Wait for it to set
-
-  
 
   return clkrSuccess;
 }

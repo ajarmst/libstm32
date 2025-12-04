@@ -15,8 +15,9 @@ void _CLOCK_PLL_To_40 (void);
 ///////////////////////////////////////////////////////////////////////
 
 /** Constants **/
-//TODO: Where should this be declared? Maybe the Nucleo header?
-#define clkLIMITSYSCORE 64000000 // Max speed for system core clock
+//TODO: Where should this be declared? Maybe the Nucleo header?  Might be best as an
+//extern.
+#define clkLIMITSYSCORE 64000000 //Max speed for system core clock
 #define clkLIMITLOWVOLT 16000000 //Highest speed at VOS 2
 #define clkLIMITVOS1WS0 24000000 //Highest speed: VOS 1 for 0 Wait States
 #define clkLIMITVOS1WS1 48000000 //Highest speed: VOS 1 for 1 Wait States
@@ -102,10 +103,9 @@ typedef enum
   clkrLimitViolation = -2
 }clkRetVal;
 
-int clkInit(clkSetting set);
-int clkSetSysClock(clkSource src);
-int clkSetPLL(clkPLLSetting set);
+int clkInit(clkSetting set); //Initiallize the system clock system to a setting
+int clkSetSysClock(clkSource src); //Set the system clock source
+int clkSetPLL(clkPLLSetting set); // Set up the PLL system
 int clkSetVOS(uint rng); //Set voltage range
 int clkSetFlash(clkFlashSetting set); //Set FLASH latency cycles as well as other memory stuff.
-
 #endif

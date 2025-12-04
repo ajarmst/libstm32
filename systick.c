@@ -6,7 +6,7 @@
 volatile uint32_t stkgCount = 0;
 
 //Actual tick freq (Hz) (1000 is ms-scale)
-uint stkgTickFreq = 0; 
+uint stkgTickFreq = 0;
 
 // Array to hold structures describing my periodic events
 stkEvent stkgEvents[stkSLOTS] = {{NULL,NULL,0}};;
@@ -65,4 +65,3 @@ void SysTick_Handler(void)
     }
     stkgCount++; // Increment global time base
 }
-
