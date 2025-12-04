@@ -14,7 +14,8 @@
 //Return values
 typedef enum
 {
-  waveSuccess = 0
+  wavrSuccess = 0,
+  wavrNoSysTick = -1
 } wavRetVal;
 
 //One waveform, served asyncronously using systick.
