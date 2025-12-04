@@ -88,11 +88,6 @@ typedef struct
 
 //Settings to be specified in a Nucleo header, PLL settings appropriate for various regimes
 //some might be the same for some hardware.  (Like not having two low power settings).
-extern clkSetting clkFast; //Fast, resource heavy
-extern clkSetting clkBalanced; //Normal usage, quickish but not pushing the limits.
-extern clkSetting clkEfficient; //Slow, minimal resources, for STM32, probably the defaults. 
-extern clkSetting clkLowPower; //Designed for especially low power needs, lower than normal boot default.
-extern clkSetting clkUltraLowPower; //Absolute minimums
 
 //Some standard settings categorized by system speed.
 extern clkSetting clk10kHz;
@@ -108,6 +103,18 @@ extern clkSetting clk32Mhz;
 extern clkSetting clk36Mhz;
 extern clkSetting clk40Mhz;
 extern clkSetting clk64Mhz;
+
+//Standard settings for particular performance regimes
+extern clkSetting clkFast; //Fast, resource heavy
+extern clkSetting clkBalanced; //Normal usage, quickish but not pushing the limits.
+extern clkSetting clkEfficient; //Slow, minimal resources, for STM32, probably the defaults. 
+extern clkSetting clkLowPower; //Designed for especially low power needs, lower than normal boot default.
+extern clkSetting clkUltraLowPower; //Absolute minimums
+
+//This one is especially important.  It is a setting slow and simple enough
+//that it is safe to go to other settings without concerns about voltages and
+//latency.  It is the setting we go to before going to a higher or more complex setting.
+extern clkSetting clkSafe;
 
 //Int return values representing error codes
 typedef enum
