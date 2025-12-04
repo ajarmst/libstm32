@@ -51,8 +51,9 @@ int utiLog(utiLogType type, char const * const szUnit,
     static uint logCount = 0;
 
     //Escape early if no log channel
-    //TODO:Right now, this doesn't increment the logCount. Correct?
-    if(!channels) return utirSuccess;
+    //Increment log count, so that there is at least an indication of
+    //unrecorded log messages.
+    if(!channels) {logCount++; return utirSuccess;}
 
     if(channels | uticConsole) //Debug console, use terse messaging
       printf("%d(%d):%s:%s\n", logCount, type, szUnit, szMessage);
