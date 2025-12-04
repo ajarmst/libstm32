@@ -24,12 +24,12 @@ typedef enum //Bitfield for features to enable
   nucSlow = 1, //Use LSI Clock 
   nucFast = 2, //Use PLL for Max Speed
   nucSysTick = 4, //Initialize SysTick 1 ms server
-  nucWaveform = 8 | 4, //Initialize Waveform server (implies SysTick)
-  nucButtons = 16 | 4, //Initialize Buttons server (implies SysTick)
-  nucServices = 16 | 8 | 4, //All systick services
+  nucWaveform = 8 | nucSysTick, //Initialize Waveform server
+  nucButtons = 16 | nucSysTick, //Initialize Buttons server
+  nucServices = nucButtons | nucWaveform | nucSysTick, //All systick services
   nucUSART = 32, //System USART
   nucGPIO = 64, //GPIO, initialize System LED, buttons if available
-  nucWatchDog = 192 | 64 | 8 | 4, //GPIO watchdog signal on one pin, implies GPIO, Waveform
+  nucWatchDog = 192 | nucGPIO | nucWaveform | nucSysTick, //GPIO watchdog signal on one pin
   nucAll = 0xFF
 }nucFeatures;
 
