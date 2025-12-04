@@ -135,15 +135,16 @@ int wavServer(void * val)
         if(wavgWaveforms[i].period)
         {
           //Check the character at my current index to see if the pin should go hi or lo
+          //TODO: Hard coded values bad.  Fix this.
           if(wavgWaveforms[i].szWave[wavgWaveforms[i].index] == '_') //low
-            gpiDo(wavgWaveforms[i].pin,gpiaClear);
+            gpiDo(wavgWaveforms[i].pin, gpiaClear);
           else
-            gpiDo(wavgWaveforms[i].pin,gpiaSet);
+            gpiDo(wavgWaveforms[i].pin, gpiaSet);
           wavgWaveforms[i].index++; //next part of wave
         }
       }
   }
   //Increment my count
   count++;
-  return waveSuccess;
+  return wavrSuccess;
 }
