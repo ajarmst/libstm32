@@ -37,6 +37,19 @@ typedef enum
   clksPLL,
 }clkSource;
 
+//Bit flags indicating which PLL channels to enable
+typedef enum
+{
+  clkePLLNone = 0,
+  clkePLLP    = 1,
+  clkePLLQ    = 2,
+  clkePLLR    = 4,
+  clkePLLPQ   = clkePLLP | clkePLLQ,
+  clkePLLQR   = clkePLLR | clkePLLQ,
+  cklePLLPR   = clkePLLP | clkePLLR,
+  cklePLLPQR  = clkePLLP | clkePLLQ | clkePLLR
+} clkPLLEnable;
+
 //A structure that allows me to encode a particular PLL configuration
 //this allows me to predefine some standard speeds, but also generate
 //a detailed map in code.
@@ -48,6 +61,7 @@ typedef struct
   byte P; // PLLPCLK Divisor
   byte Q; // PLLQCLK Divisor
   byte R; // PLLRCLK Divisor
+  clkPLLEnable enable; //Bit flags for which (P,Q,R) channels to enable
 }clkPLLSetting;
 
 //A structure for flash settings, often needing adjustment for clock changes
@@ -69,7 +83,7 @@ typedef struct
   byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
   clkPLLSetting pllConfig; //PLL Configuration if needed
   clkSource mcoSource; // The source that should be directed to the MCO pin
-  byte mcoDiv; // General divider for that source on the MCO (if relevant)
+  byte mcoDiv:3; // General divider for that source on the MCO (if relevant)
 }clkSetting;
 
 //Settings to be specified in a Nucleo header, PLL settings appropriate for various regimes
