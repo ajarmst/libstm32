@@ -26,7 +26,7 @@ int utiNOPs(int nops)
 {
   while(nops--)
       __asm__ volatile ("nop"); //Inline assembly nop
-  return utieSuccess;
+  return utirSuccess;
 }
 
 //Print error to debug console and return an error number
@@ -37,7 +37,7 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
     printf("Error:%d:%s:%s - %s\n", errNumber,szContext, szUnit, szMessage);
 
     //Should always be the last one checked
-    if(handlers | utieErrHang) for (;;); // Stay here till the stars go out
+    if(handlers | utieHang) for (;;); // Stay here till the stars go out
 
     //I'll return whether or not utieErrReturn is specified (it's 0 anyway)
     return errNumber;
@@ -52,9 +52,9 @@ int utiLog(utiLogType type, char const * const szUnit,
 
     //Escape early if no log channel
     //TODO:Right now, this doesn't increment the logCount. Correct?
-    if(!channels) return utieSuccess;
+    if(!channels) return utirSuccess;
 
-    if(channels | utieChanConsole) //Debug console, use terse messaging
+    if(channels | uticConsole) //Debug console, use terse messaging
       printf("%d(%d):%s:%s\n", logCount, type, szUnit, szMessage);
 
     logCount++;

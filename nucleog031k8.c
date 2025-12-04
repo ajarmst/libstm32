@@ -2,8 +2,8 @@
 
 //Standard Error Handlers and Logging
 //Default handlers, used for Q macros, my own calls
-int utiDfltErrHandler = utieErrSOS | utieErrHang;
-int utiDfltLogChannel = utieChanConsole | utieChanUSART;
+int utiDfltErrHandler = utieSOS | utieHang;
+int utiDfltLogChannel = uticConsole | uticUSART;
 
 //Hardware defined settings for various libraries
 gpiPin gpiUserLed = {GPIOC, 6};

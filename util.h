@@ -54,38 +54,38 @@ typedef uint32_t uint;
 //return values (mostly errors)
 typedef enum
 {
-  utieSuccess = 0,
-  utieTimeout = -1
+  utirSuccess = 0,
+  utirTimeout = -1
 } utiRetVal;
 
 //Different types of Log messages
 typedef enum
 {
-  utieLogQuick,
-  utieLogMessage,
-  utieLogEvent,
-  utieLogWarning,
-  utieLogError
+  utilQuick,
+  utilMessage,
+  utilEvent,
+  utilWarning,
+  utilError
 } utiLogType;
 
 //Different places to send Log messages
 //Bit flags so multiple paths possible
 typedef enum
 {
-  utieChanNone = 0, //Default is do nothing
-  utieChanConsole = 1,
-  utieChanUSART = 2
+  uticNone = 0, //Default is do nothing
+  uticConsole = 1,
+  uticUSART = 2
 } utiLogChannel;
 
 //Different ways to handle an error
 //Using bit flags to allow multiple handlers.
 typedef enum
 {
-  utieErrReturn = 0, //This is my default, will always return unless hang
-  utieErrHang = 1,
-  utieErrSOS = 2,
-  utieErrUSART = 4,
-  utieErr7Seg = 8
+  utieReturn = 0, //This is my default, will always return unless hang
+  utieHang = 1,
+  utieSOS = 2,
+  utieUSART = 4,
+  utie7Seg = 8
 } utiErrorHandler;
 
 //Default Handlers, specified in .c somewhere.
@@ -110,7 +110,7 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility
 //Quick, concise log handler (macro to allow use of __func__)
-#define utiQLOG(sz) utiLog(utieLogQuick,__func__,sz,utiDfltLogChannel)
+#define utiQLOG(sz) utiLog(utilQuick,__func__,sz,utiDfltLogChannel)
 #define utiQLOGN(sz,n) utiLog(n,__func__,sz,utiDfltLogChannel)
 
 #endif
