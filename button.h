@@ -64,4 +64,8 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void * argument)
 // (5-10 ms)
 int btnServer(void *);
 
+//Helper Macros
+//Get current state of a button
+#define btnSTATE(btnNum) btngButtons[btnNum].state
+
 #endif
