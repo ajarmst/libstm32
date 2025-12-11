@@ -26,5 +26,10 @@ int _TIMER_DelayComplete (TIM_TypeDef * pTim);
 
 /** Type Definitions **/
 
+typedef enum
+{
+  tmrrSuccess = 0
+} tmrRetVal;
+
 
 #endif
