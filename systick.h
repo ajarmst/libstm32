@@ -33,6 +33,8 @@ typedef struct{
 extern volatile uint32_t stkgCount; //stk Tick Counter
 extern uint stkgTickFreq; //Actual tick freq (Hz) (1000 is ms-scale)
 // Array to hold structures describing my periodic events
+// TODO: Convert this and consuming services to use the heap.
+//       way too high a stack hit to preallocate all these slots.
 extern stkEvent stkgEvents[stkSLOTS];
 
 //Initialize the SysTick timer (using the CPU clock and known freq)
