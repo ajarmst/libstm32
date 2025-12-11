@@ -84,9 +84,8 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
   return slotNumber;
 }
 
-//My systick service
-//val is currently ignored.  The function signature for systick events allows
-//an argument that I don't currently need.
+//My systick service val is currently ignored.  The function signature for systick
+//events allows an argument that I don't currently need.
 //Algorithm here is simple.  Iterate throught the waveforms (with non-zero periods)
 //if the period is an even divisor of the current number of waveform events, do
 //the next one.
