@@ -50,7 +50,12 @@ int wavInit(uint period);
 //Add a waveform to the server
 int wavRegister(gpiPin gp, uint period, char const * szWave);
 
-//My waveform service, added to the systick server with freq 1.
+//My waveform service, added to the systick server with freq 1 (assumption is that
+//systick will be 1 ms interval).
 int wavServer(void * val);
+
+//TODO: These implementations.
+int wavCtrl(int index, int command); //Bit flag commands to control an individual wave
+int wavSvcCtl(int command); //Bit flag commands to control the Waveform service.
 
 #endif

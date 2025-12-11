@@ -42,6 +42,10 @@ int stkInit(uint freq);
 //Register a function (with an argument) to run every period ticks
 int stkRegisterEvent(stkFunc func, void * arg, uint period); 
 
+//TODO: These implementations.
+int stkCtrl(int index, int command); //Bit flag commands to control an individual event
+int stkSvcCtl(int command); //Bit flag commands to control the Systick service.
+
 //void SysTick_Handler(void); (and other handlers) is declared weakly as 
 //  part of the startup code. This is our interrupt handler, implemented in
 //  the .c file.

@@ -64,6 +64,12 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void * argument)
 // (5-10 ms)
 int btnServer(void *);
 
+
+
+//TODO: These implementations.
+int btnCtrl(int index, int command); //Bit flag commands to control an individual button
+int btnSvcCtl(int command); //Bit flag commands to control the Buttons service.
+
 //Helper Macros
 //Get current state of a button
 #define btnSTATE(btnNum) btngButtons[(btnNum)].state
