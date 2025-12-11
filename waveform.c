@@ -39,6 +39,7 @@ int wavStep(int index, gpiPin gp, char const * const szWave)
 //Initialize the waveform server by registering it with my systick server
 //period is integral number of systick ticks per wave tick, typically 1 
 //(or a wave tick per 1 systick).  Waveform event rate is a multiple of systick
+//TODO: Change this to take a period in ms, then calculate it from actual speed
 int wavInit(uint period)
 {
   //If systick ain't already started, none of this will work
@@ -93,6 +94,9 @@ int wavRegister(gpiPin gp, uint period, char const * szWave)
 int wavServer(void * val)
 {
   //Uses a hex value to count down up to n iterations.  So, ending in B would mean cyle 11 times
+  //TODO: Should be easy to add a feature that allows us to chain these: "-_5---_3" would
+  //      be 5 short pulses followed by three long. Use a pointer walk.
+  //TODO: After the one above, think about writing a DSL for waveforms.  That would be fun.
   static int count = 0; //To keep track of how many cycles we've been through
   for(int i = 0; i < wavSLOTS; ++i)
   {
