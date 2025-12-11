@@ -60,9 +60,10 @@ int nucInit(nucFeatures feat)
     gpiInit(gpiUserLed, gpimOutput, gpipNoPull, gpisVeryLow, gpioPushPull, 0);
     utiQLOG("Initialized User LED...");
   }
-    //Init waveform service and throw three blinks of the LED to say we're awake
+   
   if(feat | nucWaveform)
   {
+   //Init waveform service and throw five blinks of the LED to say we're awake
     wavInit(1);
     wavRegister(gpiUserLed, 250, "-_5");
     utiQLOG("Initialized Waveform Service...");

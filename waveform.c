@@ -111,7 +111,7 @@ int wavServer(void * val)
           //sending the waveform, both '1' and '0' mean do it once.
           case '1' : case '0': case 'X': //We're done.  Stop here
             wavgWaveforms[i].index = 0;
-            wavgWaveforms[i].period = 0; //Shut off
+            wavgWaveforms[i].period = 0; //Shut off (checked at bottom of routine)
             break;
 
           case '2' : case '3' : case '4' : //Just decrement this value and repeat
