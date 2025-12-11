@@ -30,7 +30,7 @@ typedef enum //Bitfield for features to enable
   nucUSART = 32, //System USART
   nucGPIO = 64, //GPIO, initialize System LED, buttons if available
   nucWatchDog = 192 | nucGPIO | nucWaveform | nucSysTick, //GPIO watchdog signal on one pin
-  nucAll = 0xFF
+  nucAll = 0xFF//NB: nucSlow and nucFast contradictory, handled in the implementation.
 }nucFeatures;
 
 //Function Declarations
