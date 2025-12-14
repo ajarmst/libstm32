@@ -234,6 +234,7 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
 
 int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other memory stuff.
 {
+  byte latency = 0;
   //First handle Flash latency
   if (set.waitStates > 3)
     return utiQERROR(clkrInvalidArgument, 
