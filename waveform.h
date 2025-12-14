@@ -5,8 +5,11 @@
 
 /*** Constants ***/
 
-#define wavBUFFSIZE 256 //Max number of segments of a waveform
-#define wavSLOTS 10 //Number of discrete waveform slots for server
+//Below settings deprecated in favour of memory efficiency.
+//#define wavBUFFSIZE 256 //Max number of segments of a waveform
+//#define wavSLOTS 10 //Number of discrete waveform slots for server
+#define wavBUFFSIZE 64 //Max number of segments of a waveform
+#define wavSLOTS 5 //Number of discrete waveform slots for server
 #define wavszSOS "-_-_-_---_---_---_-_-_-_______" //Waveform: Morse SOS
 
 /*** Types ***/

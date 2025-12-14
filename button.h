@@ -6,7 +6,7 @@
 
 /*** Constants ***/
 
-#define btnSLOTS 16 //Number of discrete button slots for server
+#define btnSLOTS 8 //Number of discrete button slots for server
 
 /*** Types ***/
 
@@ -34,7 +34,7 @@ typedef struct
 {
   gpiPin pin; //GPIO pin button is connected to
   btnFunc handler; //Function to call if the specified event happents
-  btnTrigger trigger; //Which edge(s) to trigger the function on
+  btnTrigger trigger:2; //Which edge(s) to trigger the function on
   void * argument; //Argument to pass the handler when called
   byte state:1; //Debounced state of switch (high or low at port)
   byte last:1; //Most recent (but one) reading of button state (for debounce)
