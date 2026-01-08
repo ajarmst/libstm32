@@ -85,8 +85,9 @@ typedef enum
   utieReturn = 0, //This is my default, will always return unless hang
   utieHang = 1,
   utieSOS = 2,
-  utieUSART = 4,
-  utie7Seg = 8
+  utieConsole = 4,
+  utieUSART = 8,
+  utie7Seg = 16
 } utiErrorHandler;
 
 //Default Handlers, specified in .c somewhere.
