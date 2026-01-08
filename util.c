@@ -39,13 +39,14 @@ int utiNOPs(int nops)
 int utiError(int errNumber, char const * const szContext, char const * const szUnit, 
                   char const * const szMessage, int handlers)
 {
+  if(handlers | utieConsole) //Debug console, use terse messaging
     printf("Error:%d:%s:%s - %s\n", errNumber,szContext, szUnit, szMessage);
 
-    //Should always be the last one checked
-    if(handlers | utieHang) for (;;); // Stay here till the stars go out
+  //Should always be the last one checked
+  if(handlers | utieHang) for (;;); // Stay here till the stars go out
 
-    //I'll return whether or not utieErrReturn is specified (it's 0 anyway)
-    return errNumber;
+  //I'll return whether or not utieErrReturn is specified (it's 0 anyway)
+  return errNumber;
 }
 
 //Logging messages to console
