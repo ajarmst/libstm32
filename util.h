@@ -16,9 +16,10 @@
 #include <stdint.h>
 
 /** Macros **/
-//
-#define utiNOPSMS 1145 //NOPs per ms (empirical)
-#define utiBUFFSIZE 256 //Standard string buffer
+
+//NOPs per ms (1145 empirical for 16Mhz. TODO: Check, and see how clock changes affect.)
+#define utiNOPSMS (1145ul * SystemCoreClock / 16000000ul + 1) // +1 to handle if term 1 is 0.
+#define utiBUFFSIZE 256 //Standard string buffer length
 #define utiTIMEOUT 10000 //Number of iterations before timeout in WAITUNTIL() macro.
 
 //Stringify FLMacro for stringifying and concatenation of macros
