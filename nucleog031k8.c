@@ -2,14 +2,14 @@
 
 //Standard Error Handlers and Logging
 //Default handlers, used for Q macros, my own calls
-int utiDfltErrHandler = utieSOS | utieHang;
+int utiDfltErrHandler = utieConsole | utieSOS | utieHang;
 int utiDfltLogChannel = uticConsole | uticUSART;
 
 //Hardware defined settings for various libraries
 gpiPin gpiUserLed = {GPIOC, 6};
 gpiPin gpiWatchDogPin = {GPIOA, 0};
 
-int nucWatchDogSlot = -1; //If we start watchdog, it's Wave server slot is here.
+int nucWatchDogSlot = -1; //If we start watchdog, its Wave server slot is here.
 
 //Fields: USART, AltFunc number, 4 pins (Tx,Rx,CTS,RTS) 
 //        (null port means pin not supported).
