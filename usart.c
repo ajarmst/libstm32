@@ -13,7 +13,7 @@ void _USART_Init_USART2 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
  if(_GPIO_ClockEnable(GPIOA)) utiError(gpirErrClock, CONTEXT, __PRETTY_FUNCTION__,
-    "Port unavailable", utieSOS|utieHang);;
+    "Port unavailable", utiDfltErrHandler);
 
   // Ensure that the peripheral clock is enabled for USART2 (RCC_APBENR1 (RM::5.4.15))
   RCC->APBENR1 |= RCC_APBENR1_USART2EN;
@@ -45,7 +45,7 @@ void _USART_Init_USART1 (long bus_rate, long baud_rate)
 {
   // Ensure that the port clock is turned on for GPIOA
  if(_GPIO_ClockEnable(GPIOA)) utiError(gpirErrClock, CONTEXT, __PRETTY_FUNCTION__,
-    "Port unavailable", utieSOS|utieHang);;
+    "Port unavailable", utiDfltErrHandler);;
 
   // Ensure that the peripheral clock is enabled for USART1
   // USART1 and USART2 clocks are on different buses, so different command.
