@@ -26,7 +26,7 @@ int _GPIO_ClockEnable (GPIO_TypeDef * pPort)
   else if (pPort == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
   else if (pPort == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
   else return utiError(gpirErrClock, CONTEXT, __PRETTY_FUNCTION__, 
-    "Port unavailable", utieSOS|utieHang);
+    "Port unavailable", utiDfltErrHandler);
   return gpirSuccess;
 }
 
@@ -36,7 +36,7 @@ int _GPIO_PinToggle (GPIO_TypeDef * pPort, int PinNumber)
   // Validate that the port pin is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
     return utiError(gpirErrPinAction, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utieSOS|utieHang);
+      "Invalid Pin Number", utiDfltErrHandler);
   
   // Use the ODR register of the provided port to toggle the pin state (XOR operation)
   pPort->ODR ^= OMASK(PinNumber);
@@ -50,7 +50,7 @@ int _GPIO_PinSet (GPIO_TypeDef * pPort, int PinNumber)
   // Validate that the port pin is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
     return utiError(gpirErrPinAction, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utieSOS|utieHang);
+      "Invalid Pin Number", utiDfltErrHandler);
   
   // Use the BSRR register of the provided port to set the pin
   pPort->BSRR |= OMASK(PinNumber);
@@ -64,7 +64,7 @@ int _GPIO_PinClear (GPIO_TypeDef * pPort, int PinNumber)
   // Validate that the port pin is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
     return utiError(gpirErrPinAction, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utieSOS|utieHang);
+      "Invalid Pin Number", utiDfltErrHandler);
   
   // Use the BSRR register of the provided port to clear the pin
   pPort->BRR |= OMASK(PinNumber); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
@@ -78,7 +78,7 @@ int _GPIO_SetPinMode (GPIO_TypeDef * pPort, int PinNumber, _GPIO_PinMode mode)
   //Ensure that the Port Clock is up
   if (_GPIO_ClockEnable(pPort)) //An error will return non-zero.
     return utiError(gpirErrPinMode, CONTEXT, __PRETTY_FUNCTION__, 
-      "Failed to start port clock.", utieSOS|utieHang);
+      "Failed to start port clock.", utiDfltErrHandler);
   //Clear the mode bits
   pPort->MODER &= ~(0b11u << (2 * PinNumber)); //MODER fields are 2 bits
   //Insert the 2-bit pattern encoded in my mode enum
@@ -92,11 +92,11 @@ int _GPIO_SetPinAlternateFunction(GPIO_TypeDef * pPort, unsigned int PinNumber,
   //enforce that the pin number is valid (0-15)
   if (PinNumber < 0 | PinNumber > 15) 
     return utiError(gpirErrPinMode, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utieSOS|utieHang);
+      "Invalid Pin Number", utiDfltErrHandler);
   //enforce that the alternate function number is valid (0-7)
   if (FunctionNumber < 0 | FunctionNumber > 7) 
     return utiError(gpirErrPinMode, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Function Number", utieSOS|utieHang);
+      "Invalid Function Number", utiDfltErrHandler);
   //power up the port clock for the desired port (optional (could be managed by caller))
   _GPIO_ClockEnable(pPort);
   //set the AFR register for the desired alternate function
@@ -150,7 +150,7 @@ int gpiStartClock(gpiPin gp)
   else if (gp.Port == GPIOD) RCC->IOPENR |= RCC_IOPENR_GPIODEN;
   else if (gp.Port == GPIOF) RCC->IOPENR |= RCC_IOPENR_GPIOFEN; 
   else return utiError(gpirErrClock, CONTEXT, __PRETTY_FUNCTION__, 
-      "Port unavailable", utieSOS|utieHang);
+      "Port unavailable", utiDfltErrHandler);
   return gpirSuccess;
 }
  
@@ -162,7 +162,7 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
  // Validate that the port pin is valid (0-15)
   if (gp.Pin < 0 | gp.Pin  > 15) 
     utiError(gpirErrPinAction, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utieSOS|utieHang);
+      "Invalid Pin Number", utiDfltErrHandler);
   
   //Start the clock (not an issue if it's already started).
   gpiStartClock(gp);
@@ -201,7 +201,7 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
       //First, make sure the function number is sane
       if (altFunc < 0 | altFunc > 7) 
         utiError(gpirErrPinMode, CONTEXT,__PRETTY_FUNCTION__, 
-          "Invalid Function Number", utieSOS|utieHang);
+          "Invalid Function Number", utiDfltErrHandler);
       //If we got here, we should be good.
       
       //set the AFR register for the desired alternate function
@@ -250,7 +250,7 @@ int gpiRead(gpiPin gp)
       break;
     default:
       return utiError(gpirErrPinMode, CONTEXT,__PRETTY_FUNCTION__,
-        "Attempt to read from a non-digital pin", utieSOS|utieHang);
+        "Attempt to read from a non-digital pin", utiDfltErrHandler);
   }
   return gpirSuccess; //Shouldn't happen.
 }
@@ -262,7 +262,7 @@ int gpiDo(gpiPin gp, gpiAction act)
   int mode = (gp.Port->MODER & OMASK2(gp.Pin)) >> gp.Pin*2;
   if(mode != gpimOutput)
     return utiError(gpirErrPinMode, CONTEXT,__PRETTY_FUNCTION__,
-        "Attempt to write to a non-digital output pin", utieSOS|utieHang);
+        "Attempt to write to a non-digital output pin", utiDfltErrHandler);
   //If I got here, I have an output pin I can manipulate
   switch(act)
   {
