@@ -208,7 +208,7 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
   word temp = 0; // Scratch space to store a register value for manipulation
   byte voc = 0; // Current or desired state of the VOS field.
 
-  //Right now, I can only hande ranges 1 and 2.  Are there more?
+  //TODO: Right now, I can only hande ranges 1 and 2.  Are there more?
   if (rng != 1 && rng != 2)
     return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
 
