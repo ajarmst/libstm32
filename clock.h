@@ -120,6 +120,9 @@ extern clkSetting clk32Mhz;
 extern clkSetting clk36Mhz;
 extern clkSetting clk40Mhz;
 extern clkSetting clk64Mhz;
+//These ones would be overclocking on the g0x
+extern clkSetting clk80Mhz; //NULL (or impossible?) setting of some sort for the g03
+extern clkSetting clk128Mhz; //NULL (or impossible?) setting of some sort for the g03
 
 //Standard settings for particular performance regimes
 extern clkSetting clkFast; //Fast, resource heavy
