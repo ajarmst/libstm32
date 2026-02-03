@@ -28,13 +28,30 @@ void _CLOCK_PLL_To_40 (void);
 
 /** Type Definitions **/
 
+//Int return values representing error codes
+typedef enum
+{
+  clkrSuccess = 0,
+  clkrInvalidArgument = -1,
+  clkrLimitViolation = -2,
+  clkrUnsupported = -3
+}clkRetVal;
+
+typedef enum
+{
+  clkpNone = 0,
+  clkpLSI,
+  clkpLSE, //LSE is kind of weird. See RTC notes.
+  clkpHSI, 
+  clkpHSE, //Not populated on my STM32G03x
+  clkpHSISYS, //Divided HSI source
+  clkpPLL //Actually PLL R clock
+}clkPrimarySource;
+
 typedef enum
 {
   clksNone = 0,
-  clksLSI,
-  clksLSE,
-  clksHSI,
-  clksPLL,
+  clksHSISYS
 }clkSource;
 
 //Bit flags indicating which PLL channels to enable
@@ -111,22 +128,16 @@ extern clkSetting clkEfficient; //Slow, minimal resources, for STM32, probably t
 extern clkSetting clkLowPower; //Designed for especially low power needs, lower than normal boot default.
 extern clkSetting clkUltraLowPower; //Absolute minimums
 
-//This one is especially important.  It is a setting slow and simple enough
+//It might be of value to come up with a setting slow and simple enough
 //that it is safe to go to other settings without concerns about voltages and
 //latency.  It is the setting we go to before going to a higher or more complex setting.
 extern clkSetting clkSafe;
 
-//Int return values representing error codes
-typedef enum
-{
-  clkrSuccess = 0,
-  clkrInvalidArgument = -1,
-  clkrLimitViolation = -2
-}clkRetVal;
-
 int clkInit(clkSetting set); //Initiallize the system clock system to a setting
-int clkSetSysClock(clkSource src); //Set the system clock source
-int clkSetPLL(clkPLLSetting set); // Set up the PLL system
+int clkSetSysClock(clkPrimarySource src); //Set the system clock source
+//Set the clock clk, from source src, with divider div
+int clkSetClock(clkSource clk, clkPrimarySource pri, uint div);
+int clkSetPLL(clkPLLSetting set); //Set up the PLL system
 int clkSetVOS(uint rng); //Set voltage range
 int clkSetFlash(clkFlashSetting set); //Set FLASH latency cycles as well as other memory stuff.
 #endif
