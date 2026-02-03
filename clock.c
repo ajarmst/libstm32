@@ -271,15 +271,64 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
 int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other memory stuff.
 {
   byte latency = 0;
+  
   //First handle Flash latency
   if (set.waitStates > 3)
     return utiQERROR(clkrInvalidArgument, 
               "Requested number of wait states not supported.");
 
   //Confirm that current system clock can handle the requested number of wait states
-  //(Am I going too fast?)
+  //(Am I going too fast?).  This also, irritatingly, dependant on the voltage.
 
+  //First, let's find out what our VOS is...
+  switch((PWR->CR1 & PWR_CR1_VOS_Msk) >> PWR_CR1_VOS_Pos)
+  {
+    case 1: //High Voltage
+      //Now check that my speed is ok for the proposed new wait states.
+      switch (set.waitStates)
+      {
+        case 0:
+          if(SystemCoreClock > clkLIMITVOS1WS0) 
+            return utiQERROR(clkrLimitViolation, 
+              "System clock too high for 0 flash wait states at VOS1.");
+        break;
+        case 1:
+          if(SystemCoreClock > clkLIMITVOS1WS1) 
+            return utiQERROR(clkrLimitViolation, 
+              "System clock too high for 1 flash wait state at VOS1.");
+        break;
+        case 2:
+          if(SystemCoreClock > clkLIMITVOS1WS2) 
+            return utiQERROR(clkrLimitViolation, 
+              "System clock too high for 2 flash wait states at VOS1.");
+        break;
+      }
+    break;
 
+    case 2: //Low voltage
+    //Now check that my speed is ok for the proposed new wait states.
+      switch (set.waitStates)
+      {
+        case 0:
+          if(SystemCoreClock > clkLIMITVOS2WS0) 
+            return utiQERROR(clkrLimitViolation, 
+              "System clock too high for 0 flash wait states at VOS2.");
+        break;
+        case 1:
+          if(SystemCoreClock > clkLIMITVOS2WS1) 
+            return utiQERROR(clkrLimitViolation, 
+              "System clock too high for 1 flash wait state at VOS2.");
+        break;
+        case 2:
+          if(SystemCoreClock > clkLIMITVOS2WS2) 
+            return utiQERROR(clkrLimitViolation, 
+              "System clock too high for 2 flash wait states at VOS2.");
+        break;
+      }
+    break;
+  }
+  
+  //If we're here, it should be ok to go ahead and add my setting.
   FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits
   FLASH->ACR |= set.waitStates << FLASH_ACR_LATENCY_Pos;
   // Wait until we can read that same value back...
@@ -287,7 +336,6 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
                 set.waitStates << FLASH_ACR_LATENCY_Pos); //Wait for it to set
   
   //Now, let's look at other settings.
-  //First, prefetch.
   if(set.preFetch)
     FLASH->ACR |= FLASH_ACR_PRFTEN_Msk;
   else
