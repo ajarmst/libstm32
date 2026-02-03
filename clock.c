@@ -178,27 +178,63 @@ void _CLOCK_PLL_To_40 (void)
 
 int clkInit(clkSetting set)
 {
+  //Smoke test
+  if(set.sysCoreClock > clkLIMITSYSCORE)
+    return utiQERROR(clkrLimitViolation, "Requested system core clock exceeds device limit.");
   //First, are we going up, or going down?
-  if(set.sysCoreClock > SystemCoreClock) //Going faster, need to be careful
+  if(set.sysCoreClock > SystemCoreClock) //Going faster
   {
-    
+    //1. Set correct Voltage Range in PWR_CR1:VOS, simultaneous write (4.4.1)
+    clkSetVOS(set.vRange);
+    //2. Set flash wait states in FLASH_ACR:LATENCY and confirm (3.3.4)
+    clkSetFlash(set.flashConfig);
+    //3. Go to safe source
+    //4. Manipulate new (sources) to new speeds
+    //5. Set new source.
   }
-  else //Slowing down
+  else //Slowing down.
   {
+    //1. Go to safe source
+    //2. Manipulate new (sources) to new speeds
+    //3. Set new source.
+    //4. Set flash wait states.
+    clkSetFlash(set.flashConfig);
+    //5. Set voltage range.
+    clkSetVOS(set.vRange);
 
   }
 
   return clkrSuccess;
 }
 
-int clkSetSysClock(clkSource src)
+int clkSetSysClock(clkPrimarySource src)
 {
   return clkrSuccess;
 }
 
+//Set the clock clk, from source src, with divider div
+int clkSetClock(clkSource clk, clkPrimarySource pri, uint div) 
+{
+  switch(clk)
+  {
+    case clksNone:
+      //What?  Why?
+      break;
+    case clksHSISYS: //Divided HSI
+      if(pri != clkpHSI) // HSISYS has to use the HSI clock   
+        return utiQERROR(clkrUnsupported,"Selected clock setting unsupported.");
+      //Otherwise, it's really just a matter of setting the divider
+      break;
+    default: //Not sure how to handle whatever this is
+      return utiQERROR(clkrUnsupported,"Modifying this clock via this function unsupported.");
+  }
+  return clkrSuccess;
+}
 
 int clkSetPLL(clkPLLSetting set)
 {
+  //PLL does not like being set when being used as the system clock.
+  //In that case, cut over to a safe mode long enough to 
   return clkrSuccess;
 }
 
