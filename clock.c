@@ -245,6 +245,7 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
   byte voc = 0; // Current or desired state of the VOS field.
 
   //TODO: Right now, I can only hande ranges 1 and 2.  Are there more?
+  //NB: VOC1 is the HIGHER voltage
   if (rng != 1 && rng != 2)
     return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
 
@@ -260,6 +261,8 @@ int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
       return utiQERROR(clkrLimitViolation, 
               "System Clock too fast for requested voltage scaling.");
   }
+
+  //At this point, we should be good to go.
   temp = PWR->CR1; //Get the current state
   temp &= ~PWR_CR1_VOS_Msk; //Clear the bits in my copy
   temp |= rng << PWR_CR1_VOS_Pos; //Write requested range (01 or 10) into the field
