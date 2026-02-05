@@ -196,12 +196,16 @@ int clkInit(clkSetting set)
     //2. Set flash wait states in FLASH_ACR:LATENCY and confirm (3.3.4)
     clkSetFlash(set.flashConfig);
     //3. Go to safe source
+    clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
+    clkSetSysClock(clkSafeClock);//My standard safe source
+
     //4. Manipulate new (sources) to new speeds
     //5. Set new source.
   }
   else //Slowing down.
   {
-    //1. Go to safe source
+    //1. Go to safe source 
+
     //2. Manipulate new (sources) to new speeds
     //3. Set new source.
     clkSetSysClock(set.sysSource);
