@@ -75,7 +75,7 @@ typedef enum
 //a detailed map in code.
 typedef struct
 { //A source of NONE means ignore this setting.
-  clkPrimarySource source; //Where to get the VOC input
+  clkSource source; //Where to get the VOC input
   byte M; // M PLL VOC Divisor
   byte N; // N PLL VOC Multiplier
   byte P; // PLLPCLK Divisor
@@ -99,10 +99,10 @@ typedef struct
   uint sysCoreClock; // The actual core speed associated with this setting in Hz.
   byte vRange:2; // Voltage Range (1 or 2) for voltage scaling
   clkFlashSetting flashConfig; // Latency Cycles etc. for Flash Memory
-  clkPrimarySource sysSource; // The primary system clock source for this setting
+  clkSource sysSource; // The primary system clock source for this setting
   byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
   clkPLLSetting pllConfig; //PLL Configuration if needed
-  clkPrimarySource mcoSource; // The source that should be directed to the MCO pin
+  clkSource mcoSource; // The source that should be directed to the MCO pin
   byte mcoDiv:3; // General divider for that source on the MCO (if relevant)
 }clkSetting;
 
@@ -140,10 +140,11 @@ extern clkSetting clkUltraLowPower; //Absolute minimums
 extern clkSetting clkSafe;
 
 int clkInit(clkSetting set); //Initiallize the system clock system to a setting
-int clkSetSysClock(clkPrimarySource src); //Set the system clock source
+int clkSetSysClock(clkSource src); //Set the system clock source
 //Set the clock clk, from source src, with divider div
-int clkSetClock(clkSource clk, clkPrimarySource pri, uint div);
+int clkSetClock(clkSource clk, clkSource pri, uint div);
 int clkSetPLL(clkPLLSetting set); //Set up the PLL system
+int clkSetMCO(clkSource src, uint div); //Assign MCO source and divider
 int clkSetVOS(uint rng); //Set voltage range
 int clkSetFlash(clkFlashSetting set); //Set FLASH latency cycles as well as other memory stuff.
 #endif
