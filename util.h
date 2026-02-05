@@ -106,7 +106,7 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
 //Special macro to wait for something to be true, but fail with error after TIMEOUT iterations
 #define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
 #define utiWAITUNTIL(test) \
-      for(unsigned int c = 1; (test) || (c <= utiTIMEOUT) ; ++c){ \
+      for(unsigned int c = 0; (test) || (c < utiTIMEOUT) ; ++c){ \
           if(test) break; \
           if (c >= utiTIMEOUT) utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));}
 
