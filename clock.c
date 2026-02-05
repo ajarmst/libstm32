@@ -197,23 +197,25 @@ int clkInit(clkSetting set)
     //1. Go to safe source
     //2. Manipulate new (sources) to new speeds
     //3. Set new source.
+    clkSetSysClock(set.sysSource);
     //4. Set flash wait states.
     clkSetFlash(set.flashConfig);
     //5. Set voltage range.
     clkSetVOS(set.vRange);
-
   }
 
   return clkrSuccess;
 }
 
-int clkSetSysClock(clkPrimarySource src)
+//Set the current system clock to the identified source.  Assumes source
+//is already set up and stable.
+int clkSetSysClock(clkSource src)
 {
   return clkrSuccess;
 }
 
 //Set the clock clk, from source src, with divider div
-int clkSetClock(clkSource clk, clkPrimarySource pri, uint div) 
+int clkSetClock(clkSource clk, clkSource src, uint div) 
 {
   switch(clk)
   {
@@ -221,7 +223,7 @@ int clkSetClock(clkSource clk, clkPrimarySource pri, uint div)
       //What?  Why?
       break;
     case clksHSISYS: //Divided HSI
-      if(pri != clkpHSI) // HSISYS has to use the HSI clock   
+      if(src != clksHSI16) // HSISYS has to use the HSI16 clock   
         return utiQERROR(clkrUnsupported,"Selected clock setting unsupported.");
       //Otherwise, it's really just a matter of setting the divider
       break;
