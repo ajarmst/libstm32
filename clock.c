@@ -233,11 +233,15 @@ int clkSetClock(clkSource clk, clkSource src, uint div)
     case clksNone:
       //What?  Why?
       break;
+
     case clksHSISYS: //Divided HSI
       if(src != clksHSI16) // HSISYS has to use the HSI16 clock   
         return utiQERROR(clkrUnsupported,"Selected clock setting unsupported.");
-      //Otherwise, it's really just a matter of setting the divider
+      //Confirm HSI16 is stable
+
+      //Change the divider
       break;
+
     default: //Not sure how to handle whatever this is
       return utiQERROR(clkrUnsupported,"Modifying this clock via this function unsupported.");
   }
