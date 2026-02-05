@@ -34,7 +34,8 @@ typedef enum
   clkrSuccess = 0,
   clkrInvalidArgument = -1,
   clkrLimitViolation = -2,
-  clkrUnsupported = -3
+  clkrUnsupported = -3,
+  clkrNotImplemented = -4
 }clkRetVal;
 
 //A relatively complete list of potential clock sources
@@ -42,14 +43,14 @@ typedef enum
 //ones valid as system clock source, so identified at top.
 typedef enum
 {
-  clksNone = 0,
-  clksLSI = 1,
-  clksLSE = 2,
-  clksHSE = 3,
-  clksHSISYS = 4,
-  clksPLLR = 5,
+  clksNone = 0, //Not really a clock
+  clksHSE = 1, //Primary, available for sysclock
+  clksLSI = 2, //Primary, available for sysclock
+  clksLSE = 3, //Primary, available for sysclock
+  clksHSISYS = 4, //Secondary, available for sysclock
+  clksPLLR = 5, //Secondary, available for sysclock
+  clksHSI16, //Primary, but not available for as sysclock. Use HSISYS
   clksSysClk,
-  clksHSI16,
   clksHSI48,
   clksPLLQ,
   clksPLLP,
