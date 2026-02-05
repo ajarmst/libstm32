@@ -236,7 +236,15 @@ int clkSetClock(clkSource clk, clkSource src, uint div)
 int clkSetPLL(clkPLLSetting set)
 {
   //PLL does not like being set when being used as the system clock.
-  //In that case, cut over to a safe mode long enough to 
+  //In that case, cut over to a safe mode long enough to set up the PLL
+
+  return clkrSuccess;
+}
+
+//Assign MCO source and divider
+int clkSetMCO(clkSource src, uint div) 
+{
+
   return clkrSuccess;
 }
 
