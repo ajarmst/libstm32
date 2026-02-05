@@ -135,10 +135,11 @@ extern clkSetting clkEfficient; //Slow, minimal resources, for STM32, probably t
 extern clkSetting clkLowPower; //Designed for especially low power needs, lower than normal boot default.
 extern clkSetting clkUltraLowPower; //Absolute minimums
 
-//It might be of value to come up with a setting slow and simple enough
-//that it is safe to go to other settings without concerns about voltages and
-//latency.  It is the setting we go to before going to a higher or more complex setting.
-extern clkSetting clkSafe;
+//This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
+//On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
+extern clkSource clkSafeClock; //Source to be used when in "safe to change" mode.
+extern clkSource clkSafeSource; //Source it will be derived from
+extern clkSource clkSafeDivider; //Divider for that source
 
 int clkInit(clkSetting set); //Initiallize the system clock system to a setting
 int clkSetSysClock(clkSource src); //Set the system clock source

@@ -171,10 +171,17 @@ void _CLOCK_PLL_To_40 (void)
   SystemCoreClock = 40000000;
 }
 
-
 ///////////////////////////////////////////////////////////////////////
 // AJA's Interface
 ///////////////////////////////////////////////////////////////////////
+
+//Settings for the board.  This should likely be transferred to a nucleo header.
+
+//This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
+//On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
+clkSource clkSafeClock = clksHSISYS; //Source to be used when in "safe to change" mode.
+clkSource clkSafeSource = clksHSI16; //Source it will be derived from
+clkSource clkSafeDivider = 2; //Divider for that source
 
 int clkInit(clkSetting set)
 {
