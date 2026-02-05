@@ -37,21 +37,24 @@ typedef enum
   clkrUnsupported = -3
 }clkRetVal;
 
-typedef enum
-{
-  clkpNone = 0,
-  clkpLSI,
-  clkpLSE, //LSE is kind of weird. See RTC notes.
-  clkpHSI, 
-  clkpHSE, //Not populated on my STM32G03x
-  clkpHSISYS, //Divided HSI source
-  clkpPLL //Actually PLL R clock
-}clkPrimarySource;
-
+//A relatively complete list of potential clock sources
+//The first 6 (well, 5, clksNone is special) are the only
+//ones valid as system clock source, so identified at top.
 typedef enum
 {
   clksNone = 0,
-  clksHSISYS
+  clksLSI = 1,
+  clksLSE = 2,
+  clksHSE = 3,
+  clksHSISYS = 4,
+  clksPLLR = 5,
+  clksSysClk,
+  clksHSI16,
+  clksHSI48,
+  clksPLLQ,
+  clksPLLP,
+  clksRTC,
+  clksRTCWAKEUP
 }clkSource;
 
 //Bit flags indicating which PLL channels to enable
