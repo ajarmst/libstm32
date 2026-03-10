@@ -177,6 +177,31 @@ void _CLOCK_PLL_To_40 (void)
 
 //Settings for the board.  This should likely be transferred to a nucleo header.
 
+clkSetting clk40Mhz;
+clkSetting clk64Mhz =
+  {
+    64000000, //sysCoreClock
+    clkvHigh, //vRange;
+    {//flashConfig
+        2,//waitStates
+        1,//cache on
+        1 //preFetch on
+    },
+    //clkSource sysSource; // The primary system clock source for this setting (clksNone is don't change)
+    //byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
+    {//pllConfig; //PLL Configuration 
+      //clkSource source; //Where to get the VOC input
+      //byte M; // M PLL VOC Divisor
+      //byte N; // N PLL VOC Multiplier
+      //byte P; // PLLPCLK Divisor
+      //byte Q; // PLLQCLK Divisor
+      //byte R; // PLLRCLK Divisor
+      //clkPLLEnable enable; //Bit flags for which (P,Q,R) channels to enable
+    },
+    //clkSource mcoSource; // The source that should be directed to the MCO pin (clksNone is disable)
+    //byte mcoDiv:3; // General divider for that source on the MCO (if relevant)
+  };
+
 //This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
 //On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
 clkSource clkSafeClock = clksHSISYS; //Source to be used when in "safe to change" mode.
@@ -204,14 +229,15 @@ int clkInit(clkSetting set)
     //3. Go to safe source
     clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
     clkSetSysClock(clkSafeClock);//My standard safe source
-
     //4. Manipulate new (sources) to new speeds
     //5. Set new source.
+    clkSetSysClock(set.sysSource);
   }
   else //Slowing down.
   {
     //1. Go to safe source 
-
+    clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
+    clkSetSysClock(clkSafeClock);
     //2. Manipulate new (sources) to new speeds
     //3. Set new source.
     clkSetSysClock(set.sysSource);
@@ -232,12 +258,14 @@ int clkSetSysClock(clkSource src)
 }
 
 //Set the clock clk, from source src, with divider div
+//Automatically enables clock after setting
+//A div of 0 means simply enable.
 int clkSetClock(clkSource clk, clkSource src, uint div) 
 {
   switch(clk)
   {
-    case clksNone:
-      //What?  Why?
+    case clksNone: //What?  Why? Assumed to mean "don't do anything", so we won't.
+      
       break;
 
     case clksHSISYS: //Divided HSI
@@ -247,7 +275,14 @@ int clkSetClock(clkSource clk, clkSource src, uint div)
 
       //Change the divider
       break;
+    
+    //You can use this function to change the divider of a PLL clock, but not
+    //any of the other settings.
+    //Remember to check that it isn't being used as a system clock.
+    case clksPLLP: case clksPLLQ: case clksPLLR:
 
+      break;
+    case clksHSI16: case clksHSI48: //These are fixed clocks without a source or divider
     default: //Not sure how to handle whatever this is
       return utiQERROR(clkrUnsupported,"Modifying this clock via this function unsupported.");
   }
