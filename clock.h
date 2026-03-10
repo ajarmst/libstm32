@@ -58,6 +58,8 @@ typedef enum
   clksRTCWAKEUP
 }clkSource;
 
+#define clkMAXCOREENUM clksPLLR //Any later enum not valid for core clock 
+
 //Bit flags indicating which PLL channels to enable
 typedef enum
 {
@@ -71,12 +73,20 @@ typedef enum
   cklePLLPQR  = clkePLLP | clkePLLQ | clkePLLR
 } clkPLLEnable;
 
+//Enumeration for Voltage Range
+//these values selected because they are written to register.
+typedef enum
+{
+  clkvHigh = 1,
+  clkvLow = 2
+} clkVoltageRange;
+
 //A structure that allows me to encode a particular PLL configuration
 //this allows me to predefine some standard speeds, but also generate
 //a detailed map in code.
 typedef struct
 { //A source of NONE means ignore this setting.
-  clkSource source; //Where to get the VOC input
+  clkSource source; //Where to get the VOC input. None means ignore this setting.
   byte M; // M PLL VOC Divisor
   byte N; // N PLL VOC Multiplier
   byte P; // PLLPCLK Divisor
@@ -89,28 +99,28 @@ typedef struct
 typedef struct
 {
   byte waitStates:2; //Wait states (extra 1, 2,...) cycles
-  byte preFetch:1; //Turn on instruction prefetch?
+  byte cache:1; //Turn on instruction and/or data cache? (boolean)
+  byte preFetch:1; //Turn on instruction prefetch? (boolean)
 }clkFlashSetting;
 
 //A whole set of settings for a clock configuration.
-//Allocated with bitfield decorations in case my compiler
-//Can trim out some of the flab.
 typedef struct
 {
-  uint sysCoreClock; // The actual core speed associated with this setting in Hz.
-  byte vRange:2; // Voltage Range (1 or 2) for voltage scaling
+  uint sysCoreClock; // The actual core speed associated with this setting in Hz. O means disabled.
+  clkVoltageRange vRange; // Voltage Range (1 or 2) for voltage scaling
   clkFlashSetting flashConfig; // Latency Cycles etc. for Flash Memory
-  clkSource sysSource; // The primary system clock source for this setting
+  clkSource sysSource; // The primary system clock source for this setting (clksNone is don't change)
   byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
-  clkPLLSetting pllConfig; //PLL Configuration if needed
-  clkSource mcoSource; // The source that should be directed to the MCO pin
-  byte mcoDiv:3; // General divider for that source on the MCO (if relevant)
+  clkPLLSetting pllConfig; //PLL Configuration 
+  clkSource mcoSource; // The source that should be directed to the MCO pin (clksNone is disable)
+  byte mcoDiv; // General divider for that source on the MCO (if relevant)
 }clkSetting;
 
 //Settings to be specified in a Nucleo header, PLL settings appropriate for various regimes
 //some might be the same for some hardware.  (Like not having two low power settings).
 
 //Some standard settings categorized by system speed.
+//Defined in board header (e.g. nucleog0**.h)
 extern clkSetting clk10kHz;
 extern clkSetting clk100KHz;
 extern clkSetting clk1MHz;
@@ -144,9 +154,11 @@ extern clkSource clkSafeDivider; //Divider for that source
 int clkInit(clkSetting set); //Initiallize the system clock system to a setting
 int clkSetSysClock(clkSource src); //Set the system clock source
 //Set the clock clk, from source src, with divider div
+//Div of zero means do not change, clkSource none means do not change, 
+// (can be used to simply enable a clock without worrying changing settings)
 int clkSetClock(clkSource clk, clkSource pri, uint div);
 int clkSetPLL(clkPLLSetting set); //Set up the PLL system
 int clkSetMCO(clkSource src, uint div); //Assign MCO source and divider
-int clkSetVOS(uint rng); //Set voltage range
+int clkSetVOS(clkVoltageRange rng); //Set voltage range
 int clkSetFlash(clkFlashSetting set); //Set FLASH latency cycles as well as other memory stuff.
 #endif

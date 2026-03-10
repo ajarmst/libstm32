@@ -264,21 +264,21 @@ int clkSetMCO(clkSource src, uint div)
 }
 
 
-int clkSetVOS(uint rng) //Set voltage range (rng should be 1 or 2).
+int clkSetVOS(clkVoltageRange rng) //Set voltage range (rng should be 1 or 2).
 {
   word temp = 0; // Scratch space to store a register value for manipulation
   byte voc = 0; // Current or desired state of the VOS field.
 
   //TODO: Right now, I can only hande ranges 1 and 2.  Are there more?
   //NB: VOC1 is the HIGHER voltage
-  if (rng != 1 && rng != 2)
+  if (rng != clkvHigh && rng != clkvLow)
     return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
 
   //Get current VOS setting.
   voc = (PWR->CR1 & PWR_CR1_VOS_Msk) >> PWR_CR1_VOS_Pos;
   if(voc == rng) return clkrSuccess; // Nothing to do.  Already there.
 
-  if(voc == 1) // Already at high voltage, so trying to drop
+  if(voc == clkvHigh) // Already at high voltage, so trying to drop
   {
     // We have a concern that we not drop voltage below what the current system clock
     // can tolerate.  Currently, the header specifies a constant for that max speed.
@@ -311,7 +311,7 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
   //First, let's find out what our VOS is...
   switch((PWR->CR1 & PWR_CR1_VOS_Msk) >> PWR_CR1_VOS_Pos)
   {
-    case 1: //High Voltage
+    case clkvHigh: //High Voltage
       //Now check that my speed is ok for the proposed new wait states.
       switch (set.waitStates)
       {
