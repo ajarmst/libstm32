@@ -6,7 +6,7 @@
 
 /*** Constants ***/
 
-#define btnSLOTS 8 //Number of discrete button slots for server
+#define btnSLOTS 5 //Number of discrete button slots for server
 
 /*** Types ***/
 

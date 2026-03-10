@@ -5,7 +5,7 @@
 
 // A Systick 1 ms timer based system for periodic functions
 
-#define stkSLOTS 10 //Number of slots for periodic functions
+#define stkSLOTS 5 //Number of slots for periodic functions
 
 // Return Value
 typedef enum
