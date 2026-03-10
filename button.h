@@ -56,15 +56,13 @@ extern btnButton btngButtons[btnSLOTS];
 //(or check the buttons every 10 systicks). Duration should be appropriate for debouncing
 int btnInit(uint period);
 
-//Add a waveform to the server.  Returns either a negative error or slot the button is in
+//Add a button to the server.  Returns either a negative error or slot the button is in
 int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void * argument);
 
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
 // (5-10 ms)
 int btnServer(void *);
-
-
 
 //TODO: These implementations.
 int btnCtrl(int index, int command); //Bit flag commands to control an individual button

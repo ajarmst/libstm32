@@ -116,7 +116,7 @@ typedef enum
   gpiaClear = 0b00u,
   gpiaSet = 0b01u,
   gpiaToggle = 0b10u,
-  gpiaNop = 0b11u
+  gpiaNOP = 0b11u
 } gpiAction;
 
 typedef enum

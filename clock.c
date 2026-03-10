@@ -405,6 +405,22 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
                 set.waitStates << FLASH_ACR_LATENCY_Pos); //Wait for it to set
   
   //Now, let's look at other settings.
+  if(set.cache) //Turn on instruction and (maybe) data cache?
+  {
+    FLASH->ACR |= FLASH_ACR_ICEN;
+    #ifdef FLASH_ACR_DCEN //Device supports Flash data cache
+      FLASH->ACR |= FLASH_ACR_DCEN;
+    #endif
+  }
+  else
+  {
+    FLASH->ACR &= ~FLASH_ACR_ICEN;
+    #ifdef FLASH_ACR_DCEN //Device supports Flash data cache
+      FLASH->ACR &= ~FLASH_ACR_DCEN;
+    #endif
+  }
+
+  //CPU Prefetch
   if(set.preFetch)
     FLASH->ACR |= FLASH_ACR_PRFTEN_Msk;
   else

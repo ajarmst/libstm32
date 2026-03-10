@@ -276,7 +276,7 @@ int gpiDo(gpiPin gp, gpiAction act)
       //Toggle the pin in the Output Data Register:
       gp.Port->ODR ^= OMASK(gp.Pin);
       break;
-    case gpiaNop:
+    case gpiaNOP:
     default: //Do Nothing
       break;
   }
