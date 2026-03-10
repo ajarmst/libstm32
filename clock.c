@@ -333,7 +333,7 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
       }
     break;
 
-    case 2: //Low voltage
+    case clkvLow: //Low voltage
     //Now check that my speed is ok for the proposed new wait states.
       switch (set.waitStates)
       {
