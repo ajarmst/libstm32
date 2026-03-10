@@ -11,6 +11,7 @@
 #include "usart.h"
 #include "button.h"
 #include "waveform.h"
+#include "synthbus.h"
 
 //Variables
 

@@ -1,0 +1,10 @@
+//Interface for Synthetic Busses (Routines that treat some
+//ordered collection of GPIO pins as a Single Bus Value).
+//Useful for defining multi-bit interfaces to peripherals.
+
+#include "synthbus.h"
+
+///////////////////////////////////////////////////////////////////////
+// AJA's Interface
+///////////////////////////////////////////////////////////////////////
+
