@@ -185,9 +185,15 @@ clkSource clkSafeDivider = 2; //Divider for that source
 
 int clkInit(clkSetting set)
 {
+  //Settings test
+  if(set.sysCoreClock > clkMAXCOREENUM) //FIXME: Magic Number
+    return utiQERROR(clkrUnsupported,"Selected clock source not valid for system clock.");
+    
   //Smoke test
   if(set.sysCoreClock > clkLIMITSYSCORE)
     return utiQERROR(clkrLimitViolation, "Requested system core clock exceeds device limit.");
+  //Is this even valid as a system clock?
+  
   //First, are we going up, or going down?
   if(set.sysCoreClock > SystemCoreClock) //Going faster
   {

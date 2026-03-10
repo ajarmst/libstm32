@@ -1,7 +1,7 @@
 #ifndef CLOCKH
 #define CLOCKH
 
-#include <util.h>
+#include "util.h"
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -139,6 +139,7 @@ extern clkSetting clk80Mhz; //NULL (or impossible?) setting of some sort for the
 extern clkSetting clk128Mhz; //NULL (or impossible?) setting of some sort for the g03
 
 //Standard settings for particular performance regimes
+//Defined in board header (e.g. nucleog0**.h)
 extern clkSetting clkFast; //Fast, resource heavy
 extern clkSetting clkBalanced; //Normal usage, quickish but not pushing the limits.
 extern clkSetting clkEfficient; //Slow, minimal resources, for STM32, probably the defaults. 
@@ -147,6 +148,7 @@ extern clkSetting clkUltraLowPower; //Absolute minimums
 
 //This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
 //On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
+//Defined in board header (e.g. nucleog0**.h)
 extern clkSource clkSafeClock; //Source to be used when in "safe to change" mode.
 extern clkSource clkSafeSource; //Source it will be derived from
 extern clkSource clkSafeDivider; //Divider for that source
