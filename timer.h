@@ -1,7 +1,7 @@
 #ifndef TIMERH
 #define TIMERH
 
-#include <util.h>
+#include "util.h"
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
