@@ -19,6 +19,8 @@ extern int nucWatchDogSlot;
 
 //Types
 
+
+//FIXME: Consider spliting speed into seperate enums.
 typedef enum //Bitfield for features to enable
 {
   nucMinimum = 0,
