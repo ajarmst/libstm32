@@ -57,6 +57,11 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void* argument)
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
 // (5-10 ms)
+// If you take a look at the code, this is just a bog-standard state machine
+// that transitions only if it gets two sequential readings that contradict the
+// current state.  (Effectively, stable, unless you hold the button down at
+// least long enough to get read twice).
+// Very traditional nested if/switch architecture for a state machine.
 int btnServer(void * val)
 {
   byte readState; //Current state as read

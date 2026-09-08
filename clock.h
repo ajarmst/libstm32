@@ -157,7 +157,7 @@ int clkInit(clkSetting set); //Initiallize the system clock system to a setting
 int clkSetSysClock(clkSource src); //Set the system clock source
 //Set the clock clk, from source src, with divider div
 //Div of zero means do not change, clkSource none means do not change, 
-// (can be used to simply enable a clock without worrying changing settings)
+// (can be used to simply enable a clock without worrying about changing settings)
 int clkSetClock(clkSource clk, clkSource pri, uint div);
 int clkSetPLL(clkPLLSetting set); //Set up the PLL system
 int clkSetMCO(clkSource src, uint div); //Assign MCO source and divider

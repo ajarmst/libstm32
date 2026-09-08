@@ -5,6 +5,8 @@
 //ordered collection of GPIO pins as a Single Bus Value).
 //Useful for defining multi-bit interfaces to peripherals.
 
+//This is, fundamentally, to make bit-banging interfaces simpler.
+
 #include "util.h"
 #include "gpio.h" //Massive dependencies on my own GPIO implementations
 
