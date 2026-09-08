@@ -14,10 +14,17 @@
 // AJA's Interface
 ///////////////////////////////////////////////////////////////////////
 
-typedef struct synPort 
+//I debated having a synPort2, synPort4, synPort8, but ended up going with
+//storing the port size in the struct, allowing interop between ports
+//of different size (a la allowing arithmetic between integers of diff-
+//erent size). At this time, I'll make a maximum port to be 8 pins (char) 
+//or smaller.
+typedef struct 
 {
-
+  byte size:4; //Number of pins (1-8)
+  gpiPin pins[8]; //Pins in port, with LSB at array 0
 } synPort;
+
 
 
 #endif
