@@ -141,8 +141,10 @@ int wavServer(void * val)
           //TODO: Hard coded values bad.  Fix this.
           if(wavgWaveforms[i].szWave[wavgWaveforms[i].index] == '_') //low
             gpiDo(wavgWaveforms[i].pin, gpiaClear);
-          else
+          else if (strchr("=-^",wavgWaveforms[i].szWave[wavgWaveforms[i].index])) //high
             gpiDo(wavgWaveforms[i].pin, gpiaSet);
+          //else //Do nothing
+            //gpiDo(wavgWaveforms[i].pin, gpiaSet);
           wavgWaveforms[i].index++; //next part of wave
         }
       }
