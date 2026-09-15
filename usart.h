@@ -168,14 +168,24 @@ typedef enum
 //to bare-metal bring a generic USART1 or USART2 up on
 //that particular hardware (Except clock, for now)
 //TODO: Add register, bit for starting clock?
+
+//20260915: Added runtime support to port struct.  Manages ring buffer.
 typedef struct
 {
+  //Hardware configuration
   USART_TypeDef* USART;
   int altFunc; //Alternate function number
   gpiPin Tx;
   gpiPin Rx;
   gpiPin CTS;
   gpiPin RTS;
+
+  //Runtime storage for interrupt state
+  char * rxBuffer; //Ring buffer
+  unsigned short rxBufferSize; //Size of above in bytes
+  volatile unsigned short rxIn; //Position to store next byte
+  volatile unsigned short rxOut; //Position of last read byte
+  volatile unsigned short rxOverflow; //How many overflows have I experienced?
 } urtPort;
 
 //Returns true iff char matches criteria
