@@ -379,7 +379,7 @@ char urtRxByteB(USART_TypeDef * usart)
   //First, we're going to error check, because if we don't clear any existing
   //overrun error we're going to end up waiting until the stars go out
   if(usart->ISR & USART_ISR_ORE) //See? Overrun error
-    usart->ICR |= USART_ICR_ORECF; //Clear it 
+    usart->ICR = USART_ICR_ORECF; //Clear it 
   //Now, wait for something to come in...
   while(!(usart->ISR & USART_ISR_RXNE_RXFNE)); //Wait until the Not empty is set
   return usart->RDR; //Send the thing we got 
