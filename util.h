@@ -92,12 +92,12 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
               char const * const szMessage, int handlers); //Error handler
 //Quick, concise error handler (macro to allow use of __func__)
 #define utiQERROR(i,sz) utiError((i),CONTEXT,__PRETTY_FUNCTION__,(sz),utiDfltErrHandler)
-//Special macro to wait for something to be true, but fail with error after TIMEOUT iterations
+//Special macro to wait for something to be true, but fail with error after TIMEOUT + 1 iterations
 #define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
 #define utiWAITUNTIL(test) \
-      for(unsigned int c = 0; (test) || (c < utiTIMEOUT) ; ++c){ \
+      for(unsigned int c = 0; c <= utiTIMEOUT ; ++c){ \
           if(test) break; \
-          if (c >= utiTIMEOUT) utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));}
+          if (c == utiTIMEOUT) return utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));}
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility
