@@ -350,18 +350,19 @@ int urtTxSz(USART_TypeDef * usart, char const * szVal)
   if (!szVal) return utiQERROR(urtrInvalidArgument, "Null input string.");
   //This is just iterating through the string calling urTxByte
   while(*szVal) urtTxByte(usart, *(szVal++));
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Non-blocking recieve single byte 
 char urtRxByte(USART_TypeDef * usart)
 {
   //TODO: Evaluate how to manage return values and errors
+  //FIXME: This currently treats getting a byte value of 0 and getting nothing as 0
   //First, sanity check.
   if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Is my isart in a valid state?
-  if (usart->ICR & USART_ISR_ORE) //Overflow error that needs clearing
-    usart->ICR |= USART_ICR_ORECF; // Clear it
+  if (usart->ISR & USART_ISR_ORE) //Overflow error that needs clearing
+    usart->ICR = USART_ICR_ORECF; // Clear it
   //Now, check if there's anything waiting to be read
   if(usart->ISR & USART_ISR_RXNE_RXFNE) //Not empty == full when only one byte
     return usart->RDR; //Reading this should clear the flag
