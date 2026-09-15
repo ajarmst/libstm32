@@ -113,6 +113,30 @@ typedef enum
   urtb115200 = 115200l
 } urtBaud;
 
+typedef enum
+{
+  urtf1s = 0, //one stop bit, default
+  urtf2s = 1, //two stop bits,
+  urtf7b = 2, // 7 data bits,
+  urtf8b = 4, // 8 data bits
+  urtfnp = 8, // no parity
+  urtfep = 16, // even parity
+  urtfop = 32, // odd parity 
+  //Above primarily for implementation, composites below for iface
+  urtf7n1 = urtf7b | urtfnp | urtf1s,
+  urtf7e1 = urtf7b | urtfep | urtf1s,
+  urtf7o1 = urtf7b | urtfop | urtf1s,
+  urtf7n2 = urtf7b | urtfnp | urtf2s,
+  urtf7e2 = urtf7b | urtfep | urtf2s,
+  urtf7o2 = urtf7b | urtfop | urtf2s,
+  urtf8n1 = urtf8b | urtfnp | urtf1s,
+  urtf8e1 = urtf8b | urtfep | urtf1s,
+  urtf8o1 = urtf8b | urtfop | urtf1s,
+  urtf8n2 = urtf8b | urtfnp | urtf2s,
+  urtf8e2 = urtf8b | urtfep | urtf2s,
+  urtf8o2 = urtf8b | urtfop | urtf2s
+} urtFrame;
+
 //Bitflags with combinations. Allows us
 //to simply test for bits at 1,2,4 to see
 //which combos of TX,RX,{CTS + RTS}
@@ -144,26 +168,27 @@ typedef struct
   gpiPin Rx;
   gpiPin CTS;
   gpiPin RTS;
-} urtPortMap;
+} urtPort;
 
 //Returns true iff char matches criteria
 typedef int (*urtFilter)(char);
 
 //The system USART port 
-extern urtPortMap urtSysPort;
+extern urtPort urtSysPort;
 //others may get defined in hardware headers
 
 //Pointer to the system USART(the one connected to the USB port, in general)
 //used as a shorthand after configured using above.
 //A null would mean no such USART available 
 extern USART_TypeDef * urtSys;
-//Standard USART definitions.  Probably won't use all of these.
-extern urtPortMap urtPort1;
-extern urtPortMap urtPort2;
-extern urtPortMap urtPort3;
-extern urtPortMap urtPort4;
 
-USART_TypeDef * urtInit(urtPortMap port, urtBaud baud, int options); //Initialize usart to baud
+//Standard USART definitions.  Probably won't use all of these.
+extern urtPort urtPort1;
+extern urtPort urtPort2;
+extern urtPort urtPort3;
+extern urtPort urtPort4;
+
+urtPort * urtInit(urtPort * port, urtBaud baud, urtFrame frame, uint options); //Initialize usart to baud/frame
 int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks)
 int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
 char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 

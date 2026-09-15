@@ -18,11 +18,11 @@ int nucWatchDogSlot = -1; //If we start watchdog, its Wave server slot is here.
 // as urtPort2 in case bypassing the USB connection, which I do not
 // think uses the RTS, CTS at all, so left NULL.
 // My implementation leaves the Port B USART pins unused
-urtPortMap urtSysPort = {USART2,1,{GPIOA,2},{GPIOA,3},{NULL,0},{NULL,0}};
-urtPortMap urtPort1   = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
-urtPortMap urtPort2   = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
-urtPortMap urtPort3   = {0};
-urtPortMap urtPort4   = {0};
+urtPort urtSysPort = {USART2,1,{GPIOA,2},{GPIOA,3},{NULL,0},{NULL,0}};
+urtPort urtPort1   = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
+urtPort urtPort2   = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
+urtPort urtPort3   = {0};
+urtPort urtPort4   = {0};
 
 USART_TypeDef *  urtSys = NULL;
 
