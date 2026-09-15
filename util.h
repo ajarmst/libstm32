@@ -84,11 +84,11 @@ typedef enum
 typedef enum
 {
   utieReturn = 0, //This is my default, will always return unless hang
-  utieHang = 1,
-  utieSOS = 2,
-  utieConsole = 4,
-  utieUSART = 8,
-  utie7Seg = 16
+  utieHang = 1, //Just stop processing
+  utieSOS = 2, //Blink SOS on the system LED
+  utieConsole = 4, //Send messages to system debug console
+  utieUSART = 8, //Send messages to system UART
+  utie7Seg = 16 //Throw error message to some configured set of 7-segs
 } utiErrorHandler;
 
 //Default Handlers, specified in .c somewhere.

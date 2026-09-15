@@ -261,10 +261,10 @@ int _USART_RxString (USART_TypeDef * pUSART,  char * pTargetBuffer,
 long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
 
 //Initialize usart to baud
-USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
+urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
 {
   //First check that I got passed the basics
-  USART_TypeDef * usart = port.USART;
+  USART_TypeDef * usart = port->USART;
   if(!usart) 
   {
     utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
@@ -277,7 +277,7 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
   if(!options)
   {
     usart->CR1 &= ~USART_CR1_UE; //Shut off usart
-    return usart;
+    return port;
   }
 
   //TODO: Break this out into a (possibly harware-specific) "start clock" and 
@@ -293,16 +293,17 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
       "Unknown USART port", utiDfltErrHandler);
     return NULL;
   }
+
   //If I got here, I have a port and a clock.  Time to enable some pins, based
   //on the bitflags in options
-  if (options | urtoTx && port.Tx.Port) //Pin exists and want it enabled
-   gpiALTERNATE(port.Tx.Port,port.Tx.Pin,port.altFunc);
-  if (options | urtoRx && port.Rx.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port.Rx.Port,port.Rx.Pin,port.altFunc);
-  if (options | urtoCTS && port.CTS.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port.CTS.Port,port.CTS.Pin,port.altFunc);
-  if (options | urtoRTS && port.RTS.Port) //Pin exists and want it enabled
-    gpiALTERNATE(port.RTS.Port,port.RTS.Pin,port.altFunc);
+  if ((options & urtoTx) && port->Tx.Port) //Pin exists and want it enabled
+   gpiALTERNATE(port->Tx.Port,port->Tx.Pin,port->altFunc);
+  if ((options & urtoRx) && port->Rx.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port->Rx.Port,port->Rx.Pin,port->altFunc);
+  if ((options & urtoCTS) && port->CTS.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port->CTS.Port,port->CTS.Pin,port->altFunc);
+  if ((options & urtoRTS) && port->RTS.Port) //Pin exists and want it enabled
+    gpiALTERNATE(port->RTS.Port,port->RTS.Pin,port->altFunc);
   //TODO: What other settings need to be adjusted to enable CTS, RTS?
   //(This really just expects Tx, Rx to be used for now.
     
