@@ -1,14 +1,3 @@
-// LIBNAME Library Header (Template Version 1.0)
-//
-// <library description here>
-//
-// AUTHOR
-//
-// Version History
-// Created September CREATED_DATE, CREATE NOTES
-// 
-///////////////////////////////////////////////////////////////////////
-
 #ifndef UTILH
 #define UTILH
 
