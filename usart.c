@@ -118,6 +118,7 @@ void _USART_TxString (USART_TypeDef * pUSART, char * pStr)
   //if(pUSART && pStr) while (*pStr) _USART_TxByte(pUSART, *(pStr++));
 }
 
+
 void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
 {
   //Need a buffer--in C, you are responsible for your own memory
@@ -309,17 +310,22 @@ USART_TypeDef *urtInit(urtPortMap port, urtBaud baud, int options)
   //Set the baud rate using a round by tenths trick:
   //SystemCoreClock should be being maintained in hertz
   usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
+
+  //In case some reprobate has previously set up this serial port, let's
+  //Shut everything off before turning on what I want.
+  usart->CR1 &= ~(USART_CR1_TE | USART_CR1_RE); //Shut off tx,rx
+  usart->CR3 &= ~(USART_CR3_CTSE | USART_CR3_RTSE); //Shut off cts,rts
   
   //Turn on the expected functionality
-  if (options | urtoTx && port.Tx.Port) usart->CR1 |= USART_CR1_TE;
-  if (options | urtoRx && port.Rx.Port) usart->CR1 |= USART_CR1_RE;
-  if (options | urtoCTS && port.CTS.Port) usart->CR3 |= USART_CR3_CTSE;
-  if (options | urtoRTS && port.RTS.Port) usart->CR3 |= USART_CR3_RTSE;
+  if (options | urtoTx && port->Tx.Port) usart->CR1 |= USART_CR1_TE;
+  if (options | urtoRx && port->Rx.Port) usart->CR1 |= USART_CR1_RE;
+  if (options | urtoCTS && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
+  if (options | urtoRTS && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
 
   //Finally, turn the port back on
   usart->CR1 |= USART_CR1_UE;
 
-  return usart;
+  return port;
 }
 
 //Send one byte to usart (blocks)
