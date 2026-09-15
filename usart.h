@@ -115,13 +115,17 @@ typedef enum
 
 typedef enum
 {
-  urtf1s = 0, //one stop bit, default
-  urtf2s = 1, //two stop bits,
-  urtf7b = 2, // 7 data bits,
-  urtf8b = 4, // 8 data bits
-  urtfnp = 8, // no parity
-  urtfep = 16, // even parity
-  urtfop = 32, // odd parity 
+  //Masks to help isolate fields
+  urtfStopMask   = 0x01,
+  urtfBitsMask   = 0x06,
+  urtfParityMask = 0x38,
+  urtf1s = 0x00, //one stop bit, default
+  urtf2s = 0x01, //two stop bits,
+  urtf7b = 0x02, // 7 data bits,
+  urtf8b = 0x04, // 8 data bits
+  urtfnp = 0x08, // no parity
+  urtfep = 0x10, // even parity
+  urtfop = 0x20, // odd parity 
   //Above primarily for implementation, composites below for iface
   urtf7n1 = urtf7b | urtfnp | urtf1s,
   urtf7e1 = urtf7b | urtfep | urtf1s,
@@ -139,17 +143,21 @@ typedef enum
 
 //Bitflags with combinations. Allows us
 //to simply test for bits at 1,2,4 to see
-//which combos of TX,RX,{CTS + RTS}
+//which combos of TX,RX,{CTS + RTS}, interrupt
 typedef enum
 {
-  urtoDisabled = 0, //Tells system to shut off the pins?
-  urtoTx = 1,
-  urtoRx = 2,
-  urtoDuplex = 3, //Tx and Rx
-  urtoCTS = 4,
-  urtoRTS = 8,
-  urtoControl = 12, //CTS and RTS (both)
-  urtoFull = 15 //all four
+  urtoDisabled = 0x00, //Tells system to shut off the pins?
+  urtoTx = 0x01, //Tx on
+  urtoRx = 0x02, //Rx on
+  urtoDuplex = urtoTx | urtoRx, //Both
+  urtoCTS = 0x04, //CTS on
+  urtoRTS = 0x08, //RTS on
+  urtoControl = urtoCTS | urtoRTS, //Both
+  urtoFull = urtoDuplex | urtoControl, //All four
+  urtoInt = 0x10, //Enable interrupts (intern. use, should act. be one of below).
+  urtoRxInt = urtoInt | urtoRx, //Enable interrupts, enables Rx automatically
+  urtoDuplexInt = urtoInt | urtoDuplex, //Above, but enable Tx too
+  urtoFullInt = urtoInt | urtoFull, //All four plus interrupts
 } urtOptions;
 
 //Structure to store which gpiPins map to 
