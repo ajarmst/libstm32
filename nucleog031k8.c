@@ -34,26 +34,26 @@ int nucInit(nucFeatures feat)
   //Most of the features are complementary, however, use of things
   //like nucAll might have multiple speeds specified.  In such cases,
   //we will default to whichever is slowest.
-  if(feat | nucSlow)
+  if(feat & nucSlow)
   {
     //Set up PLL for 40 MHz
     _CLOCK_PLL_To_40();
     utiQLOG("Set System Clock to 40 MHz...");
   }
-  else if(feat | nucFast){
+  else if(feat & nucFast){
     //Set up PLL for 64 MHz
     _CLOCK_PLL_To_64();
     utiQLOG("Set System Clock to 64 MHz...");
   } //TODO: At the moment, "minimum" would be defaults.  Fix this after new clock library done.
 
-  if(feat | nucSysTick)
+  if(feat & nucSysTick)
   {
     //Initialize SysTick Server
     if(!stkInit(1000)) // 1 ms Ticks
       utiQLOG("Initialized SysTick Service at 1 ms intervals...");
   }
 
-  if(feat | nucGPIO)
+  if(feat & nucGPIO)
   {
     //Initialize GPIO stuff
     //To do: any way to gracefully return an error from this?
@@ -61,7 +61,7 @@ int nucInit(nucFeatures feat)
     utiQLOG("Initialized User LED...");
   }
    
-  if(feat | nucWaveform)
+  if(feat & nucWaveform)
   {
    //Init waveform service and throw five blinks of the LED to say we're awake
     wavInit(1);
@@ -69,21 +69,21 @@ int nucInit(nucFeatures feat)
     utiQLOG("Initialized Waveform Service...");
   }
 
-  if(feat | nucButtons)
+  if(feat & nucButtons)
   {
     //Initialize button server to read buttons at 10 msec intervals for debouncing
     btnInit(10);
     utiQLOG("Intialized Button Service...");
   }
 
-  if(feat | nucUSART)
+  if(feat & nucUSART)
   {
     //Initialize System USART
-    if ((urtSys = urtInit(urtSysPort,urtb38400,urtoDuplex)))//Check for null return
-      utiQLOG("Initialized System USART to 38400 baud...");
+    if ((urtInit(&urtSysPort,urtb38400,urtf8n1,urtoDuplex)))//Check for null return
+      utiQLOG("Initialized System USART to 38400 baud, 8N1...");
   }
 
-  if(feat | nucWatchDog)
+  if(feat & nucWatchDog)
   {
     //Proof of life...
     //Start 1 Hz watchdog on (probably) PA0

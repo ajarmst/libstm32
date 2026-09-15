@@ -100,6 +100,7 @@ int _USART_RxByte (USART_TypeDef * pUSART, char * pData)
   return 0;
 }
 
+//TODO: Refactor into returning count transmitted or error code.
 void _USART_TxString (USART_TypeDef * pUSART, char * pStr)
 {
   //Iterate over non-NUL characters at pStr, using TxByte
@@ -132,6 +133,7 @@ void _USART_GotoXY (USART_TypeDef * pUSART, int iCol, int iRow)
   _USART_TxString(pUSART, szBuffer);
 }
 
+//TODO: Refactor to return number of chars sent, a la RxByte above
 void _USART_TxStringXY (USART_TypeDef * pUSART, int iCol, int iRow, char * pStr)
 {
   //Simple call to each function in turn.
