@@ -305,25 +305,53 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   if ((options & urtoRTS) && port->RTS.Port) //Pin exists and want it enabled
     gpiALTERNATE(port->RTS.Port,port->RTS.Pin,port->altFunc);
   //TODO: What other settings need to be adjusted to enable CTS, RTS?
-  //(This really just expects Tx, Rx to be used for now.
-    
-  //All right.  Time to set up the USART itself. First, shut it off.
-  usart->CR1 &= ~USART_CR1_UE;
+  //(This really just expects Tx, Rx to be used for now.)
 
   //Set the baud rate using a round by tenths trick:
   //SystemCoreClock should be being maintained in hertz
   usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
 
-  //In case some reprobate has previously set up this serial port, let's
-  //Shut everything off before turning on what I want.
-  usart->CR1 &= ~(USART_CR1_TE | USART_CR1_RE); //Shut off tx,rx
-  usart->CR3 &= ~(USART_CR3_CTSE | USART_CR3_RTSE); //Shut off cts,rts
-  
+  //Sadly our platform makes bitcount and parity interdependant.
+  switch (frame & (urtfBitsMask | urtfParityMask))
+  {
+    case urtf7b | urtfnp:                 /* 7N */
+      usart->CR1 |= USART_CR1_M1;
+      break;
+
+    case urtf7b | urtfep:                 /* 7E */
+      usart->CR1 |= USART_CR1_PCE;
+      break;
+
+    case urtf7b | urtfop:                 /* 7O */
+      usart->CR1 |= USART_CR1_PCE | USART_CR1_PS;
+      break;
+
+    case urtf8b | urtfnp:    //Default:   /* 8N */
+      break;
+
+    case urtf8b | urtfep:                 /* 8E */
+      usart->CR1 |= USART_CR1_M0 | USART_CR1_PCE;
+      break;
+
+    case urtf8b | urtfop:                 /* 8O */
+      usart->CR1 |= USART_CR1_M0 | USART_CR1_PCE | USART_CR1_PS;
+      break;
+
+    default:
+      utiError(urtrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
+        "Invalid frame format", utiDfltErrHandler);
+      return NULL;
+  }
+
+  //Set stop bits
+  if ((frame & urtfStopMask) == urtf2s)
+    usart->CR2 |= USART_CR2_STOP_1;   // 10b = 2 stop bits
+
   //Turn on the expected functionality
-  if (options | urtoTx && port->Tx.Port) usart->CR1 |= USART_CR1_TE;
-  if (options | urtoRx && port->Rx.Port) usart->CR1 |= USART_CR1_RE;
-  if (options | urtoCTS && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
-  if (options | urtoRTS && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
+  if ((options & urtoTx) && port->Tx.Port) usart->CR1 |= USART_CR1_TE;
+  if ((options & urtoRx) && port->Rx.Port) usart->CR1 |= USART_CR1_RE;
+  if ((options & urtoCTS) && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
+  if ((options & urtoRTS) && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
 
   //Finally, turn the port back on
   usart->CR1 |= USART_CR1_UE;
