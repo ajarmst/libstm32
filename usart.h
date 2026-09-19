@@ -75,7 +75,8 @@ int _USART_RxString (USART_TypeDef * pUSART, char * pTargetBuffer, unsigned shor
 // AJA's Interface
 ///////////////////////////////////////////////////////////////////////
 
-#define urtBUFFSIZE 256
+#define urtBUFFSIZE 256 //Default size for string buffers
+#define urtINTBUFFSIZE 256 //Default size for interrupt buffers
 #define urtROWS 28
 #define urtCOLS 80
 
@@ -155,6 +156,7 @@ typedef enum
   urtoControl = urtoCTS | urtoRTS, //Both
   urtoFull = urtoDuplex | urtoControl, //All four
   urtoInt = 0x10, //Enable interrupts (intern. use, should act. be one of below).
+  urtoTxInt = urtoInt | urtoTx,
   urtoRxInt = urtoInt | urtoRx, //Enable interrupts, enables Rx automatically
   urtoDuplexInt = urtoInt | urtoDuplex, //Above, but enable Tx too
   urtoFullInt = urtoInt | urtoFull, //All four plus interrupts
@@ -169,7 +171,7 @@ typedef enum
 //that particular hardware (Except clock, for now)
 //TODO: Add register, bit for starting clock?
 
-//20260915: Added runtime support to port struct.  Manages ring buffer.
+//20260915: Added runtime support to port struct.  Manages ring buffers.
 typedef struct
 {
   //Hardware configuration
@@ -180,14 +182,22 @@ typedef struct
   gpiPin CTS;
   gpiPin RTS;
 
-  //Runtime storage for interrupt state
+  //Runtime storage for Rx buffer
   char * rxBuffer; //Ring buffer
   unsigned short rxBufferSize; //Size of above in bytes
   volatile unsigned short rxIn; //Position to store next byte
   volatile unsigned short rxOut; //Position of last read byte
   volatile unsigned short rxOverflow; //How many overflows have I experienced?
+  
+  //Runtime storage for Tx buffer
+  char * txBuffer; //Ring buffer
+  unsigned short txBufferSize; //Size of above in bytes
+  volatile unsigned short txIn; //Position to store next byte
+  volatile unsigned short txOut; //Position of last read byte
+  volatile unsigned short txOverflow; //How many overflows have I experienced?
 } urtPort;
 
+//Function pointer type for filter functions
 //Returns true iff char matches criteria
 typedef int (*urtFilter)(char);
 
@@ -215,5 +225,9 @@ int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (
 char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 
 char urtRxByteB(USART_TypeDef * usart); //Blocking recieve byte
 int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
+
+//void SysTick_Handler(void); (and other handlers) is declared weakly as 
+//  part of the startup code. This is our interrupt handler, implemented in
+//  the .c file.
 
 #endif
