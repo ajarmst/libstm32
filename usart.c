@@ -263,6 +263,14 @@ long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
 //Initialize usart to baud
 urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
 {
+  //Fundamental sanity check
+  if(!port)
+  { 
+    utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
+      "Invalid Port Structure", utiDfltErrHandler);
+    return NULL;
+  }
+
   //First check that I got passed the basics
   USART_TypeDef * usart = port->USART;
   if(!usart) 
@@ -271,16 +279,35 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
       "Invalid USART port", utiDfltErrHandler);
     return NULL;
   }
+  
+  //OK, I have a valid USART port that we want to (re)configure.
+  //Probably a good idea to shut the USART off when we're configuring it
+  usart->CR1 &= ~USART_CR1_UE;
+
+  //Restore it to default state to make it easier to go to a new state
+
+  usart->CR1 &= ~(USART_CR1_TE | USART_CR1_RE); //Shut off tx,rx
+  usart->CR3 &= ~(USART_CR3_CTSE | USART_CR3_RTSE); //Shut off cts,rts
+  usart->CR1 &= ~(USART_CR1_M0 | USART_CR1_M1 | USART_CR1_PCE | USART_CR1_PS); //Framing
+  usart->CR2 &= ~USART_CR2_STOP; //Stop bits
+
+  //Free up ring buffers if for some reason they exist
+  if (port->rxBuffer) {free(port->rxBuffer); port->rxBuffer = 0;}
+  if (port->txBuffer) {free(port->txBuffer); port->txBuffer = 0;}
+  port->rxBufferSize = port->rxIn = port->rxOut = port->rxOverflow = 0;
+  port->txBufferSize = port->txIn = port->txOut = port->txOverflow = 0;
 
   //Special case: No pins selected for operation.  Will treat
   //as a "disable this usart" command.
-  if(!options)
+  if(!((options & urtoRx) | (options & urtoTx)))
   {
-    usart->CR1 &= ~USART_CR1_UE; //Shut off usart
+    usart->CR1 &= ~USART_CR1_UE; //Shut off usart.
     return port;
   }
 
-  //TODO: Break this out into a (possibly harware-specific) "start clock" and 
+  //OK, we seem to be actually wanting to configure this puppy
+
+  //TODO: Break this out into a (possibly hardware-specific) "start clock" and 
   //"stop clock" function.  Maybe with registers paired with bitmasks indexed by device.
   //Start the appropriate USART clock (doesn't matter if we repeat this)
   if(usart == USART1) // this one is usually special

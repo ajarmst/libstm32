@@ -146,7 +146,7 @@ typedef enum
 //which combos of TX,RX,{CTS + RTS}, interrupt
 typedef enum
 {
-  urtoDisabled = 0x00, //Tells system to shut off the pins?
+  urtoDisabled = 0x00, //Disable port, clean up memory
   urtoTx = 0x01, //Tx on
   urtoRx = 0x02, //Rx on
   urtoDuplex = urtoTx | urtoRx, //Both
@@ -206,6 +206,9 @@ extern urtPort urtPort2;
 extern urtPort urtPort3;
 extern urtPort urtPort4;
 
+//NB: urtPort manages interrupt ring buffers using DMA.  Calling urtInit always automatically
+//    frees the memory buffers (if necessary). urtInit will only then allocate a ring buffer if
+//    both the urtoInt option is selected as well as at least one of urtoTx or urtoRx.
 urtPort * urtInit(urtPort * port, urtBaud baud, urtFrame frame, uint options); //Initialize usart to baud/frame
 int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks)
 int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
