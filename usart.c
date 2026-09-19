@@ -334,6 +334,10 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
 //Send one byte to usart (blocks)
 int urtTxByte(USART_TypeDef * usart, char val)
 {
+  //Reset the 8th bit if 7 bit transmission
+  //Not sure I actually need this.  Disabling.
+  //if (usart->CR1 & USART_CR1_M1) val &= 0x7f;
+
   //Block waiting for the buffer to clear
   //effectively waiting for not full to be false == empty
   while(!(usart->ISR & USART_ISR_TXE_TXFNF));
