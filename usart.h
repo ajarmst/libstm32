@@ -2,8 +2,7 @@
 //
 // Functions to perform basic async subset of USART operations
 //
-// Simon Walker
-// Created September 2024, initial build, ported from STM32L476 version
+// AJ Armstrong
 //
 // Version 1.0
 // 
@@ -226,7 +225,7 @@ char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte
 char urtRxByteB(USART_TypeDef * usart); //Blocking recieve byte
 int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
 
-//void SysTick_Handler(void); (and other handlers) is declared weakly as 
+//void USART1_IRQHandler(void); (and other handlers) is declared weakly as 
 //  part of the startup code. This is our interrupt handler, implemented in
 //  the .c file.
 

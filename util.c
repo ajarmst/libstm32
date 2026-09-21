@@ -13,8 +13,6 @@
 #include <stdio.h> 
 
 //Basic busy-wait delay.
-//TODO: utiNOPSMS does not adjust for SystemClock speed.  Need to fix.
-//      (NB: The current value is at 16 MHz, so try scaling?)
 int utiDelay(int ms) 
 { 
   for(int i = 0; i < ms; ++i) // assumption is inner (j) loop is 1 ms
