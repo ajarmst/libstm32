@@ -23,6 +23,8 @@ urtPort urtPort1   = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
 urtPort urtPort2   = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
 urtPort urtPort3   = {0};
 urtPort urtPort4   = {0};
+urtPort urtPort5   = {0};
+urtPort urtPort6   = {0};
 
 USART_TypeDef *  urtSys = NULL;
 

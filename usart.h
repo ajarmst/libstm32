@@ -214,6 +214,8 @@ extern urtPort urtPort1;
 extern urtPort urtPort2;
 extern urtPort urtPort3;
 extern urtPort urtPort4;
+extern urtPort urtPort5;
+extern urtPort urtPort6;
 
 //NB: urtPort manages interrupt ring buffers using DMA.  Calling urtInit always automatically
 //    frees the memory buffers (if necessary). urtInit will only then allocate a ring buffer if
