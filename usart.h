@@ -138,7 +138,7 @@ typedef struct
 
 //Function pointer type for filter functions
 //Returns true iff char matches criteria
-typedef int (*urtFilter)(char);
+typedef int (*urtFilter)(int);
 
 //The system USART port 
 extern urtPort urtSysPort;
