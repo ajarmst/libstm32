@@ -167,6 +167,24 @@ char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte
 char urtRxByteB(USART_TypeDef * usart); //Blocking recieve byte
 int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
 
+//Ring buffer DMA (dynamic) management (for both buffers)
+//Size of zero means use default from header
+int urtRBAllocate(urtPort* port, size_t size);
+int urtRBFree(urtPort* port);
+
+//Add a string to the ring buffer (excluding terminating null)
+//Used to transmit.
+int urtRBPush(urtPort* port, char * sz);
+
+//Some signatures for ring buffer management
+int urtRBClear(urtPort* port); //Reset the Rx Ringbuffer
+
+//Copy the contents of Rx ring buffer and clear
+int urtRBPop(urtPort* port, char * buff, size_t size);
+
+//Copy the contents of Rx ring buffer but leave it there
+int urtRBPeek(urtPort* port, char * buff, size_t size);
+
 //void USART1_IRQHandler(void); (and other handlers) is declared weakly as 
 //  part of the startup code. This is our interrupt handler, implemented in
 //  the .c file.

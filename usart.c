@@ -282,3 +282,71 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
   szBuffer[BuffSize-1] = 0;
   return p-szBuffer;
 }
+
+//Ring buffer DMA (dynamic) management (for both buffers)
+//Size of zero means use default from header
+int urtRBAllocate(urtPort* port, size_t size)
+{
+  //Free, just in case (this also resets all Rx and Tx fields)
+  urtRBFree(port);
+  //I currently can't be bothered with different buffer sizes
+  //TODO: Feature upgrade to have option of different sizes,
+  //only one set up.
+  port->rxBuffer = (char*) malloc(size ? size : urtRINGBUFFSIZE);
+  if(!port->rxBuffer) // Allocation error
+    return utiQERROR(urtrRingBufferAllocationFailure, 
+        "Heap allocation for Rx buffer failed.");
+  else port->rxBufferSize = size ? size : urtRINGBUFFSIZE;
+
+  port->txBuffer = (char*) malloc(size ? size : urtRINGBUFFSIZE);
+  if(!port->txBuffer) // Allocation error
+    return utiQERROR(urtrRingBufferAllocationFailure, 
+        "Heap allocation for Tx buffer failed.");
+  else port->txBufferSize = size ? size : urtRINGBUFFSIZE;
+
+  return utirSuccess;
+}
+
+int urtRBFree(urtPort* port)
+{
+  //Right.  I practice pretty strict hygiene on heap pointers
+  //if it ain't zero, it's allocated, and we free and set to 0
+  if(port->rxBuffer) free(port->rxBuffer);
+  port->rxBuffer = NULL;
+  port->rxBufferSize = 0; //Don't forget to reset state!
+  port->rxIn = port->rxOut = port->rxOverflow = port->rxFlags = 0;
+
+  if(port->txBuffer) free(port->txBuffer);
+  port->txBuffer = NULL;
+  port->txBufferSize = 0;
+  port->txIn = port->txOut = port->txOverflow = port->txFlags = 0;
+  return utirSuccess;
+}
+
+
+//Add a string to the ring buffer (excluding terminating null)
+//Used to transmit.
+int urtRBPush(urtPort* port, char * sz)
+{
+  return utirSuccess;
+}
+
+
+//Some signatures for ring buffer management
+int urtRBClear(urtPort* port) //Reset the Rx Ringbuffer
+{
+  return utirSuccess;
+}
+
+//Copy the contents of Rx ring buffer and clear
+int urtRBPop(urtPort* port, char * buff, size_t size)
+{
+  return utirSuccess;
+}
+
+//Copy the contents of Rx ring buffer but leave it there
+int urtRBPeek(urtPort* port, char * buff, size_t size)
+{
+  return utirSuccess;
+}
+
