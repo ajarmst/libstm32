@@ -15,7 +15,7 @@
 #include <stddef.h>
 
 #define urtBUFFSIZE 256 //Default size for string buffers
-#define urtINTBUFFSIZE 256 //Default size for interrupt buffers
+#define urtRINGBUFFSIZE 256 //Default size for interrupt buffers
 #define urtROWS 28
 #define urtCOLS 80
 
