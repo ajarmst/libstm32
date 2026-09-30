@@ -41,7 +41,8 @@ typedef enum
   urtrSuccess = 0,
   urtrInvalidArgument = -1,
   urtrInitialization = -2, 
-  urtrInvalidUSART = -3
+  urtrInvalidUSART = -3,
+  urtrRingBufferAllocationFailure = -4
 } urtRetVal;
 
 typedef enum
@@ -127,13 +128,14 @@ typedef struct
   volatile unsigned short rxIn; //Position to store next byte
   volatile unsigned short rxOut; //Position of last read byte
   volatile unsigned short rxOverflow; //How many overflows have I experienced?
-  
+  volatile unsigned short rxFlags; //A few binary flags for signalling
   //Runtime storage for Tx buffer
   char * txBuffer; //Ring buffer
   unsigned short txBufferSize; //Size of above in bytes
   volatile unsigned short txIn; //Position to store next byte
   volatile unsigned short txOut; //Position of last read byte
   volatile unsigned short txOverflow; //How many overflows have I experienced?
+  volatile unsigned short txFlags; //A few binary flags for signalling
 } urtPort;
 
 //Function pointer type for filter functions
