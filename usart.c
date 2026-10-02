@@ -32,6 +32,8 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
     return NULL;
   }
   
+  //TODO: Reconfigure behaviour needs to be tested! What happens if I call
+  //      on a previously configured and open port?
   //OK, I have a valid USART port that we want to (re)configure.
   //Probably a good idea to shut the USART off when we're configuring it
   usart->CR1 &= ~USART_CR1_UE;
@@ -46,8 +48,8 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   //Free up ring buffers if for some reason they exist
   if (port->rxBuffer) {free(port->rxBuffer); port->rxBuffer = 0;}
   if (port->txBuffer) {free(port->txBuffer); port->txBuffer = 0;}
-  port->rxBufferSize = port->rxIn = port->rxOut = port->rxOverflow = 0;
-  port->txBufferSize = port->txIn = port->txOut = port->txOverflow = 0;
+  port->rxBufferSize = port->rxIn = port->rxOut = port->rxOverflow = port->rxFlags = 0;
+  port->txBufferSize = port->txIn = port->txOut = port->txOverflow = port->txFlags = 0;
 
   //Special case: No pins selected for operation.  Will treat
   //as a "disable this usart" command.
@@ -307,6 +309,9 @@ int urtRBAllocate(urtPort* port, size_t size)
   return utirSuccess;
 }
 
+//Fundamentally, clear up all dynamic memory associated with
+//port, and reset state to effectively null.  Generally part
+//of reconfiguring or shutting down a port.
 int urtRBFree(urtPort* port)
 {
   //Right.  I practice pretty strict hygiene on heap pointers
