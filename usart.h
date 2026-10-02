@@ -36,16 +36,17 @@
 #define urtCYAN    urtCOLOUR(36)
 #define urtWHITE   urtCOLOUR(37)
 
-typedef enum
+typedef enum urtRetVal
 {
   urtrSuccess = 0,
   urtrInvalidArgument = -1,
   urtrInitialization = -2, 
   urtrInvalidUSART = -3,
-  urtrRingBufferAllocationFailure = -4
+  urtrRingBufferAllocationFailure = -4,
+  utirInvalidArgument = -5
 } urtRetVal;
 
-typedef enum
+typedef enum urtBaud
 {
   urtb9600 = 9600l,
   urtb14400 = 14400l,
@@ -54,7 +55,7 @@ typedef enum
   urtb115200 = 115200l
 } urtBaud;
 
-typedef enum
+typedef enum urtFrame
 {
   //Masks to help isolate fields
   urtfStopMask   = 0x01,
@@ -85,7 +86,7 @@ typedef enum
 //Bitflags with combinations. Allows us
 //to simply test for bits at 1,2,4 to see
 //which combos of TX,RX,{CTS + RTS}, interrupt
-typedef enum
+typedef enum urtOptions
 {
   urtoDisabled = 0x00, //Disable port, clean up memory
   urtoTx = 0x01, //Tx on
