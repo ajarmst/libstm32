@@ -112,7 +112,8 @@ typedef enum
 //TODO: Add register, bit for starting clock?
 
 //20260915: Added runtime support to port struct.  Manages ring buffers.
-typedef struct
+//20261001: Added storage fields for current settings in port structure
+typedef struct urtPort
 {
   //Hardware configuration
   USART_TypeDef* USART;
@@ -122,18 +123,25 @@ typedef struct
   gpiPin CTS;
   gpiPin RTS;
 
+  //Port Configuration (the initialization routine stores settings here).
+  urtBaud baud;
+  urtFrame frame;
+  uint options;
+  uint8_t mask; //0x7F for 7 bits, 0xFF for 8.  Set in init, used in Rx,Tx
+
   //Runtime storage for Rx buffer
   char * rxBuffer; //Ring buffer
   unsigned short rxBufferSize; //Size of above in bytes
   volatile unsigned short rxIn; //Position to store next byte
-  volatile unsigned short rxOut; //Position of last read byte
+  volatile unsigned short rxOut; //Position of next byte to read
   volatile unsigned short rxOverflow; //How many overflows have I experienced?
   volatile unsigned short rxFlags; //A few binary flags for signalling
+  
   //Runtime storage for Tx buffer
   char * txBuffer; //Ring buffer
   unsigned short txBufferSize; //Size of above in bytes
   volatile unsigned short txIn; //Position to store next byte
-  volatile unsigned short txOut; //Position of last read byte
+  volatile unsigned short txOut; //Position of last read by
   volatile unsigned short txOverflow; //How many overflows have I experienced?
   volatile unsigned short txFlags; //A few binary flags for signalling
 } urtPort;
@@ -145,11 +153,6 @@ typedef int (*urtFilter)(int);
 //The system USART port 
 extern urtPort urtSysPort;
 //others may get defined in hardware headers
-
-//Pointer to the system USART(the one connected to the USB port, in general)
-//used as a shorthand after configured using above.
-//A null would mean no such USART available 
-extern USART_TypeDef * urtSys;
 
 //Standard USART definitions.  Probably won't use all of these.
 extern urtPort urtPort1;
