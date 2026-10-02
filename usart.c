@@ -92,6 +92,7 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   //Set the baud rate using a round by tenths trick:
   //SystemCoreClock should be being maintained in hertz
   usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
+  port->baud = baud; // Store baud so available to users of port
 
   //Sadly our platform makes bitcount and parity interdependant.
   switch (frame & (urtfBitsMask | urtfParityMask))
@@ -128,6 +129,13 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   //Set stop bits
   if ((frame & urtfStopMask) == urtf2s)
     usart->CR2 |= USART_CR2_STOP_1;   // 10b = 2 stop bits
+
+  //Store our current frame format so that users of port can retrieve
+  port->frame = frame;
+
+  //Set our mask (7 bit or 8) so Tx and Rx can properly elide
+  //the high bit.  Below just tests the 7b flag, if not set, must be 8
+  port->mask = (frame & urtf7b) ? 0x7fu : 0xFFu;
 
   //Turn on the expected functionality
   if ((options & urtoTx) && port->Tx.Port) usart->CR1 |= USART_CR1_TE;
