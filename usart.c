@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h> //malloc and free
+#include <string.h> //strlen and stuff
 
 // TODO:
 //260919 - I've added the infrastructure for ringbuffers and interrupt handling
@@ -323,30 +324,118 @@ int urtRBFree(urtPort* port)
 
   if(port->txBuffer) free(port->txBuffer);
   port->txBuffer = NULL;
-  port->txBufferSize = 0;
+  port->txBufferSize = 0; //Don't forget to reset state!
   port->txIn = port->txOut = port->txOverflow = port->txFlags = 0;
   return utirSuccess;
 }
-
 
 //Add a string to the ring buffer (excluding terminating null)
 //Used to transmit.
 int urtRBPush(urtPort* port, char * sz)
 {
+  //The idea of pushing into the receive buffer seems insane, so
+  //we assume this means tx.  Idea is to copy all the bytes in the string,
+  //(except the zero terminator) into the ring buffer.  Now, can't just
+  //szcopy, because ring buffer.  Need to use the interface and push 
+  //in a byte at a time. I am going to permit interrupts inside this for now,
+  //on the assumption that the system starting to send before you are done
+  //does not present a race as currently implemented.  
+  // TODO: Am I right about that?
+
+  //Smoke test
+  if(!port || !sz) return utiQERROR(utirInvalidArgument, "NULL argument.");
+  if(!port->txBuffer || !port->txBufferSize) 
+          return utiQERROR(utirInvalidArgument, "No ring buffer.");
+  if(strlen(sz) > port->txBufferSize)
+          return utiQERROR(utirInvalidArgument, "String too large for buffer.");
+  
+  //Ok, if I got here, looks like I have some work to do.  Task is pretty simple:
+  //push characters, one at a time, into the "end" of the current ring buffer.
+  //NB, the standard string walk below is destructive of sz.  Don't use after.
+
+  while(sz) urtRBPushB(port,*(sz++));
+
   return utirSuccess;
 }
 
+//Ring buffer handler for inserting next byte and adjusting state for Tx Buffer
+//Insertion into the Rx Buffer is handled in the Rx interrupt handler.
+//Keep this as atomic as you can.  Might get called a lot.
+inline int urtRBPushB(urtPort* port, char c)
+{
+  //Pretty basic.  I have an insertion point (txIn, right after last inserted), 
+  //a current "front of buffer" point (txOut, right after the last read), but I have to make
+  // sure I properly wrap around from the last valid location to the first (ring buffer,
+  // natch). Easy.  We always maintain both pointers as valid and thus can write, then
+  // adjust.
+
+  port->txBuffer[port->txIn] = c; //Write byte
+
+  port->txIn++; // Increment pointer
+  port->txIn %= port->txBufferSize; //Wrap around.
+  
+  //That...should be all we need.  Which is cool, because this is something
+  //we might want to call from an interrupt handler.  Want it as atomic as possible.
+
+  return utirSuccess;
+}
 
 //Some signatures for ring buffer management
+
+//Reset the ring buffer (Rx).  The Tx ringbuffer is ordinarily 
+//reset by being transmitted in the Tx interrupt handler.
 int urtRBClear(urtPort* port) //Reset the Rx Ringbuffer
 {
+  //This one is trivial. Just reset the pointers to "nothing to see here"
+  port->rxIn = port->rxOut = port->rxOverflow = port->rxFlags = 0;
+  //Tah dah!
   return utirSuccess;
 }
 
 //Copy the contents of Rx ring buffer and clear
 int urtRBPop(urtPort* port, char * buff, size_t size)
 {
+  //Well, we already have a nice function (see below) for 
+  //pulling a sequence of bytes out of the ring buffer, so 
+  //we'll use that, stopping at mid-buffer nulls, or end-of-buffer, 
+  //which is also represented as a null.
+  
+  //Easy enough: write characters from the buffer until I get a null
+  //or I run out of string buffer (which is also a null), null terminate 
+  //and return.
+
+  int p,c = 0; //Insertion point after head, current character rec'd
+  //Smoke test
+  if(!buff || size < 1) return utiQERROR(utirInvalidArgument, "No buffer supplied." );
+
+  while((c = urtRBPopB(port)) && p < (size-1)) //Baroque 'go till 0 or out of room'
+    buff[p++] = c; //Insert and advance
+  buff[p]=0; //Terminate string
+
   return utirSuccess;
+}
+
+//Ring buffer handler for retrieving next byte and adjusting state
+//Again, this likely gets called a lot, possibly in an interrupt.
+//Try to keep it as atomic as possible.
+//FIXME: This version returns 0 if there ain't anything to retrieve.
+//Obvious concern if we want to actually store nulls in buffer. 
+//It *does* have the advantage that both "end of buffer" and "end of string"
+//map to the same thing, so you can use that to parse inputs as a sequence 
+//of strings in some cases.  Worth investigating as a protocol: at least
+//whatever you pull out of the buffer will invariably zero-terminate.
+inline char urtRBPopB(urtPort* port)
+{
+  char c = 0;
+  //Smoke test: return 0 if ain't no character to get.
+  if(port->rxOut != port->rxIn)
+  {
+    //Easy enough, grab character, adjust state, return.
+    c = port->rxBuffer[port->rxOut];
+    port->rxOut++;
+    port->rxOut %= port->rxBufferSize; //Handle running off the end.
+  }
+  return c;
 }
 
 //Copy the contents of Rx ring buffer but leave it there

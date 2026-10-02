@@ -177,12 +177,16 @@ int urtRBFree(urtPort* port);
 //Add a string to the ring buffer (excluding terminating null)
 //Used to transmit.
 int urtRBPush(urtPort* port, char * sz);
+//Ring buffer handler for inserting next byte and adjusting state
+int urtRBPushB(urtPort* port, char c);
 
 //Some signatures for ring buffer management
 int urtRBClear(urtPort* port); //Reset the Rx Ringbuffer
 
 //Copy the contents of Rx ring buffer and clear
 int urtRBPop(urtPort* port, char * buff, size_t size);
+//Ring buffer handler for retrieving next byte and adjusting state
+char urtRBPopB(urtPort* port);
 
 //Copy the contents of Rx ring buffer but leave it there
 int urtRBPeek(urtPort* port, char * buff, size_t size);
