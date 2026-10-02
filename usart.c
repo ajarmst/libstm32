@@ -142,69 +142,65 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
 }
 
 //Send one byte to usart (blocks)
-int urtTxByte(USART_TypeDef * usart, char val)
+int urtTxByte(urtPort * port, char val)
 {
-  //Reset the 8th bit if 7 bit transmission
-  //Not sure I actually need this.  Disabling.
-  //if (usart->CR1 & USART_CR1_M1) val &= 0x7f;
-
   //Block waiting for the buffer to clear
   //effectively waiting for not full to be false == empty
-  while(!(usart->ISR & USART_ISR_TXE_TXFNF));
+  while(!(port->USART->ISR & USART_ISR_TXE_TXFNF));
   //If I got here, I'm good to send, so do so
-  usart->TDR = val;
+  port->USART->TDR = val & port->mask; // Mask trims off eighth bit if needed
   return urtrSuccess;
 }
 
 //Send string to usart (blocks)
 //TODO: Consider if worth returning number of characters transmitted.
-int urtTxSz(USART_TypeDef * usart, char const * szVal)
+int urtTxSz(urtPort * port, char const * szVal)
 {
   //First, sanity check.
-  if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   if (!szVal) return utiQERROR(urtrInvalidArgument, "Null input string.");
   //This is just iterating through the string calling urTxByte
-  while(*szVal) urtTxByte(usart, *(szVal++));
+  while(*szVal) urtTxByte(port, *(szVal++));
   return urtrSuccess;
 }
 
 //Non-blocking recieve single byte 
-char urtRxByte(USART_TypeDef * usart)
+char urtRxByte(urtPort * port)
 {
   //TODO: Evaluate how to manage return values and errors
   //FIXME: This currently treats getting a byte value of 0 and getting nothing as 0
   //First, sanity check.
-  if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Is my isart in a valid state?
-  if (usart->ISR & USART_ISR_ORE) //Overflow error that needs clearing
-    usart->ICR = USART_ICR_ORECF; // Clear it
+  if (port->USART->ISR & USART_ISR_ORE) //Overflow error that needs clearing
+    port->USART->ICR = USART_ICR_ORECF; // Clear it
   //Now, check if there's anything waiting to be read
-  if(usart->ISR & USART_ISR_RXNE_RXFNE) //Not empty == full when only one byte
-    return usart->RDR; //Reading this should clear the flag
+  if(port->USART->ISR & USART_ISR_RXNE_RXFNE) //Not empty == full when only one byte
+    return port->USART->RDR & port->mask; //Reading this should clear the flag,maybe mask bit 8
   return 0; //Means no character recieved, error cleared or nothing incoming instead.
 }
 
 //Blocking recieve single byte
-char urtRxByteB(USART_TypeDef * usart)
+char urtRxByteB(urtPort * port)
 {
   //First, sanity check.
-  if (!usart) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Really quite similar to urtRxByte, save instead of bailing if the buffer
   //doesn't have a character, wait until it doesn't. This one shouldn't return 0
   //very often.
   //First, we're going to error check, because if we don't clear any existing
   //overrun error we're going to end up waiting until the stars go out
-  if(usart->ISR & USART_ISR_ORE) //See? Overrun error
-    usart->ICR = USART_ICR_ORECF; //Clear it 
+  if(port->USART->ISR & USART_ISR_ORE) //See? Overrun error
+    port->USART->ICR = USART_ICR_ORECF; //Clear it 
   //Now, wait for something to come in...
-  while(!(usart->ISR & USART_ISR_RXNE_RXFNE)); //Wait until the Not empty is set
-  return usart->RDR; //Send the thing we got 
+  while(!(port->USART->ISR & USART_ISR_RXNE_RXFNE)); //Wait until the Not empty is set
+  return port->USART->RDR & port->mask; //Send the thing we got, masked to 7 if needed
 }
 
 //Recieve filtered string (blocking)
 //Filter is an int (*) (char) that returns true if character is to be accepted
 //<ctype.h> is full of useful examples.
-int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter)
+int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
 {
   //TODO: Clean up magic numbers
   //This is, of course, blocking.  It also has some unique rules
@@ -232,7 +228,7 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
   //that leaves buffer as is once you type a non-special character.
 
   //Smoke test
-  if(!usart || !szBuffer || BuffSize < 1) 
+  if(!port->USART || !szBuffer || BuffSize < 1) 
     return utiQERROR(urtrInvalidArgument, "Invalid pointer or buffer size.");
 
   //Start at beginning of buffer
@@ -242,7 +238,7 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
   while(p - szBuffer < BuffSize - 1) //Leave one space for a null
   {
     //Grab a character (blocking)
-    c = urtRxByteB(usart);
+    c = urtRxByteB(port);
     //Check for my special characters. VT100 traffic tends to be 
     //CRLF endings, so I am going to test on CR only, ignoring
     //LFs. This is my most common return point.
@@ -251,7 +247,7 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
       //We're done! Terminate the string here
       *p = 0;
       //Echo back a CRLF
-      urtTxSz(usart, "\r\n");
+      urtTxSz(port, "\r\n");
       //Return my size
       return p - szBuffer; 
     }
@@ -265,7 +261,7 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
       --p;
       //Correct if we're past the beginning
       if(p < szBuffer) p = szBuffer;
-      else urtTxByte(usart, 0x08); //Otherwise, send a backspace (not del) back to the host
+      else urtTxByte(port, 0x08); //Otherwise, send a backspace (not del) back to the host
       continue;
     }
 
@@ -275,7 +271,7 @@ int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter f
       //Character is a keeper, store it, advance  pointer, echo it back
       *p = c;
       ++p;
-      urtTxByte(usart, c);
+      urtTxByte(port, c);
     }
     //Otherwise, ignore character
   }// End While

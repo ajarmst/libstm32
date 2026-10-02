@@ -163,11 +163,11 @@ extern urtPort urtPort6;
 //    frees the memory buffers (if necessary). urtInit will only then allocate a ring buffer if
 //    both the urtoInt option is selected as well as at least one of urtoTx or urtoRx.
 urtPort * urtInit(urtPort * port, urtBaud baud, urtFrame frame, uint options); //Initialize usart to baud/frame
-int urtTxByte(USART_TypeDef * usart, char val); //Send one byte to usart (blocks)
-int urtTxSz(USART_TypeDef * usart, char const * szVal); //Send string to usart (blocks)
-char urtRxByte(USART_TypeDef * usart); //Non-blocking recieve byte 
-char urtRxByteB(USART_TypeDef * usart); //Blocking recieve byte
-int urtRxSz(USART_TypeDef * usart, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
+int urtTxByte(urtPort * port, char val); //Send one byte to usart (blocks)
+int urtTxSz(urtPort * port, char const * szVal); //Send string to usart (blocks)
+char urtRxByte(urtPort * port); //Non-blocking recieve byte 
+char urtRxByteB(urtPort * port); //Blocking recieve byte
+int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
 
 //Ring buffer DMA (dynamic) management (for both buffers)
 //Size of zero means use default from header
