@@ -176,6 +176,7 @@ void _CLOCK_PLL_To_40 (void)
 ///////////////////////////////////////////////////////////////////////
 
 //Settings for the board.  This should likely be transferred to a nucleo header.
+//TODO: Yeah, need to normalize all this.  
 
 clkSetting clk40Mhz;
 clkSetting clk64Mhz =
