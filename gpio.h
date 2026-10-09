@@ -12,12 +12,15 @@
 #ifndef GPIOH
 #define GPIOH
 
-#include <stm32g031xx.h>
+#include <stm32g0xx.h>
 #include "util.h"
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
 ///////////////////////////////////////////////////////////////////////
+
+//Something defined in the board/chip libraries I include in main
+
 
 // Pin Modes
 typedef enum

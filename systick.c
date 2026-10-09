@@ -1,3 +1,4 @@
+#include <stm32g0xx.h>
 #include "systick.h"
 #include "util.h"
 #include <stddef.h> //For NULL

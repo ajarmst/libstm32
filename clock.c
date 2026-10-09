@@ -1,5 +1,5 @@
+#include <stm32g0xx.h>
 #include "clock.h"
-#include <stm32g031xx.h>
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface

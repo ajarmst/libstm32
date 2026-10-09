@@ -1,7 +1,6 @@
 #ifndef UTILH
 #define UTILH
 
-#include <stm32g031xx.h>
 #include <stdint.h>
 
 /** Macros **/
