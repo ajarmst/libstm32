@@ -1,6 +1,5 @@
 #include "usart.h"
 #include "gpio.h"
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h> //malloc and free
 #include <string.h> //strlen and stuff
@@ -152,6 +151,8 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
 //Send one byte to usart (blocks)
 int urtTxByte(urtPort * port, char val)
 {
+  //First, sanity check.
+  if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Block waiting for the buffer to clear
   //effectively waiting for not full to be false == empty
   while(!(port->USART->ISR & USART_ISR_TXE_TXFNF));
@@ -165,7 +166,7 @@ int urtTxByte(urtPort * port, char val)
 int urtTxSz(urtPort * port, char const * szVal)
 {
   //First, sanity check.
-  if (!port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   if (!szVal) return utiQERROR(urtrInvalidArgument, "Null input string.");
   //This is just iterating through the string calling urTxByte
   while(*szVal) urtTxByte(port, *(szVal++));
@@ -178,7 +179,7 @@ char urtRxByte(urtPort * port)
   //TODO: Evaluate how to manage return values and errors
   //FIXME: This currently treats getting a byte value of 0 and getting nothing as 0
   //First, sanity check.
-  if (!port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Is my isart in a valid state?
   if (port->USART->ISR & USART_ISR_ORE) //Overflow error that needs clearing
     port->USART->ICR = USART_ICR_ORECF; // Clear it
@@ -192,7 +193,7 @@ char urtRxByte(urtPort * port)
 char urtRxByteB(urtPort * port)
 {
   //First, sanity check.
-  if (!port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Really quite similar to urtRxByte, save instead of bailing if the buffer
   //doesn't have a character, wait until it doesn't. This one shouldn't return 0
   //very often.
