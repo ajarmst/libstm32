@@ -134,8 +134,9 @@ typedef enum
 /** Global variables (even constants) defined in the .c file **/
 /** Externs defined in implementation or in hardware header **/
 
-extern gpiPin gpiUserLed; //See Nucleo code
-extern gpiPin gpiWatchDogPin; //Pin for GPIO Watchdog  (Nucleo)
+extern gpiPin gpiUserLed; //See relevant board header
+extern gpiPin gpiUserBtn; //See relevant board header
+extern gpiPin gpiWatchDogPin; //Pin for GPIO Watchdog  (board)
   
 /** Function Declarations **/
 
