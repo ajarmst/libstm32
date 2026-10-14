@@ -1,18 +1,7 @@
 #ifndef NUCLEOG031K8H
 #define NUCLEOG031K8H
 
-#include <stddef.h>
-#include <stdint.h>
 #include <stm32g0b1xx.h>
-#include "stm32g0b.h"
-#include "util.h"
-#include "clock.h"
-#include "systick.h"
-#include "gpio.h"
-#include "usart.h"
-#include "button.h"
-#include "waveform.h"
-#include "synthbus.h"
 
 //Variables
 
