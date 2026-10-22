@@ -8,7 +8,7 @@
 #define stkSLOTS 5 //Number of slots for periodic functions
 
 // Return Value
-typedef enum
+typedef enum stkRetVal
 {
   stkrSuccess = 0,
   stkrErrInitialization = -1,
