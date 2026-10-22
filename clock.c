@@ -1,5 +1,6 @@
 #include <stm32g0xx.h>
 #include "clock.h"
+#include "util.h"
 
 ///////////////////////////////////////////////////////////////////////
 // CMPE2150 - 1251 Standard Interface
@@ -188,32 +189,32 @@ clkSetting clk64Mhz =
         1,//cache on
         1 //preFetch on
     },
-    //clkSource sysSource; // The primary system clock source for this setting (clksNone is don't change)
-    //byte sysDiv; // General divider for that source, if relevant (i.e. HSI divider)
+    clksPLLR, // sysSource // The primary system clock source for this setting
+    1, //sysDiv // General divider for that source, not relevant to PLL
     {//pllConfig; //PLL Configuration 
-      //clkSource source; //Where to get the VOC input
-      //byte M; // M PLL VOC Divisor
-      //byte N; // N PLL VOC Multiplier
-      //byte P; // PLLPCLK Divisor
-      //byte Q; // PLLQCLK Divisor
-      //byte R; // PLLRCLK Divisor
-      //clkPLLEnable enable; //Bit flags for which (P,Q,R) channels to enable
+      clksHSI16, //source; //Where to get the VOC input (16MHz)
+      0, // M PLL VOC Divisor (0 is /1)
+      8, // N PLL VOC Multiplier (8) 16*8 = 128 MHz
+      1, // PLLPCLK Divisor (/2) - 64 MHz
+      3, // PLLQCLK Divisor (/4) - 32 MHz
+      1, // PLLRCLK Divisor (/2) - 64 MHz
+      clkePLLR //Bit flags for which (P,Q,R) channels enables (just R here)
     },
-    //clkSource mcoSource; // The source that should be directed to the MCO pin (clksNone is disable)
-    //byte mcoDiv:3; // General divider for that source on the MCO (if relevant)
+    clksSysClk, // The source that should be directed to the MCO pin
+    1   // General divider for that source on the MCO (if relevant)
   };
 
 //This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
 //On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
 clkSource clkSafeClock = clksHSISYS; //Source to be used when in "safe to change" mode.
 clkSource clkSafeSource = clksHSI16; //Source it will be derived from
-clkSource clkSafeDivider = 2; //Divider for that source
+uint clkSafeDivider = 2; //Divider for that source
 
 int clkInit(clkSetting set)
 {
   //Settings test
-  if(set.sysCoreClock > clkMAXCOREENUM) //FIXME: Magic Number
-    return utiQERROR(clkrUnsupported,"Selected clock source not valid for system clock.");
+  if(set.sysCoreClock > clkMAXCOREENUM) 
+    return utiQERROR(clkrUnsupported,"Selected setting not valid for system clock.");
     
   //Smoke test
   if(set.sysCoreClock > clkLIMITSYSCORE)
@@ -231,6 +232,9 @@ int clkInit(clkSetting set)
     clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
     clkSetSysClock(clkSafeClock);//My standard safe source
     //4. Manipulate new (sources) to new speeds
+    if(set.pllConfig.source) // do we need to configure PLL?
+      clkSetPLL(set.pllConfig);
+    clkSetClock(set.sysSource,set.sysCoreClock,set.sysDiv); //Configure clock (fairly smart)
     //5. Set new source.
     clkSetSysClock(set.sysSource);
   }
@@ -240,6 +244,7 @@ int clkInit(clkSetting set)
     clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
     clkSetSysClock(clkSafeClock);
     //2. Manipulate new (sources) to new speeds
+    clkSetClock(set.sysSource,set.sysCoreClock,set.sysDiv);
     //3. Set new source.
     clkSetSysClock(set.sysSource);
     //4. Set flash wait states.
@@ -266,24 +271,43 @@ int clkSetClock(clkSource clk, clkSource src, uint div)
   switch(clk)
   {
     case clksNone: //What?  Why? Assumed to mean "don't do anything", so we won't.
-      
       break;
 
     case clksHSISYS: //Divided HSI
       if(src != clksHSI16) // HSISYS has to use the HSI16 clock   
         return utiQERROR(clkrUnsupported,"Selected clock setting unsupported.");
+      //Turn on HSI16
+      RCC->CR |= RCC_CR_HSION_Msk;
       //Confirm HSI16 is stable
-
-      //Change the divider
+      utiWAITUNTIL(RCC->CR & RCC_CR_HSIRDY_Msk);
+      //Change the divider (NB: HSISYS dividers are powers of 2 --- so 3 = 8. We will use the divider raw
+      RCC->CR = (RCC->CR & ~RCC_CR_HSIDIV_Msk)  | (div << RCC_CR_HSIDIV_Pos);   
       break;
     
-    //You can use this function to change the divider of a PLL clock, but not
-    //any of the other settings.
-    //Remember to check that it isn't being used as a system clock.
+    //This function is the wrong one for setting up PLL, so we'll just ignore, assuming it gets handled in outer scope
+    //There is a reason for silently accepting this.  It lets the calling scope (probably my main setup program)
+    //just pass the selected system clock into this routine without checking if it is a pll source.  The outer scope
+    //is assumed to have set up the PLL in a separate call, and doesn't need to worry about whether the supplied
+    //clock is from the PLL or not. If it is, just pass through.  (NB: CALLING SCOPE IS ASSUMED TO HAVE PROPERLY
+    //CONFIGURED THE PLL ALREADY, SO THIS REQUEST IS EFFECTIVELY SILENTLY IGNORED UNLESS IT IS DERANGED.)
+    //TODO: Consider if it makes more sense to simply call the appropriate PLL concfiguration from in here instead of outer.
+    // The reason I didn't do so originally is that it requires me to send a bunch of extra parameters in here for the
+    // PLL config. In this context, I only know a clock, a source, and a divider.  The problem is the divider, which is 
+    // complicated in the PLL, requiring 3 values.  I don't want to have to keep passing all that context around
+    // if I don't actually need it.  In effect, I've split the effort into parallel functions: this one configures most
+    // of the clocks, and the other sets up the three pll clocks, which are a bit interdependant.  I *could* define a table
+    // that translates the various coherent divisors into a set of N,M, etc.  Main issue: fucking with that to change the
+    // R clock also affects the other two clocks.  Still, if we only need to support a finite set of options...
     case clksPLLP: case clksPLLQ: case clksPLLR:
-
+      //Nothing to do here, but if someone is trying to divide these, it's a problem (we'll accept both 0 and 1)
+      return (div==0 || div ==1)? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisable.");
       break;
+
     case clksHSI16: case clksHSI48: //These are fixed clocks without a source or divider
+      //Nothing to do here, but if someone is trying to divide these, it's a problem (we'll accept both 0 and 1)
+      return (div==0 || div ==1)? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisable.");
+      break;
+
     default: //Not sure how to handle whatever this is
       return utiQERROR(clkrUnsupported,"Modifying this clock via this function unsupported.");
   }
