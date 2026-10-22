@@ -11,6 +11,15 @@ gpiPin gpiWatchDogPin = {GPIOA, 0};
 
 int nucWatchDogSlot = -1; //If we start watchdog, its Wave server slot is here.
 
+const long  clkLIMITSYSCORE = 64000000; //Max speed for system core clock
+const long  clkLIMITLOWVOLT = 16000000; //Highest speed at VOS 2
+const long  clkLIMITVOS1WS0 = 24000000; //Highest speed: VOS 1 for 0 Wait States
+const long  clkLIMITVOS1WS1 = 48000000; //Highest speed: VOS 1 for 1 Wait States
+const long  clkLIMITVOS1WS2 = 64000000; //Highest speed: VOS 1 for 2 Wait States
+const long  clkLIMITVOS2WS0 =  8000000; //Highest speed: VOS 2 for 0 Wait States
+const long  clkLIMITVOS2WS1 = 16000000; //Highest speed: VOS 2 for 1 Wait States
+const long  clkLIMITVOS2WS2 =        0; //Highest speed: VOS 2 for 2 Wait States (not allowed)
+
 //Fields: USART, AltFunc number, 4 pins (Tx,Rx,CTS,RTS) 
 //        (null port means pin not supported).
 // urtSysPort is the one connected to the USB.
@@ -29,20 +38,20 @@ urtPort urtPort6   = {0};
 USART_TypeDef *  urtSys = NULL;
 
 // Initialize all my standard values and services
-int nucInit(nucFeatures feat)
+int nucInit(nucSpeed speed, nucFeatures feat)
 {
   utiQLOG("Starting Nucleo G031K8...");
 
   //Most of the features are complementary, however, use of things
   //like nucAll might have multiple speeds specified.  In such cases,
   //we will default to whichever is slowest.
-  if(feat & nucSlow)
+  if(speed & nucSlow)
   {
     //Set up PLL for 40 MHz
     _CLOCK_PLL_To_40();
     utiQLOG("Set System Clock to 40 MHz...");
   }
-  else if(feat & nucFast){
+  else if(speed & nucFast){
     //Set up PLL for 64 MHz
     _CLOCK_PLL_To_64();
     utiQLOG("Set System Clock to 64 MHz...");
