@@ -29,7 +29,7 @@ void _CLOCK_PLL_To_40 (void);
 /** Type Definitions **/
 
 //Int return values representing error codes
-typedef enum
+typedef enum clkRetVal
 {
   clkrSuccess = 0,
   clkrInvalidArgument = -1,
@@ -41,14 +41,17 @@ typedef enum
 //A relatively complete list of potential clock sources
 //The first 6 (well, 5, clksNone is special) are the only
 //ones valid as system clock source, so identified at top.
+//Values selected from the SW[2:0] field in RCC_CFGR (see
+//5.4.3).  Values are one greater than actual to preserve 
+//0 for "no action".  Value-1 is the value for the register.
 typedef enum
 {
   clksNone = 0, //Not really a clock
-  clksHSE = 1, //Primary, available for sysclock
-  clksLSI = 2, //Primary, available for sysclock
-  clksLSE = 3, //Primary, available for sysclock
-  clksHSISYS = 4, //Secondary, available for sysclock
-  clksPLLR = 5, //Secondary, available for sysclock
+  clksHSISYS = 1, //Secondary, available for sysclock
+  clksHSE = 2, //?? Not sure. Appears to be a valid choice for sysclock
+  clksPLLR = 3, //Secondary, available for sysclock
+  clksLSI = 4, //Primary, available for sysclock
+  clksLSE = 5, //Primary, available for sysclock
   clksHSI16, //Primary, but not available for as sysclock. Use HSISYS
   clksSysClk,
   clksHSI48,
@@ -58,7 +61,7 @@ typedef enum
   clksRTCWAKEUP
 }clkSource;
 
-#define clkMAXCOREENUM clksPLLR //Any later enum not valid for core clock 
+#define clkMAXCOREENUM clksLSE //Any later enum not valid for core clock 
 
 //Bit flags indicating which PLL channels to enable
 typedef enum
@@ -84,7 +87,7 @@ typedef enum
 //A structure that allows me to encode a particular PLL configuration
 //this allows me to predefine some standard speeds, but also generate
 //a detailed map in code.
-typedef struct
+typedef struct clkPLLSetting
 { //A source of NONE means ignore this setting.
   clkSource source; //Where to get the VOC input. None means ignore this setting.
   byte M; // M PLL VOC Divisor
@@ -96,7 +99,7 @@ typedef struct
 }clkPLLSetting;
 
 //A structure for flash settings, often needing adjustment for clock changes
-typedef struct
+typedef struct clkFlashSetting
 {
   byte waitStates:2; //Wait states (extra 1, 2,...) cycles
   byte cache:1; //Turn on instruction and/or data cache? (boolean)
@@ -104,7 +107,7 @@ typedef struct
 }clkFlashSetting;
 
 //A whole set of settings for a clock configuration.
-typedef struct
+typedef struct clkSetting
 {
   uint sysCoreClock; // The actual core speed associated with this setting in Hz. O means disabled.
   clkVoltageRange vRange; // Voltage Range (1 or 2) for voltage scaling
@@ -151,7 +154,7 @@ extern clkSetting clkUltraLowPower; //Absolute minimums
 //Defined in board header (e.g. nucleog0**.h)
 extern clkSource clkSafeClock; //Source to be used when in "safe to change" mode.
 extern clkSource clkSafeSource; //Source it will be derived from
-extern clkSource clkSafeDivider; //Divider for that source
+extern uint32_t clkSafeDivider; //Divider for that source
 
 int clkInit(clkSetting set); //Initiallize the system clock system to a setting
 int clkSetSysClock(clkSource src); //Set the system clock source
