@@ -85,8 +85,8 @@ typedef enum
 extern int utiDfltErrHandler;
 extern int utiDfltLogChannel;
 
-int utiDelay(int ms); //Basic busy-wait delay, millisec scale.
-int utiNOPs(int nops); //Basic busy-wait delay, microsec(ish) scale.
+int utiDelay(uint ms); //Basic busy-wait delay, millisec scale.
+int utiNOPs(uint nops); //Basic busy-wait delay, microsec(ish) scale.
 
 //Error handling and logging.
 int utiError(int errNumber, char const * const szContext, char const * const szUnit, 
@@ -95,12 +95,18 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
 #define utiQERROR(i,sz) utiError((i),CONTEXT,__PRETTY_FUNCTION__,(sz),utiDfltErrHandler)
 //Special macro to wait for something to be true, but fail with error after TIMEOUT + 1 iterations
 #define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
-#define utiWAITUNTIL(test) \
-      do { \
-        for(unsigned int c = 0; c <= utiTIMEOUT ; ++c){ \
-          if(test) break; \
-          if (c == utiTIMEOUT) return utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));} \
-        } while(0);
+
+//Wait forever, but not really
+#define utiWAITUNTIL(test)                                        \
+  do {                                                            \
+    for (unsigned int uti_wait_count_ = 0;                        \
+         uti_wait_count_ <= utiTIMEOUT; ++uti_wait_count_) {      \
+      if (test) break;                                            \
+      if (uti_wait_count_ == utiTIMEOUT)                          \
+        return utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));   \
+    }                                                             \
+  } while (0)
+
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility

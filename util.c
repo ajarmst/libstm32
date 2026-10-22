@@ -14,11 +14,10 @@
 #include <stdio.h> 
 
 //Basic busy-wait delay.
-int utiDelay(int ms) 
+int utiDelay(uint ms) 
 { 
-  for(int i = 0; i < ms; ++i) // assumption is inner (j) loop is 1 ms
-    for(int j = 0; j < utiNOPSMS; ++j)
-      __asm__ volatile ("nop"); //Inline assembly nop
+  for(uint i = 0; i < ms; ++i) // assumption is inner (j) loop is 1 ms (ish)
+    utiNOPs(utiNOPSMS);
   return 0;
 }
 
@@ -26,7 +25,7 @@ int utiDelay(int ms)
 //nop commands then return.  The length of a nop command is relatively
 //predictable, as is the test and decrement behaviour, so this is a 
 //fairly static delay, depending only on the system clock speed.
-int utiNOPs(int nops)
+int utiNOPs(uint nops)
 {
   while(nops--)
       __asm__ volatile ("nop"); //Inline assembly nop
@@ -61,7 +60,7 @@ int utiLog(utiLogType type, char const * const szUnit,
     if(!channels) {logCount++; return utirSuccess;}
 
     if(channels & uticConsole) //Debug console, use terse messaging
-      printf("%d(%d):%s:%s\n", logCount, type, szUnit, szMessage);
+      printf("%u(%u):%s:%s\n", logCount, type, szUnit, szMessage);
 
     logCount++;
     return type;
