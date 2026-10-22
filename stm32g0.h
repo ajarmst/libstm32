@@ -3,10 +3,6 @@
 
 //Settings, configuration and includes for the STM32G0 series
 
-//Force including this header (as I am trying) seems to break
-//the order of header evaluation, and I get an error on this
-//undefined macro
-
 #include <stm32g0xx.h>
 
 #endif

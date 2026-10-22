@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stm32g031xx.h>
-#include "stm32g03.h"
+#include "stm32g031.h"
 #include "util.h"
 #include "clock.h"
 #include "systick.h"

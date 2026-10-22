@@ -1,7 +1,8 @@
-#ifndef NUCLEOG031K8H
-#define NUCLEOG031K8H
+#ifndef NUCLEOG0B1REH
+#define NUCLEOG0B1REH
 
 #include <stm32g0b1xx.h>
+#include "stm32g0b1.h"
 
 //Variables
 
