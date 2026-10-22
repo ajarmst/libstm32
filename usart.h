@@ -8,10 +8,16 @@
 // 
 ///////////////////////////////////////////////////////////////////////
 
+// NB: Assumes 16x USART oversampling and a USART input clock equal to
+//     SystemCoreClock. This library does not configure either setting.
+
 #ifndef USARTH
 #define USARTH
 
 #include "gpio.h"
+#include <stm32g0xx.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stddef.h>
 
 #define urtBUFFSIZE 256 //Default size for string buffers
@@ -43,7 +49,9 @@ typedef enum urtRetVal
   urtrInitialization = -2, 
   urtrInvalidUSART = -3,
   urtrRingBufferAllocationFailure = -4,
-  urtrNoValue = -5 //Non-blocking recieve got nothing
+  urtrNoValue = -5, //Non-blocking recieve got nothing
+  urtrCallReturnedError = -6,
+  urtrBufferFull = -7
 } urtRetVal;
 
 typedef enum urtBaud
@@ -132,17 +140,17 @@ typedef struct urtPort
 
   //Runtime storage for Rx buffer
   char * rxBuffer; //Ring buffer
-  unsigned short rxBufferSize; //Size of above in bytes
-  volatile unsigned short rxIn; //Position to store next byte
-  volatile unsigned short rxOut; //Position of next byte to read
+  size_t rxBufferSize; //Size of above in bytes
+  volatile size_t rxIn; //Position to store next byte (add to buffer)
+  volatile size_t rxOut; //Position of next byte to read (retrieve from buffer)
   volatile unsigned short rxOverflow; //How many overflows have I experienced?
   volatile unsigned short rxFlags; //A few binary flags for signalling
   
   //Runtime storage for Tx buffer
   char * txBuffer; //Ring buffer
-  unsigned short txBufferSize; //Size of above in bytes
-  volatile unsigned short txIn; //Position to store next byte
-  volatile unsigned short txOut; //Position of last read byte
+  size_t txBufferSize; //Size of above in bytes
+  volatile size_t txIn; //Position to store next byte (add to buffer)
+  volatile size_t txOut; //Position of next byte to read (retrieve from buffer)
   volatile unsigned short txOverflow; //How many overflows have I experienced?
   volatile unsigned short txFlags; //A few binary flags for signalling
 } urtPort;
@@ -167,7 +175,7 @@ extern urtPort urtPort6;
 //NB: urtPort manages interrupt ring buffers using DMA.  Calling urtInit always automatically
 //    frees the memory buffers (if necessary). urtInit will only then allocate a ring buffer if
 //    both the urtoInt option is selected as well as at least one of urtoTx or urtoRx.
-urtPort * urtInit(urtPort * port, urtBaud baud, urtFrame frame, uint options); //Initialize usart to baud/frame
+int urtInit(urtPort * port, urtBaud baud, urtFrame frame, uint options); //Initialize usart to baud/frame
 int urtTxByte(urtPort * port, char val); //Send one byte to usart (blocks)
 int urtTxSz(urtPort * port, char const * szVal); //Send string to usart (blocks)
 int urtRxByte(urtPort * port); //Non-blocking recieve byte 

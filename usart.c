@@ -13,24 +13,31 @@
 long urtSysBaud = 0 ; //Also useful as an indicator that it has been started
 
 //Initialize usart to baud
-urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
+int urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
 {
-  //Fundamental sanity check
+  //Fundamental sanity checks
   if(!port)
-  { 
-    utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
-      "Invalid Port Structure", utiDfltErrHandler);
-    return NULL;
-  }
+    return utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
+      "Invalid port structure.", utiDfltErrHandler);
 
   //First check that I got passed the basics
   USART_TypeDef * usart = port->USART;
   if(!usart) 
-  {
-    utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
-      "Invalid USART port", utiDfltErrHandler);
-    return NULL;
-  }
+    return utiError(urtrInitialization,CONTEXT,__PRETTY_FUNCTION__, 
+      "Invalid USART port.", utiDfltErrHandler);
+
+  //OK, we seem to be actually wanting to configure this puppy
+
+  //TODO: Break this out into a (possibly hardware-specific) "start clock" and 
+  //"stop clock" function.  Maybe with registers paired with bitmasks indexed by device.
+  //Start the appropriate USART clock (doesn't matter if we repeat this)
+  if(usart == USART1) // this one is usually special
+    RCC->APBENR2 |= RCC_APBENR2_USART1EN;
+  else if (usart == USART2)
+    RCC->APBENR1 |= RCC_APBENR1_USART2EN;
+  else
+    return utiError(urtrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
+      "Unknown USART port", utiDfltErrHandler);
   
   //TODO: Reconfigure behaviour needs to be tested! What happens if I call
   //      on a previously configured and open port?
@@ -51,28 +58,13 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   port->rxBufferSize = port->rxIn = port->rxOut = port->rxOverflow = port->rxFlags = 0;
   port->txBufferSize = port->txIn = port->txOut = port->txOverflow = port->txFlags = 0;
 
-  //Special case: No pins selected for operation.  Will treat
-  //as a "disable this usart" command.
-  if(!((options & urtoRx) | (options & urtoTx)))
+  //Special cases: No pins selected for operation.  Will treat
+  //as a "disable this usart" command. (Which I just did above)
+  //I will also treat a baud rate of zero as "disable"
+  if ((!(options & (urtoRx | urtoTx))) || !baud)
   {
-    usart->CR1 &= ~USART_CR1_UE; //Shut off usart.
-    return port;
-  }
-
-  //OK, we seem to be actually wanting to configure this puppy
-
-  //TODO: Break this out into a (possibly hardware-specific) "start clock" and 
-  //"stop clock" function.  Maybe with registers paired with bitmasks indexed by device.
-  //Start the appropriate USART clock (doesn't matter if we repeat this)
-  if(usart == USART1) // this one is usually special
-    RCC->APBENR2 |= RCC_APBENR2_USART1EN;
-  else if (usart == USART2)
-    RCC->APBENR1 |= RCC_APBENR1_USART2EN;
-  else
-  {
-    utiError(urtrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
-      "Unknown USART port", utiDfltErrHandler);
-    return NULL;
+    port->options = urtoDisabled;
+    return urtrSuccess;
   }
 
   //If I got here, I have a port and a clock.  Time to enable some pins, based
@@ -88,12 +80,13 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   //TODO: What other settings need to be adjusted to enable CTS, RTS?
   //(This really just expects Tx, Rx to be used for now.)
 
-  //Set the baud rate using a round by tenths trick:
+  //Set the baud rate using a round by tenths trick: (baud already checked for zero at top)
   //SystemCoreClock should be being maintained in hertz
   usart->BRR = ((SystemCoreClock * 10l / baud) + 5l) / 10l;
   port->baud = baud; // Store baud so available to users of port
 
   //Sadly our platform makes bitcount and parity interdependant.
+  // M0, M1, PCE, and PS have already been cleared above.
   switch (frame & (urtfBitsMask | urtfParityMask))
   {
     case urtf7b | urtfnp:                 /* 7N */
@@ -108,7 +101,8 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
       usart->CR1 |= USART_CR1_PCE | USART_CR1_PS;
       break;
 
-    case urtf8b | urtfnp:    //Default:   /* 8N */
+    case urtf8b | urtfnp:                 /* 8N */
+      // Already configured by the earlier clear.
       break;
 
     case urtf8b | urtfep:                 /* 8E */
@@ -120,10 +114,10 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
       break;
 
     default:
-      utiError(urtrInitialization,CONTEXT, __PRETTY_FUNCTION__, 
+      return utiError(urtrInitialization, CONTEXT, __PRETTY_FUNCTION__,
         "Invalid frame format", utiDfltErrHandler);
-      return NULL;
   }
+
 
   //Set stop bits
   if ((frame & urtfStopMask) == urtf2s)
@@ -142,10 +136,13 @@ urtPort* urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   if ((options & urtoCTS) && port->CTS.Port) usart->CR3 |= USART_CR3_CTSE;
   if ((options & urtoRTS) && port->RTS.Port) usart->CR3 |= USART_CR3_RTSE;
 
+  //Store my option so available to outer scope
+  port->options = options;
+
   //Finally, turn the port back on
   usart->CR1 |= USART_CR1_UE;
 
-  return port;
+  return urtrSuccess;
 }
 
 //Send one byte to usart (blocks)
@@ -154,8 +151,7 @@ int urtTxByte(urtPort * port, char val)
   //First, sanity check.
   if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Block waiting for the buffer to clear
-  //effectively waiting for not full to be false == empty
-  while(!(port->USART->ISR & USART_ISR_TXE_TXFNF));
+  utiWAITUNTIL(port->USART->ISR & USART_ISR_TXE_TXFNF);
   //If I got here, I'm good to send, so do so
   port->USART->TDR = val & port->mask; // Mask trims off eighth bit if needed
   return urtrSuccess;
@@ -165,11 +161,17 @@ int urtTxByte(urtPort * port, char val)
 //TODO: Consider if worth returning number of characters transmitted.
 int urtTxSz(urtPort * port, char const * szVal)
 {
+  int i = 0; //For error checking
   //First, sanity check.
   if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
   if (!szVal) return utiQERROR(urtrInvalidArgument, "Null input string.");
   //This is just iterating through the string calling urTxByte
-  while(*szVal) urtTxByte(port, *(szVal++));
+  while(*szVal) 
+  {
+    i = urtTxByte(port, *(szVal++));
+    if (i < 0)
+      return utiQERROR(urtrCallReturnedError, "urtTxByte returned error state.");
+  }
   return urtrSuccess;
 }
 
@@ -229,7 +231,8 @@ int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
   //    backspace special characters described above) is accepted.
   //Returns number of characters accepted or a (negative) error value.
 
-  char c = 0; // scratch character
+  int i = 0; // int return from my readbyte functions to allow error state detection
+  char c = 0; // character version of the int above once we know its a char
   char * p = 0; //Pointer to current insertion point in buffer
 
   //TODO: Feature: add forward and back arrow support by reusing buffer, so you can reuse
@@ -237,7 +240,7 @@ int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
   //that leaves buffer as is once you type a non-special character.
 
   //Smoke test
-  if(!port->USART || !szBuffer || BuffSize < 1) 
+  if(!port || !port->USART || !szBuffer || BuffSize < 1) 
     return utiQERROR(urtrInvalidArgument, "Invalid pointer or buffer size.");
 
   //Start at beginning of buffer
@@ -247,11 +250,20 @@ int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
   while(p - szBuffer < BuffSize - 1) //Leave one space for a null
   {
     //Grab a character (blocking)
-    c = urtRxByteB(port);
+    i = urtRxByteB(port);
+    //Let's check for that error state
+    if(i<0) 
+    {
+      *p=0; //Terminate string before pulling eject
+      return utiQERROR(urtrCallReturnedError, "urtRxByteB returned error state.");
+    }
+    //Then we should have a character so:
+    c = (char)i;
     //Check for my special characters. VT100 traffic tends to be 
     //CRLF endings, so I am going to test on CR only, ignoring
     //LFs. This is my most common return point.
-    if(c == '\r')
+
+    if(c == '\r' || !c) //Carriage return or we were just sent a string terminator
     {
       //We're done! Terminate the string here
       *p = 0;
@@ -267,15 +279,16 @@ int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
     if(c == 0x08 || c == 0x7f) //Either backspace or delete
     {
       //Delete previous character in buffer (by just resetting insertion point)
-      --p;
-      //Correct if we're past the beginning
-      if(p < szBuffer) p = szBuffer;
-      else urtTxByte(port, 0x08); //Otherwise, send a backspace (not del) back to the host
-      continue;
+      if (p > szBuffer) //But only if we're not at the beginning of the buffer
+      {
+        --p;
+        urtTxByte(port, 0x08);
+      }
+      continue; //Just skip backspaces before the first character
     }
 
     // Now just test if we don't have a filter or if the character passes the filter
-    if(!filter || filter(c))
+    if(!filter || filter((unsigned char) c))
     {
       //Character is a keeper, store it, advance  pointer, echo it back
       *p = c;
@@ -308,8 +321,12 @@ int urtRBAllocate(urtPort* port, size_t size)
 
   port->txBuffer = (char*) malloc(size ? size : urtRINGBUFFSIZE);
   if(!port->txBuffer) // Allocation error
+  {
+    //Dang!  Better clean up the previously allocated Rx buffer, too
+    urtRBFree(port);
     return utiQERROR(urtrRingBufferAllocationFailure, 
         "Heap allocation for Tx buffer failed.");
+  }
   else port->txBufferSize = size ? size : urtRINGBUFFSIZE;
 
   return utirSuccess;
@@ -347,6 +364,8 @@ int urtRBPush(urtPort* port, char * sz)
   //does not present a race as currently implemented.  
   // TODO: Am I right about that?
 
+  int result = 0; //Used to test return value from RBPushB
+
   //Smoke test
   if(!port || !sz) return utiQERROR(urtrInvalidArgument, "NULL argument.");
   if(!port->txBuffer || !port->txBufferSize) 
@@ -356,9 +375,13 @@ int urtRBPush(urtPort* port, char * sz)
   
   //Ok, if I got here, looks like I have some work to do.  Task is pretty simple:
   //push characters, one at a time, into the "end" of the current ring buffer.
-  //NB, the standard string walk below is destructive of sz.  Don't use after.
-
-  while(*sz) urtRBPushB(port,*(sz++));
+  //NB, the standard string walk below is destructive of local sz.  Don't use after.
+  while (*sz)
+  {
+    result = urtRBPushB(port, *sz++);
+    if (result < 0)
+      return utiQERROR(urtrCallReturnedError, "urtRBPushB returned error state.");
+  }
 
   return utirSuccess;
 }
@@ -373,12 +396,20 @@ inline int urtRBPushB(urtPort* port, char c)
   // sure I properly wrap around from the last valid location to the first (ring buffer,
   // natch). Easy.  We always maintain both pointers as valid and thus can write, then
   // adjust.
+  //FIXME: This error checking seems waaaay too much.  Make it a condition of calling that this be good?
+  uint next = 0; //Used to store calculated next insertion point
+
+  if (!port || !port->txBuffer || port->txBufferSize < 2)
+    return utiQERROR(urtrInvalidArgument, "Invalid port or transmit ring buffer not present.");
+
+  //Figure out where the next place I'm going to write is
+  next = (port->txIn + 1u) % port->txBufferSize;
+
+  if (next == port->txOut) //Is the next place I'm about to write colliding with unread data?
+    return utiQERROR(urtrBufferFull, "Transmit buffer overflow.");
 
   port->txBuffer[port->txIn] = c; //Write byte
-
-  port->txIn++; // Increment pointer
-  port->txIn %= port->txBufferSize; //Wrap around.
-  
+  port->txIn = next; // Increment pointer (automatically wraps around because next wraps around)
   //That...should be all we need.  Which is cool, because this is something
   //we might want to call from an interrupt handler.  Want it as atomic as possible.
 
@@ -412,9 +443,9 @@ int urtRBPop(urtPort* port, char * buff, size_t size)
   int p = 0; //Insertion point after head, 
   int c = 0; //current character rec'd
   //Smoke test
-  if(!buff || size < 1) return utiQERROR(urtrInvalidArgument, "No buffer supplied." );
+  if(!port || !buff || size < 1) return utiQERROR(urtrInvalidArgument, "Port or buffer invalid." );
 
-  while((c = urtRBPopB(port)) && p < (size-1)) //Baroque 'go till 0 or out of room'
+  while (p < size - 1 && (c = urtRBPopB(port)) != 0) //go till 0 or out of room
     buff[p++] = c; //Insert and advance
   buff[p]=0; //Terminate string
 
@@ -433,13 +464,14 @@ int urtRBPop(urtPort* port, char * buff, size_t size)
 inline char urtRBPopB(urtPort* port)
 {
   char c = 0;
+  
   //Smoke test: return 0 if ain't no character to get.
   if(port->rxOut != port->rxIn)
   {
     //Easy enough, grab character, adjust state, return.
     c = port->rxBuffer[port->rxOut];
-    port->rxOut++;
-    port->rxOut %= port->rxBufferSize; //Handle running off the end.
+    //Increment insertion point and wrap if necessary
+    port->rxOut = (port->rxOut + 1u) % port->rxBufferSize;
   }
   return c;
 }
