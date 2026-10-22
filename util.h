@@ -11,16 +11,18 @@
 #define utiTIMEOUT 10000 //Number of iterations before timeout in WAITUNTIL() macro.
 
 //Stringify FLMacro for stringifying and concatenation of macros
-#define STR_IMPL(x) #x
-#define STR(x) STR_IMPL(x)
+//Two pass stringify allows me to expand non-string macros then stringify too
+#define STR_IMPL(x) #x   //Expand any embedded macro first
+#define STR(x) STR_IMPL(x) //Then convert to a string
 //Local context (file:linenumber)
 #define CONTEXT __FILE__ ":" STR(__LINE__)
 
-//Function macros for generating masks
-//1-bit fields
-#define OMASK(bit) (1u << (bit))
-#define AMASK(bit) (~(OMASK(bit)))
-#define VMASK(bit,val) ((val) << (bit))
+//Function macros for generating masks"Value Mask" is simply
+//a value left-shifted appropriately for the field
+//1-bit fields. 
+#define OMASK(bit) (1u << (bit)) //Or Mask
+#define AMASK(bit) (~(OMASK(bit))) //And Mask
+#define VMASK(bit,val) ((val) << (bit)) //Value mask
 //2-bit fields
 #define OMASK2(fld) (3u << 2*(fld))
 #define AMASK2(fld) (~(OMASK2(fld)))
@@ -94,9 +96,11 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
 //Special macro to wait for something to be true, but fail with error after TIMEOUT + 1 iterations
 #define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
 #define utiWAITUNTIL(test) \
-      for(unsigned int c = 0; c <= utiTIMEOUT ; ++c){ \
+      do { \
+        for(unsigned int c = 0; c <= utiTIMEOUT ; ++c){ \
           if(test) break; \
-          if (c == utiTIMEOUT) return utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));}
+          if (c == utiTIMEOUT) return utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));} \
+        } while(0);
 
 int utiLog(utiLogType type, char const * const szUnit, 
               char const * const szMessage, int channels); //Logging facility

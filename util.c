@@ -60,7 +60,7 @@ int utiLog(utiLogType type, char const * const szUnit,
     //unrecorded log messages.
     if(!channels) {logCount++; return utirSuccess;}
 
-    if(channels | uticConsole) //Debug console, use terse messaging
+    if(channels & uticConsole) //Debug console, use terse messaging
       printf("%d(%d):%s:%s\n", logCount, type, szUnit, szMessage);
 
     logCount++;
