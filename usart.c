@@ -174,23 +174,23 @@ int urtTxSz(urtPort * port, char const * szVal)
 }
 
 //Non-blocking recieve single byte 
-char urtRxByte(urtPort * port)
+int urtRxByte(urtPort * port)
 {
-  //TODO: Evaluate how to manage return values and errors
-  //FIXME: This currently treats getting a byte value of 0 and getting nothing as 0
+  //Returns an int: 0x00 to 0xFF is recieved char, negative values are error codes
   //First, sanity check.
-  if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
+  if (!port || !port->USART) 
+    return utiQERROR(urtrInvalidUSART, "Null USART.");
   //Is my isart in a valid state?
   if (port->USART->ISR & USART_ISR_ORE) //Overflow error that needs clearing
     port->USART->ICR = USART_ICR_ORECF; // Clear it
   //Now, check if there's anything waiting to be read
   if(port->USART->ISR & USART_ISR_RXNE_RXFNE) //Not empty == full when only one byte
     return port->USART->RDR & port->mask; //Reading this should clear the flag,maybe mask bit 8
-  return 0; //Means no character recieved, error cleared or nothing incoming instead.
+  return urtrNoValue; //Means no character recieved, error cleared or nothing incoming instead.
 }
 
 //Blocking recieve single byte
-char urtRxByteB(urtPort * port)
+int urtRxByteB(urtPort * port)
 {
   //First, sanity check.
   if (!port || !port->USART) return utiQERROR(urtrInvalidUSART, "Null USART.");
@@ -348,17 +348,17 @@ int urtRBPush(urtPort* port, char * sz)
   // TODO: Am I right about that?
 
   //Smoke test
-  if(!port || !sz) return utiQERROR(utirInvalidArgument, "NULL argument.");
+  if(!port || !sz) return utiQERROR(urtrInvalidArgument, "NULL argument.");
   if(!port->txBuffer || !port->txBufferSize) 
-          return utiQERROR(utirInvalidArgument, "No ring buffer.");
+          return utiQERROR(urtrInvalidArgument, "No ring buffer.");
   if(strlen(sz) > port->txBufferSize)
-          return utiQERROR(utirInvalidArgument, "String too large for buffer.");
+          return utiQERROR(urtrInvalidArgument, "String too large for buffer.");
   
   //Ok, if I got here, looks like I have some work to do.  Task is pretty simple:
   //push characters, one at a time, into the "end" of the current ring buffer.
   //NB, the standard string walk below is destructive of sz.  Don't use after.
 
-  while(sz) urtRBPushB(port,*(sz++));
+  while(*sz) urtRBPushB(port,*(sz++));
 
   return utirSuccess;
 }
@@ -409,9 +409,10 @@ int urtRBPop(urtPort* port, char * buff, size_t size)
   //or I run out of string buffer (which is also a null), null terminate 
   //and return.
 
-  int p,c = 0; //Insertion point after head, current character rec'd
+  int p = 0; //Insertion point after head, 
+  int c = 0; //current character rec'd
   //Smoke test
-  if(!buff || size < 1) return utiQERROR(utirInvalidArgument, "No buffer supplied." );
+  if(!buff || size < 1) return utiQERROR(urtrInvalidArgument, "No buffer supplied." );
 
   while((c = urtRBPopB(port)) && p < (size-1)) //Baroque 'go till 0 or out of room'
     buff[p++] = c; //Insert and advance

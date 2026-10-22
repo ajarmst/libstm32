@@ -43,7 +43,7 @@ typedef enum urtRetVal
   urtrInitialization = -2, 
   urtrInvalidUSART = -3,
   urtrRingBufferAllocationFailure = -4,
-  utirInvalidArgument = -5
+  urtrNoValue = -5 //Non-blocking recieve got nothing
 } urtRetVal;
 
 typedef enum urtBaud
@@ -142,13 +142,14 @@ typedef struct urtPort
   char * txBuffer; //Ring buffer
   unsigned short txBufferSize; //Size of above in bytes
   volatile unsigned short txIn; //Position to store next byte
-  volatile unsigned short txOut; //Position of last read by
+  volatile unsigned short txOut; //Position of last read byte
   volatile unsigned short txOverflow; //How many overflows have I experienced?
   volatile unsigned short txFlags; //A few binary flags for signalling
 } urtPort;
 
 //Function pointer type for filter functions
 //Returns true iff char matches criteria
+//Using int as argument type to match ctype.h sigs
 typedef int (*urtFilter)(int);
 
 //The system USART port 
@@ -169,8 +170,8 @@ extern urtPort urtPort6;
 urtPort * urtInit(urtPort * port, urtBaud baud, urtFrame frame, uint options); //Initialize usart to baud/frame
 int urtTxByte(urtPort * port, char val); //Send one byte to usart (blocks)
 int urtTxSz(urtPort * port, char const * szVal); //Send string to usart (blocks)
-char urtRxByte(urtPort * port); //Non-blocking recieve byte 
-char urtRxByteB(urtPort * port); //Blocking recieve byte
+int urtRxByte(urtPort * port); //Non-blocking recieve byte 
+int urtRxByteB(urtPort * port); //Blocking recieve byte
 int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
 
 //Ring buffer DMA (dynamic) management (for both buffers)
