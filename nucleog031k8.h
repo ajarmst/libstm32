@@ -32,13 +32,6 @@ typedef enum nucSpeed //Bitfield for features to enable
   nucFast = 2, //Use PLL for Max Speed
 } nucSpeed;
 
-typedef enum nucSpeed
-{
-  nucMinimum = 0,
-  nucSlow = 1, //Use LSI Clock 
-  nucFast = 2 //Use PLL for Max Speed
-} nucSpeed;
-
 typedef enum nucFeatures//Bitfield for features to enable
 {
   nucSysTick = 1, //Initialize SysTick 1 ms server
