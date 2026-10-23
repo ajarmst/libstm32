@@ -28,7 +28,7 @@ const long  clkLIMITVOS2WS2 =        0; //Highest speed: VOS 2 for 2 Wait States
 // think uses the RTS, CTS at all, so left NULL.
 // My implementation leaves the Port B USART pins unused
 urtPort urtSysPort = {USART2,1,{GPIOA,2},{GPIOA,3},{NULL,0},{NULL,0}};
-urtPort urtPort1   = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,11},{NULL,12}};
+urtPort urtPort1   = {USART1,1,{GPIOA,9},{GPIOA,10},{NULL,0},{NULL,0}};
 urtPort urtPort2   = {USART2,1,{GPIOA,2},{GPIOA,3},{GPIOA,0},{GPIOA,1}};
 urtPort urtPort3   = {0};
 urtPort urtPort4   = {0};
@@ -90,7 +90,7 @@ int nucInit(nucSpeed speed, nucFeatures feat)
   if(feat & nucUSART)
   {
     //Initialize System USART
-    if ((urtInit(&urtSysPort,urtb38400,urtf8n1,urtoDuplex)))//Check for null return
+    if ((urtInit(&urtSysPort,urtb115200,urtf8n1,urtoDuplex)))//Check for null return
       utiQLOG("Initialized System USART to 38400 baud, 8N1...");
   }
 
