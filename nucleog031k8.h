@@ -18,7 +18,19 @@
 
 extern int nucWatchDogSlot;
 
+typedef enum nucRetVal //Error codes
+{
+  nucrSuccess = 0,
+  nucrInvalidArgument = -1
+} nucReturn;
+
 //Types
+typedef enum nucSpeed //Bitfield for features to enable
+{
+  nucDefault = 0,
+  nucSlow = 1, //Use LSI Clock 
+  nucFast = 2, //Use PLL for Max Speed
+} nucSpeed;
 
 typedef enum nucSpeed
 {
@@ -27,9 +39,7 @@ typedef enum nucSpeed
   nucFast = 2 //Use PLL for Max Speed
 } nucSpeed;
 
-
-//FIXME: Consider spliting speed into seperate enums.
-typedef enum //Bitfield for features to enable
+typedef enum nucFeatures//Bitfield for features to enable
 {
   nucSysTick = 1, //Initialize SysTick 1 ms server
   nucWaveform = 2 | nucSysTick, //Initialize Waveform server
@@ -38,8 +48,7 @@ typedef enum //Bitfield for features to enable
   nucUSART = 8, //System USART
   nucGPIO = 16, //GPIO, initialize System LED, buttons if available
   nucWatchDog = 32 | nucGPIO | nucWaveform | nucSysTick, //GPIO watchdog signal on one pin
-  //FIXME: Maybe nucAll should just default to fast. 0xFE
-  nucAll = 0xFF//
+  nucAll = 0xFF//NB: nucSlow and nucFast contradictory, handled in the implementation.
 }nucFeatures;
 
 //Function Declarations

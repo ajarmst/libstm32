@@ -42,20 +42,29 @@ int nucInit(nucSpeed speed, nucFeatures feat)
 {
   utiQLOG("Starting Nucleo G031K8...");
 
-  //Most of the features are complementary, however, use of things
-  //like nucAll might have multiple speeds specified.  In such cases,
-  //we will default to whichever is slowest.
-  if(speed & nucSlow)
+  switch(speed)
   {
-    //Set up PLL for 40 MHz
-    _CLOCK_PLL_To_40();
-    utiQLOG("Set System Clock to 40 MHz...");
+    case nucDefault:
+      //Just use defaults for now
+      utiQLOG("Leaving System Clock at default 16 MHz...");
+      break;
+
+    case nucSlow:
+      //Set up PLL for 40 MHz
+      _CLOCK_PLL_To_40();
+      utiQLOG("Set System Clock to 40 MHz...");
+      break;
+
+    case nucFast:
+      //Set up PLL for 64 MHz
+      _CLOCK_PLL_To_64();
+      utiQLOG("Set System Clock to 64 MHz...");
+      break;
+
+    default:
+      return utiQERROR(nucrInvalidArgument, "Unrecognized clock speed setting.");
   }
-  else if(speed & nucFast){
-    //Set up PLL for 64 MHz
-    _CLOCK_PLL_To_64();
-    utiQLOG("Set System Clock to 64 MHz...");
-  } //TODO: At the moment, "minimum" would be defaults.  Fix this after new clock library done.
+
 
   if(feat & nucSysTick)
   {
