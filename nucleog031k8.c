@@ -1,4 +1,5 @@
 #include "nucleog031k8.h"
+#include "util.h"
 
 //Standard Error Handlers and Logging
 //Default handlers, used for Q macros, my own calls
