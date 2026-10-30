@@ -61,7 +61,7 @@ int urtInit(urtPort* port, urtBaud baud, urtFrame frame, uint options)
   //Special cases: No pins selected for operation.  Will treat
   //as a "disable this usart" command. (Which I just did above)
   //I will also treat a baud rate of zero as "disable"
-  if ((!(options & (urtoRx | urtoTx))) || !baud)
+  if (!((options & (urtoRx | urtoTx)) || (baud <= 0)))
   {
     port->options = urtoDisabled;
     return urtrSuccess;
@@ -329,7 +329,7 @@ int urtRBAllocate(urtPort* port, size_t size)
   }
   else port->txBufferSize = size ? size : urtRINGBUFFSIZE;
 
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Fundamentally, clear up all dynamic memory associated with
@@ -348,7 +348,7 @@ int urtRBFree(urtPort* port)
   port->txBuffer = NULL;
   port->txBufferSize = 0; //Don't forget to reset state!
   port->txIn = port->txOut = port->txOverflow = port->txFlags = 0;
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Add a string to the ring buffer (excluding terminating null)
@@ -383,7 +383,7 @@ int urtRBPush(urtPort* port, char * sz)
       return utiQERROR(urtrCallReturnedError, "urtRBPushB returned error state.");
   }
 
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Ring buffer handler for inserting next byte and adjusting state for Tx Buffer
@@ -413,7 +413,7 @@ inline int urtRBPushB(urtPort* port, char c)
   //That...should be all we need.  Which is cool, because this is something
   //we might want to call from an interrupt handler.  Want it as atomic as possible.
 
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Some signatures for ring buffer management
@@ -425,7 +425,7 @@ int urtRBClear(urtPort* port) //Reset the Rx Ringbuffer
   //This one is trivial. Just reset the pointers to "nothing to see here"
   port->rxIn = port->rxOut = port->rxOverflow = port->rxFlags = 0;
   //Tah dah!
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Copy the contents of Rx ring buffer and clear
@@ -449,7 +449,7 @@ int urtRBPop(urtPort* port, char * buff, size_t size)
     buff[p++] = c; //Insert and advance
   buff[p]=0; //Terminate string
 
-  return utirSuccess;
+  return urtrSuccess;
 }
 
 //Ring buffer handler for retrieving next byte and adjusting state
@@ -479,6 +479,6 @@ inline char urtRBPopB(urtPort* port)
 //Copy the contents of Rx ring buffer but leave it there
 int urtRBPeek(urtPort* port, char * buff, size_t size)
 {
-  return utirSuccess;
+  return urtrSuccess;
 }
 

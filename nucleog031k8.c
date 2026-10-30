@@ -36,8 +36,6 @@ urtPort urtPort4   = {0};
 urtPort urtPort5   = {0};
 urtPort urtPort6   = {0};
 
-USART_TypeDef *  urtSys = NULL;
-
 // Initialize all my standard values and services
 int nucInit(nucSpeed speed, nucFeatures feat)
 {
@@ -100,8 +98,8 @@ int nucInit(nucSpeed speed, nucFeatures feat)
   if(feat & nucUSART)
   {
     //Initialize System USART
-    if ((urtInit(&urtSysPort,urtb115200,urtf8n1,urtoDuplex)))//Check for null return
-      utiQLOG("Initialized System USART to 38400 baud, 8N1...");
+    if (!(urtInit(&urtSysPort,urtb115200,urtf8n1,urtoDuplex)))//Check for null return
+      utiQLOG("Initialized System USART to 115200 baud, 8N1...");
   }
 
   if(feat & nucWatchDog)
