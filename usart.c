@@ -300,10 +300,57 @@ int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
 
   //If we got here, we fell through, likely because out of space. Add a null terminator and 
   //exit with number of characters (likely BuffSize-1)
-  szBuffer[BuffSize-1] = 0;
+  szBuffer[buffSize-1] = 0;
   return p-szBuffer;
 }
 
+//Some helpers for ESP AT commands
+//Sends a command, waits for count response lines --- max 10!)
+//Echoes commands, response lines to prtLog)
+//TODO Really need a FIFO or interrupt driven version
+int urtATSend(urtPort * prtAT, urtPort* prtLog, char const * szCommand, byte resCount)
+{
+  //Send command to prtAT and prtLog, then accept resCount returned lines,
+  //(the expected number of lines int the response by the AT device),
+  //echoing each to prtLog as well (prtLog allows us to monitor and debug)
+  //prtLog is typically urtSysPort, but could be any usart.  NULL prtLog
+  //means no logging.
+
+  char sz[10][256]; //Scratch buffers
+
+  //Smoke Test
+  if(!prtAT || !prtAT->USART || !szCommand || resCount > 10)
+    return urtrInvalidArgument;
+  
+  //1. Echo command
+  if(prtLog) 
+  { 
+    urtTxSz(prtLog, "Sent: ");
+    urtTxSz(prtLog, szCommand);
+    urtTxSz(prtLog, "\r\n");
+  }
+
+  //2. Send to AT device
+  urtTxSz(prtAT, szCommand);
+  urtTxSz(prtAT, "\r\n");
+
+  //3. Get my resCount responses
+  for(byte b = 0; b < resCount; ++b)
+    //4. Pull my response line
+    urtRxSz(prtAT, sz[b], sizeof *sz);
+
+  //5. Echo them
+  if(prtLog) 
+  { 
+    for(byte b = 0; b < resCount; ++b)
+    {
+      urtTxSz(prtLog, "Rcvd: ");
+      urtTxSz(prtLog, sz[b]);
+      urtTxSz(prtLog, "\r\n");
+    }
+  }
+  return urtrSuccess;
+}
 //Ring buffer DMA (dynamic) management (for both buffers)
 //Size of zero means use default from header
 int urtRBAllocate(urtPort* port, size_t size)
