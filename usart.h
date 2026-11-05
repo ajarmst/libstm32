@@ -180,7 +180,13 @@ int urtTxByte(urtPort * port, char val); //Send one byte to usart (blocks)
 int urtTxSz(urtPort * port, char const * szVal); //Send string to usart (blocks)
 int urtRxByte(urtPort * port); //Non-blocking recieve byte 
 int urtRxByteB(urtPort * port); //Blocking recieve byte
-int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter); //Recieve filtered string
+int urtRxSz(urtPort * port, char * szBuffer, size_t buffSize); //Blocking recieve string
+int urtRxSzFilter(urtPort * port, char * szBuffer, size_t buffSize, urtFilter filter); //Recieve filtered string
+
+//Some helpers for ESP AT commands
+//Sends a command, waits for count response lines)
+//Echoes commands, response lines to prtLog)
+int urtATSend(urtPort * prtAT, urtPort* prtLog, char const * szCommand, byte resCount);
 
 //Ring buffer DMA (dynamic) management (for both buffers)
 //Size of zero means use default from header
