@@ -208,10 +208,63 @@ int urtRxByteB(urtPort * port)
   return port->USART->RDR & port->mask; //Send the thing we got, masked to 7 if needed
 }
 
+//Blocking recieve string
+int urtRxSz(urtPort * port, char * szBuffer, size_t buffSize)
+{
+  int i = 0; // int return from my readbyte functions to allow error state detection
+  char c = 0; // character version of the int above once we know its a char
+  char * p = 0; //Pointer to current insertion point in buffer
+
+  //Smoke test
+  if(!port || !port->USART || !szBuffer || buffSize < 1) 
+    return utiQERROR(urtrInvalidArgument, "Invalid pointer or buffer size.");
+
+  //Start at beginning of buffer
+  p = szBuffer;
+
+  //As long as I have buffer space left
+  while(p - szBuffer < buffSize - 1) //Leave one space for a null
+  {
+    //Grab a character (non-blocking)
+    i = urtRxByteB(port);
+    //Let's check for that error state
+    if(i<0) 
+    {
+      *p=0; //Terminate string before pulling eject
+      return utiQERROR(urtrCallReturnedError, "urtRxByteB returned error state.");
+    }
+
+    //If we go here, we should have a character, so:
+    c = (char)i;
+
+    //Check for my special characters. VT100 traffic tends to be 
+    //CRLF endings, so I am going to test on CR only, ignoring
+    //LFs. This is my most common return point.
+
+    if(c == '\r' || !c) //Carriage return or we were just sent a string terminator
+    {
+      //We're done! Terminate the string here
+      *p = 0;
+      //Return my size
+      return p - szBuffer; 
+    }
+    //Ignore \n so we don't do two lines
+    if(c == '\n') continue;
+
+    //This character looks good.  Add it to the string
+    *p++ = c;
+  }
+  //If we got here, we fell through, likely because out of space. Add a null terminator and 
+  //exit with number of characters (likely BuffSize-1)
+  szBuffer[buffSize-1] = 0;
+  return p-szBuffer;
+}
+
 //Recieve filtered string (blocking)
 //Filter is an int (*) (char) that returns true if character is to be accepted
 //<ctype.h> is full of useful examples.
-int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
+//Designed primarily for VT100 communication with a human, hence the echoing back.
+int urtRxSzFilter(urtPort * port, char * szBuffer, size_t buffSize, urtFilter filter)
 {
   //TODO: Clean up magic numbers
   //This is, of course, blocking.  It also has some unique rules
@@ -240,14 +293,14 @@ int urtRxSz(urtPort * port, char * szBuffer, size_t BuffSize, urtFilter filter)
   //that leaves buffer as is once you type a non-special character.
 
   //Smoke test
-  if(!port || !port->USART || !szBuffer || BuffSize < 1) 
+  if(!port || !port->USART || !szBuffer || buffSize < 1) 
     return utiQERROR(urtrInvalidArgument, "Invalid pointer or buffer size.");
 
   //Start at beginning of buffer
   p = szBuffer;
 
   //As long as I have buffer space left
-  while(p - szBuffer < BuffSize - 1) //Leave one space for a null
+  while(p - szBuffer < buffSize - 1) //Leave one space for a null
   {
     //Grab a character (blocking)
     i = urtRxByteB(port);
