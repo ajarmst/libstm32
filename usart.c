@@ -373,12 +373,12 @@ int urtATSend(urtPort * prtAT, urtPort* prtLog, char const * szCommand, byte res
 
   //Smoke Test
   if(!prtAT || !prtAT->USART || !szCommand || resCount > 10)
-    return urtrInvalidArgument;
+    return utiQERROR(urtrInvalidArgument, "Invalid AT port, absent command, or count > 10.");
   
   //1. Echo command
   if(prtLog) 
   { 
-    urtTxSz(prtLog, "Sent: ");
+    urtTxSz(prtLog, "Sent:-->");
     urtTxSz(prtLog, szCommand);
     urtTxSz(prtLog, "\r\n");
   }
@@ -397,7 +397,7 @@ int urtATSend(urtPort * prtAT, urtPort* prtLog, char const * szCommand, byte res
   { 
     for(byte b = 0; b < resCount; ++b)
     {
-      urtTxSz(prtLog, "Rcvd: ");
+      urtTxSz(prtLog, "Rcvd:<------");
       urtTxSz(prtLog, sz[b]);
       urtTxSz(prtLog, "\r\n");
     }
