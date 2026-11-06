@@ -397,7 +397,7 @@ int urtATSend(urtPort * prtAT, urtPort* prtLog, char const * szCommand, byte res
   { 
     for(byte b = 0; b < resCount; ++b)
     {
-      urtTxSz(prtLog, "Rcvd:<------");
+      urtTxSz(prtLog, "Rcvd:<--------");
       urtTxSz(prtLog, sz[b]);
       urtTxSz(prtLog, "\r\n");
     }

@@ -23,7 +23,7 @@ int btnInit(uint period)
 }
 
 //Add a button to the server.  Returns either a negative error or slot the button is in
-int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void* argument)
+int btnRegister(gpiPin gp, btnEdge edge, btnFunc handler, void* argument)
 {
   //Slot number to insert into, assuming I can find an empty one
    int slotNumber = 0;
@@ -42,7 +42,7 @@ int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void* argument)
   //Otherwise, I'm clear to add this (I found a slot with null port, meaning disabled)
   btngButtons[slotNumber].pin = gp;
   btngButtons[slotNumber].handler = handler; // May be null (means do nothing)
-  btngButtons[slotNumber].trigger = trigger; // May be zero (means do nothing)
+  btngButtons[slotNumber].edge = edge; // May be zero (means do nothing)
   btngButtons[slotNumber].argument = argument; //Argument to pass to handler
   btngButtons[slotNumber].last = 0; //Assume previous state of zero
 
@@ -104,7 +104,7 @@ int btnServer(void * val)
           btngButtons[slot].state = 0;
           btngButtons[slot].last = 0;
           //This is a trailing edge transition, call handler if needed
-          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneTrailing)
+          if(btngButtons[slot].handler && btngButtons[slot].edge & btneTrailing)
             btngButtons[slot].handler(btngButtons[slot].argument);
         }
       }
@@ -119,7 +119,7 @@ int btnServer(void * val)
           btngButtons[slot].state = 1;
           btngButtons[slot].last = 1;
           //This is a leading edge transition, call handler if needed
-          if(btngButtons[slot].handler && btngButtons[slot].trigger & btneLeading)
+          if(btngButtons[slot].handler && btngButtons[slot].edge & btneLeading)
             btngButtons[slot].handler(btngButtons[slot].argument);
         }
         else //I just got a 0 (010)

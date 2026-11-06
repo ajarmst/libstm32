@@ -26,7 +26,7 @@ typedef enum
   btneLeading = 1,
   btneTrailing = 2,
   btneBothEdges = 3//Not sure anyone needs this.
-} btnTrigger;
+} btnEdge;
 
 //Information about a button and state.  A null GPIO port indicates no button.
 //Null handler or trigger indicates do nothing but track button state, no event triggering.
@@ -34,7 +34,7 @@ typedef struct
 {
   gpiPin pin; //GPIO pin button is connected to
   btnFunc handler; //Function to call if the specified event happents
-  btnTrigger trigger:2; //Which edge(s) to trigger the function on
+  btnEdge edge:2; //Which edge(s) to trigger the function on
   void * argument; //Argument to pass the handler when called
   byte state:1; //Debounced state of switch (high or low at port)
   byte last:1; //Most recent (but one) reading of button state (for debounce)
@@ -57,7 +57,7 @@ extern btnButton btngButtons[btnSLOTS];
 int btnInit(uint period);
 
 //Add a button to the server.  Returns either a negative error or slot the button is in
-int btnRegister(gpiPin gp, btnTrigger trigger, btnFunc handler, void * argument);
+int btnRegister(gpiPin gp, btnEdge edge, btnFunc handler, void * argument);
 
 //My button service, typically added to the systick server with 
 // appropriate frequency for software debouncing resolution 
