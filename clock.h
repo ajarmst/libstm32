@@ -30,10 +30,11 @@ extern const long clkLIMITVOS2WS2; //Highest speed: VOS 2 for 2 Wait States (not
 typedef enum clkRetVal
 {
   clkrSuccess = 0,
-  clkrInvalidArgument = -1,
-  clkrLimitViolation = -2,
-  clkrUnsupported = -3,
-  clkrNotImplemented = -4
+  clkrFailure = -1, //Generic or unknown failure
+  clkrInvalidArgument = -2,
+  clkrLimitViolation = -3,
+  clkrUnsupported = -4,
+  clkrNotImplemented = -5
 }clkRetVal;
 
 //A relatively complete list of potential clock sources

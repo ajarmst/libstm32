@@ -11,9 +11,10 @@
 typedef enum stkRetVal
 {
   stkrSuccess = 0,
-  stkrErrInitialization = -1,
-  stkrErrNoSlotsAvailable = -2,
-  stkrErrInvalidArguments = -3
+  strFailure = -1, //Generic or unknown failure
+  stkrErrInitialization = -2,
+  stkrErrNoSlotsAvailable = -3,
+  stkrErrInvalidArguments = -4
 } stkRetVal;
 
 //My handler will take a function and a single int argument.

@@ -19,7 +19,8 @@
 typedef enum
 {
   wavrSuccess = 0,
-  wavrNoSysTick = -1
+  wavrFailure = -1, //Generic or unknown failure
+  wavrNoSysTick = -2
 } wavRetVal;
 
 //One waveform, served asyncronously using systick.

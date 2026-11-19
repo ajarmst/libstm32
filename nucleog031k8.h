@@ -21,7 +21,8 @@ extern int nucWatchDogSlot;
 typedef enum nucRetVal //Error codes
 {
   nucrSuccess = 0,
-  nucrInvalidArgument = -1
+  nucrFailure = -1, //Generic or unknown failure
+  nucrInvalidArgument = -2
 } nucReturn;
 
 //Types

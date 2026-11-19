@@ -45,13 +45,14 @@
 typedef enum urtRetVal
 {
   urtrSuccess = 0,
-  urtrInvalidArgument = -1,
-  urtrInitialization = -2, 
-  urtrInvalidUSART = -3,
-  urtrRingBufferAllocationFailure = -4,
-  urtrNoValue = -5, //Non-blocking recieve got nothing
-  urtrCallReturnedError = -6,
-  urtrBufferFull = -7
+  urtrFailure = -1, //Generic or unknown failure
+  urtrInvalidArgument = -2,
+  urtrInitialization = -3, 
+  urtrInvalidUSART = -4,
+  urtrRingBufferAllocationFailure = -5,
+  urtrNoValue = -6, //Non-blocking recieve got nothing
+  urtrCallReturnedError = -7,
+  urtrBufferFull = -8
 } urtRetVal;
 
 typedef enum urtBaud

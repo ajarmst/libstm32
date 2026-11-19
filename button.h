@@ -15,9 +15,10 @@ typedef int(*btnFunc)(void *);
 typedef enum
 {
   btnrSuccess = 0,
-  btnrErrNoServer = -1,
-  btnrErrNoSlotsAvailable = -2,
-  btnrErrInvalidGPIO = -3
+  btnrFailure = -1, //Generic or unknown failure
+  btnrErrNoServer = -2,
+  btnrErrNoSlotsAvailable = -3,
+  btnrErrInvalidGPIO = -4
 }btnRetVal;
 
 typedef enum

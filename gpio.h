@@ -66,6 +66,7 @@ int _GPIO_GetPinOState (GPIO_TypeDef * pPort, int PinNumber);
 typedef enum
 {
   gpirSuccess = 0,
+  gpirFailure = -1, //Generic or unknown failure
   gpirErrClock = -2,
   gpirErrPinMode = -3,
   gpirErrPinAction = -4,

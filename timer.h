@@ -29,7 +29,8 @@ int _TIMER_DelayComplete (TIM_TypeDef * pTim);
 
 typedef enum
 {
-  tmrrSuccess = 0
+  tmrrSuccess = 0,
+  tmrrFailure = -1 //Generic or unknown failure
 } tmrRetVal;
 
 

@@ -47,7 +47,8 @@ typedef uint32_t uint;
 typedef enum
 {
   utirSuccess = 0,
-  utirTimeout = -1
+  utirFailure = -1, //Generic or unknown failure
+  utirTimeout = -2
 } utiRetVal;
 
 //Different types of Log messages
