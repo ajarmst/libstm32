@@ -136,7 +136,7 @@ typedef enum
 
 /** Global variables (even constants) defined in the .c file **/
 /** Externs defined in implementation or in hardware header **/
-
+//TODO: Consider moving these to appropriate Nucleo headers
 extern gpiPin gpiUserLed; //See relevant board header
 extern gpiPin gpiUserBtn; //See relevant board header
 extern gpiPin gpiWatchDogPin; //Pin for GPIO Watchdog  (board)
@@ -157,11 +157,14 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd,
 //Take a gpioPin and do something to it, return new pin value
 int gpiDo(gpiPin gp, gpiAction act);
 //Some shorthand versions of Do
-#define gpiSET(gp) gpiDo((gp),gpieSet)
-#define gpiCLEAR(gp) gpiDo((gp),gpieClear)
-#define gpiTOGGLE(gp) gpiDo((gp),gpieToggle)
+#define gpiSET(gp) gpiDo((gp),gpiaSet)
+#define gpiCLEAR(gp) gpiDo((gp),gpiaClear)
+#define gpiTOGGLE(gp) gpiDo((gp),gpiaToggle)
 
 //Find out the current state of a pin (input or output)
 int gpiRead(gpiPin gp);
+
+//Don't really need this, just added for symmetry with macros above.
+#define gpiREAD(gp) gpiRead((gp))
 
 #endif
