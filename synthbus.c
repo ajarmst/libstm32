@@ -9,13 +9,6 @@
 // AJA's Interface
 ///////////////////////////////////////////////////////////////////////
  
- 
- //initialize port pins to appropriate GPIO settings
-int synInit(synPort port)
-{
-  
-  return synrSuccess;
-}
 
 //Send value (right-justfied in char)
 int synWrite(synPort port, byte value)
@@ -25,7 +18,7 @@ int synWrite(synPort port, byte value)
 }
 
 //Read value (right-justified in char)
-byte synValue(synPort port) 
+byte synRead(synPort port) 
 {
   
   return 0;
