@@ -93,9 +93,9 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
               char const * const szMessage, int handlers); //Error handler
 //Quick, concise error handler (macro to allow use of __func__)
 #define utiQERROR(i,sz) utiError((i),CONTEXT,__PRETTY_FUNCTION__,(sz),utiDfltErrHandler)
+
 //Special macro to wait for something to be true, but fail with error after TIMEOUT + 1 iterations
 #define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
-
 //Wait forever, but not really
 #define utiWAITUNTIL(test)                                        \
   do {                                                            \

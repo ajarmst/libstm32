@@ -8,6 +8,7 @@
 //Below settings deprecated in favour of memory efficiency.
 //#define wavBUFFSIZE 256 //Max number of segments of a waveform
 //#define wavSLOTS 10 //Number of discrete waveform slots for server
+//TODO:  Move this and other 
 #define wavBUFFSIZE 64 //Max number of segments of a waveform
 #define wavSLOTS 5 //Number of discrete waveform slots for server
 #define wavszSOS "-_-_-_---_---_---_-_-_-_______" //Waveform: Morse SOS
@@ -39,7 +40,7 @@ extern wavWaveform wavgWaveforms[wavSLOTS];
 
 //Iterate through a string, one character per call, and set a pin according to the character 
 //(_ is low -,=,^ are all high).
-//Every time you call this, it will do the index aracter's state (high or low), then wrap
+//Every time you call this, it will do the index character's state (high or low), then wrap
 //returns the next index value.  Should automatically wrap to first if you pass the null back
 //Call this inside a timed loop to generate a waveform that can change state each tick
 //DOES NOT INITIALIZE PORT
