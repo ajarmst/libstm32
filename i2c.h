@@ -40,9 +40,9 @@ int i2cInit(I2C_TypeDef* port, i2cSpeed spd);
 int i2cWrite(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd end);
 //Retrieve bytes from an address
 int i2cRead(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd end);
-//Helper that waits for i2c input to arrive, reports errors as needed
-int i2cWaitRead(I2C_TypeDef *port, uint ready); //AI assisted
-//Helper to clean up error states on bus, error value included in call to permit chaining to caller
+//Helper that waits on ISR flags, returns appropriate error.  bit is bit mask on ISR.
+int i2cWaitRead(I2C_TypeDef *port, uint bit);
+//Helper to clean up error states on bus. Returns success if cleanup succeeds.
 int i2cClean(I2C_TypeDef *port);
 
 #endif
