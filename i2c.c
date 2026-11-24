@@ -209,7 +209,6 @@ int i2cWaitRead(I2C_TypeDef *port, uint bit)
 // Used primarily in error recovery.  Attempts to leave I2C bus and
 // devices in a useable state.
 // port is the I2C port of interest (eg I2C1)
-// rv is the cause of the error (should be the return value from i2cWaitRead)
 int i2cClean(I2C_TypeDef *port)
 {
     uint u = 0; //Scratch, loop counter
@@ -227,12 +226,17 @@ int i2cClean(I2C_TypeDef *port)
     }
 
     // Now wait for the ISR to update.  Can't use i2cWaitRead() as it'll just
-    // return the same error we're cleaning up.
+    // return the same error we're cleaning up. Borrows utiTIMEOUT (viz util.h) 
+    // for number of times to try before giving up.
     for (u = 0; u < utiTIMEOUT; ++u) {
         if ((isr & (I2C_ISR_STOPF | I2C_ISR_ARLO)) || !(isr & I2C_ISR_BUSY)) 
             break; //There we go.  Carry on.
         isr = port->ISR; // Nope.  Read it again.
     }
+
+    //Did we time out above, or succeed?
+    if(u >= utiTIMEOUT)
+      return utiQERROR(utirTimeout, "Timeout waiting for I2C device to clear.");
 
     u = 0; //Retask our scratch uint
     //Set the bits in ICR where we have relevant flags active in the status register
