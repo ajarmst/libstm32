@@ -121,7 +121,7 @@ int i2cWrite(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd en
 
   transfer_error:
     if (i2cClean(port))
-        return utiQERROR(i2crFail, "I2C cleanup failed.");
+        return utiQERROR(i2crFail, "I2C cleanup from failed write transfer also failed.");
 
     return utiQERROR(rv, "I2C write transfer failed.");
 }
@@ -165,9 +165,7 @@ int i2cRead(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd end
     data[i] = (byte)port->RXDR;
   }
 
-  rv = i2cWaitRead(port, end == i2ceHardware
-                      ? I2C_ISR_STOPF
-                      : I2C_ISR_TC);
+  rv = i2cWaitRead(port, end == i2ceHardware? I2C_ISR_STOPF : I2C_ISR_TC);
   if (rv != i2crSuccess)
     goto transfer_error;
 
@@ -178,7 +176,7 @@ int i2cRead(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd end
 
   transfer_error:
     if (i2cClean(port))
-        return utiQERROR(i2crFail, "I2C cleanup failed.");
+        return utiQERROR(i2crFail, "I2C read transfer and cleanup failed.");
 
     return utiQERROR(rv, "I2C read transfer failed.");
 }
