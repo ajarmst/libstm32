@@ -8,6 +8,7 @@
 #include "i2c.h"
 #include "util.h"
 
+//Below refactored with helper functions with AI assistance
 
 //Initialize the I2C System at module mod.  Does NOT handle reinitialization with 
 //the possibility of attached devices trying to use the bus.

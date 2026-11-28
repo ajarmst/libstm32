@@ -9,6 +9,7 @@
 
 #include "util.h"
 #include <stm32g0xx.h>
+
 typedef enum i2cRetVal
 {
   i2crSuccess = 0,
@@ -33,6 +34,12 @@ typedef enum i2cEnd
   i2ceHardware = 1
 } i2cEnd;
 
+//TODO:  Some notes on a planned upgrade
+// (1) Modifiy i2c Init to include a 2-pin synthbus 
+// (2) First convert those pins to GPIO, then use waveforms to clear bus (see Simon's code)
+// (3) Then initialize as below.
+// (4) Add some board and chip settings to identify things like typical I2C bus, available
+// (5) Ones, etc.
 
 //Initialize a particular I2C module (eg. I2C1)
 int i2cInit(I2C_TypeDef* port, i2cSpeed spd);
