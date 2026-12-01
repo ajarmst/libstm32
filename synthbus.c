@@ -6,12 +6,15 @@
 #include "util.h"
 #include "gpio.h"
 
-//Initialize port, pointer to array containing alt func no. 
+//Initialize port
+//Assumes that port has been pre-assigned all the settings that it needs
+//correctly.
 int synInit(synPort* port) 
 {
   int i = 0; //Loop counter
+  int rv = 0; //For storing returned error codes
 
-  if (!port || !port->size || port->size > 8)
+  if (!port || !port->size || port->size > synMAXPORTSIZE)
     return utiQERROR(synrErrInitialization, "Invalid port or size");
 
   switch(port->type)
@@ -20,19 +23,28 @@ int synInit(synPort* port)
       return synrSuccess; //Nothing to do for a disabled one.
     case syntOutput:
       for(i = 0; i < port->size; ++i)
-        gpiOUTPUT(port->pins[i].Port,port->pins[i].Pin);
+      {
+        rv = gpiInit(port->pins[i], gpimOutput, port->pulldn, port->speed, 
+            port->output, port->afun[i]);
+        if(rv) return utiQERROR(utirPropagated + rv, "Call to gpiInit for output pin returned error.");
+      }
       break;
     case syntInput:
       for(i = 0; i < port->size; ++i)
-        gpiINPUT(port->pins[i].Port,port->pins[i].Pin);
-      break;
-    case syntDrain:
-      for(i = 0; i < port->size; ++i)
-        gpiDRAIN(port->pins[i].Port,port->pins[i].Pin);
+      {
+        rv = gpiInit(port->pins[i], gpimInput, port->pulldn, port->speed, 
+            port->output, port->afun[i]);
+        if(rv) return utiQERROR(utirPropagated + rv, "Call to gpiInit for input pin returned error.");
+
+      }
       break;
     case syntAlternate:
       for(i = 0; i < port->size; ++i)
-        gpiALTERNATE(port->pins[i].Port,port->pins[i].Pin,port->afun[i]);
+      {
+        rv = gpiInit(port->pins[i], gpimAlternate, port->pulldn, port->speed, 
+            port->output, port->afun[i]);
+        if(rv) return utiQERROR(utirPropagated + rv, "Call to gpiInit for alternate pin returned error.");
+      }
       break;
     default:
       return utiQERROR(synrErrInitialization, "Unknown port type.");
