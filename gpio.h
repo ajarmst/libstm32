@@ -147,7 +147,7 @@ extern gpiPin gpiWatchDogPin; //Pin for GPIO Watchdog  (board)
 int gpiStartClock(gpiPin gp);
  
 //Takes a gpioPin and initializes it 
-gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
+int gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, gpiOutputSpeed spd, 
     gpiOutputType otyp, gpiAltFunc altFunc);
 //Some shorthand versions of init to use defaults
 #define gpiINPUT(port,pin) gpiInit((gpiPin){(port),(pin)}, gpimInput, gpipNoPull, gpisVeryLow, gpioPushPull, 0)

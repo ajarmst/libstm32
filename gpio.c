@@ -155,23 +155,36 @@ int gpiStartClock(gpiPin gp)
 }
  
 //Takes a gpioPin and initializes it 
-gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, 
+int gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn, 
   gpiOutputSpeed ospd, gpiOutputType otyp, gpiAltFunc altFunc)
 {
-  //Bail if my pin isn't valid
- // Validate that the port pin is valid (0-15)
-  if (gp.Pin < 0 | gp.Pin  > 15) 
-    utiError(gpirErrPinAction, CONTEXT, __PRETTY_FUNCTION__, 
-      "Invalid Pin Number", utiDfltErrHandler);
-  
-  //Start the clock (not an issue if it's already started).
-  gpiStartClock(gp);
+  int rv = 0; //For trapping returned errors
+  //Trap invalid settings
+  if(mode < 0 || mode > gpimAnalog)
+    return utiQERROR(gpirErrInvalidArguments, "Invalid Mode");
+  if(pudn < 0 || pudn > gpipReserved)
+    return utiQERROR(gpirErrInvalidArguments, "Invalid Pull-Up/Down Setting");
+  if(ospd < 0 || ospd > gpisVeryHigh)
+    return utiQERROR(gpirErrInvalidArguments, "Invalid Speed");
+  if(otyp < 0 || otyp > gpioOpenDrain)
+    return utiQERROR(gpirErrInvalidArguments, "Invalid Output Type");
 
-  //Mode
-  //Clear the mode bits
-  gp.Port->MODER &= AMASK2(gp.Pin) ; //MODER fields are 2 bits
-  //Insert the 2-bit pattern encoded in my mode enum
-  gp.Port->MODER |= VMASK2(gp.Pin, mode);
+  //Bail if my pin isn't valid
+  // Validate that the port pin is valid (0-15)
+  if (gp.Pin  > 15) 
+    return utiQERROR(gpirErrInvalidArguments, "Invalid Pin Number");
+
+   //If alternate function, make sure function number is sane
+  if (mode == gpimAlternate &&  (altFunc < 0 | altFunc > 7)) 
+      return utiQERROR(gpirErrInvalidArguments,"Invalid Function Number");
+
+  //If we got here, we should be good to start changing stuff
+  //Start the clock (not an issue if it's already started).
+  rv = gpiStartClock(gp);
+  if(rv) return utiQERROR(utirPropagated + rv, "Call to gpiStartClock returned error.");
+
+  // Disconnect digital circuitry while configuring.
+  gp.Port->MODER |= OMASK2(gp.Pin);  // 11 = analog
 
   //Pull-up/Pull-down
   if(mode != gpimAnalog) // Don't use pull-ups/downs in Analog
@@ -198,12 +211,6 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
       break;
 
     case gpimAlternate:
-      //First, make sure the function number is sane
-      if (altFunc < 0 | altFunc > 7) 
-        utiError(gpirErrPinMode, CONTEXT,__PRETTY_FUNCTION__, 
-          "Invalid Function Number", utiDfltErrHandler);
-      //If we got here, we should be good.
-      
       //set the AFR register for the desired alternate function
       if (gp.Pin > 7) // Use High Register
       {
@@ -228,12 +235,19 @@ gpiPin gpiInit(gpiPin gp, gpiMode mode, gpiPull pudn,
       gp.Port->OSPEEDR &= AMASK2(gp.Pin);
       gp.Port->OSPEEDR |= VMASK2(gp.Pin,ospd);
       break;
-    case gpimInput:
+    case gpimInput: //nothing additional needed for this mode
       break;
-    case gpimAnalog:
+    case gpimAnalog: //nothing additional needed for this mode
       break;
+    default:
+      //Just going to decline to keep going without a valid mode
+      return utiQERROR(gpirErrInvalidArguments, "Invalid mode.");
   }
-  return gp;
+
+  //Finally, apply my mode setting to turn the pin on
+  gp.Port->MODER = (gp.Port->MODER & AMASK2(gp.Pin)) | VMASK2(gp.Pin, mode);
+
+  return gpirSuccess;
 }
 
 int gpiRead(gpiPin gp)
@@ -242,10 +256,7 @@ int gpiRead(gpiPin gp)
   int mode = (gp.Port->MODER & OMASK2(gp.Pin)) >> gp.Pin*2;
   switch (mode)
   {
-    case gpimOutput: //Get from Output data reg
-      return (gp.Port->ODR & OMASK(gp.Pin)) >> gp.Pin;
-      break;
-    case gpimInput: //Get from Input data reg
+    case gpimInput: case gpimAlternate: case gpimOutput: //Get from Input data reg
       return (gp.Port->IDR & OMASK(gp.Pin)) >> gp.Pin;
       break;
     default:
@@ -267,14 +278,16 @@ int gpiDo(gpiPin gp, gpiAction act)
   switch(act)
   {
     case gpiaClear: //Use BRR register for atomic op
-      gp.Port->BRR |= OMASK(gp.Pin); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
+      gp.Port->BRR = OMASK(gp.Pin); //To avoid the pPort->BSRR |= OMASK(PinNumber + 16)
       break;
     case gpiaSet: //Use BSSR register for atomic op
-      gp.Port->BSRR |= OMASK(gp.Pin);
+      gp.Port->BSRR = OMASK(gp.Pin);
       break;
     case gpiaToggle: //No atomic op, do it the hard way
       //Toggle the pin in the Output Data Register:
-      gp.Port->ODR ^= OMASK(gp.Pin);
+      gp.Port->BSRR = (gp.Port->ODR & OMASK(gp.Pin))
+                 ? OMASK(gp.Pin + 16)  // Was high: reset
+                 : OMASK(gp.Pin);      // Was low: set
       break;
     case gpiaNOP:
     default: //Do Nothing
