@@ -6,7 +6,7 @@
 /** Macros **/
 
 //NOPs per ms (1145 empirical for 16Mhz. TODO: Check, and see how clock changes affect.)
-#define utiNOPSMS (1145ul * SystemCoreClock / 16000000ul + 1) // +1 to handle if term 1 is 0.
+#define utiNOPSMS ((SystemCoreClock / 16000u) * 1145u / 1000u + 1u) // +1 to handle if term 1 is 0.
 #define utiBUFFSIZE 256 //Standard string buffer length
 #define utiTIMEOUT 10000 //Number of iterations before timeout in WAITUNTIL() macro.
 
@@ -22,19 +22,23 @@
 //1-bit fields. 
 #define OMASK(bit) (1u << (bit)) //Or Mask
 #define AMASK(bit) (~(OMASK(bit))) //And Mask
-#define VMASK(bit,val) ((val) << (bit)) //Value mask
+#define VMASK(bit,val) ((uint)(val) << (bit)) //Value mask
 //2-bit fields
-#define OMASK2(fld) (3u << 2*(fld))
+#define OMASK2(fld) (3u << (2*(fld)))
 #define AMASK2(fld) (~(OMASK2(fld)))
-#define VMASK2(fld,val) ((val) << (2*(fld)))
+#define VMASK2(fld,val) ((uint)(val) << (2*(fld)))
 //3-bit fields
-#define OMASK3(fld) (7u << 3*(fld))
+#define OMASK3(fld) (7u << (3*(fld)))
 #define AMASK3(fld) (~(OMASK3(fld)))
-#define VMASK3(fld,val) ((val) << (3*(fld)))
+#define VMASK3(fld,val) ((uint)(val) << (3*(fld)))
 //4-bit fields
-#define OMASK4(fld) (15u << 4*(fld))
+#define OMASK4(fld) (15u << (4*(fld)))
 #define AMASK4(fld) (~(OMASK4(fld)))
-#define VMASK4(fld,val) ((val) << (4*(fld)))
+#define VMASK4(fld,val) ((uint)(val) << (4*(fld)))
+
+//Mask with just n 1's (largest possible unsigned n-bit number)
+#define NMASK(n)  ((1ULL << (n)) - 1ULL)
+
 
 /** Type Definitions **/
 
@@ -48,7 +52,13 @@ typedef enum
 {
   utirSuccess = 0,
   utirFailure = -1, //Generic or unknown failure
-  utirTimeout = -2
+  utirTimeout = -2,
+  //This is experimental new standard: libraries that could need to return errors
+  //from routines they call will always add -64 to the (presumably negative) value
+  //they were handed as an error.  Assuming no one has more than 63 error states, 
+  //then -(return code) mod 64 is the code of the original error and -(return code)
+  //int division 64 is the number of calls away the error is from.  
+  utirPropagated = -64 //Error code that is added to an error being returned from a lower scope.
 } utiRetVal;
 
 //Different types of Log messages
@@ -93,20 +103,21 @@ int utiNOPs(uint nops); //Basic busy-wait delay, microsec(ish) scale.
 int utiError(int errNumber, char const * const szContext, char const * const szUnit, 
               char const * const szMessage, int handlers); //Error handler
 //Quick, concise error handler (macro to allow use of __func__)
-#define utiQERROR(i,sz) utiError((i),CONTEXT,__PRETTY_FUNCTION__,(sz),utiDfltErrHandler)
+#define utiQERROR(i,sz) utiError((i),CONTEXT,__func__,(sz),utiDfltErrHandler)
 
-//Special macro to wait for something to be true, but fail with error after TIMEOUT + 1 iterations
-#define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" STR(m) ")"
+//Special macro to wait for something to be true, but fail with error after utiTIMEOUT iterations
+//NB: This returns from the calling scope, so assumes an int error message.  Do not use
+//in functions that do not return an int error code.
+#define utiTIMEOUTMESSAGE(m) "Timeout waiting for (" m ")"
 //Wait forever, but not really
-#define utiWAITUNTIL(test)                                        \
-  do {                                                            \
-    for (unsigned int uti_wait_count_ = 0;                        \
-         uti_wait_count_ <= utiTIMEOUT; ++uti_wait_count_) {      \
-      if (test) break;                                            \
-      if (uti_wait_count_ == utiTIMEOUT)                          \
-        return utiQERROR(utirTimeout, utiTIMEOUTMESSAGE(test));   \
-    }                                                             \
+#define utiWAITUNTIL(test)                                          \
+  do {                                                              \
+    unsigned uti_wait_count_ = 0;                                   \
+    while (!(test))                                                 \
+      if (++uti_wait_count_ >= utiTIMEOUT)                          \
+        return utiQERROR(utirTimeout,utiTIMEOUTMESSAGE(#test));     \
   } while (0)
+
 
 
 int utiLog(utiLogType type, char const * const szUnit, 

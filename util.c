@@ -18,7 +18,7 @@ int utiDelay(uint ms)
 { 
   for(uint i = 0; i < ms; ++i) // assumption is inner (j) loop is 1 ms (ish)
     utiNOPs(utiNOPSMS);
-  return 0;
+  return utirSuccess;
 }
 
 //Basic busy-wait delay, microsec scale.  Effectively, wait this many
@@ -43,7 +43,7 @@ int utiError(int errNumber, char const * const szContext, char const * const szU
   //Should always be the last one checked
   if(handlers & utieHang) for (;;); // Stay here till the stars go out
 
-  //I'll return whether or not utieErrReturn is specified (it's 0 anyway)
+  //I'll return whether or not utieReturn is specified (it's 0 anyway)
   return errNumber;
 }
 
@@ -57,13 +57,12 @@ int utiLog(utiLogType type, char const * const szUnit,
     //Escape early if no log channel
     //Increment log count, so that there is at least an indication of
     //unrecorded log messages.
-    if(!channels) {logCount++; return utirSuccess;}
+    if(!channels) return ++logCount;
 
     if(channels & uticConsole) //Debug console, use terse messaging
-      printf("%u(%u):%s:%s\n", logCount, type, szUnit, szMessage);
+      printf("%u(%u):%s:%s\n", (uint)logCount, (uint) type, szUnit, szMessage);
 
-    logCount++;
-    return type;
+    return ++logCount;
 }
 
 
