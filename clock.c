@@ -283,13 +283,32 @@ int clkInit(clkSetting set)
 //is already set up and stable.
 int clkSetSysClock(clkSource src)
 {
+  //The field for the actual clock source selection will be one less
+  //because I reserved the 0 value in clkSource for "none".
+  uint clkField = (uint)src - 1u;
+
+  if (src == clksNone)
+    return clkrSuccess; //No change requested.
+
+  if (src < clksHSISYS || src > clkMAXCOREENUM)
+    return utiQERROR(clkrUnsupported, "Selected source not valid for system clock.");
+
+  //Insert the new clock source into the register
+  RCC->CFGR = (RCC->CFGR & ~RCC_CFGR_SW_Msk) | (clkField << RCC_CFGR_SW_Pos);
+
+  //Make sure it switched
+  utiWAITUNTIL((RCC->CFGR & RCC_CFGR_SWS_Msk) == (clkField << RCC_CFGR_SWS_Pos));
+
+  //Recalculate system clock from the actual current state of clocks.
+  SystemCoreClockUpdate();
+
   return clkrSuccess;
 }
 
 //Set the clock clk, from source src, with divider div
 //Automatically enables clock after setting
 //A div of 0 means simply enable.
-int clkSetClock(clkSource clk, clkSource src, uint div) 
+int clkSetClock(clkSource clk, uint div) 
 {
   switch(clk)
   {
