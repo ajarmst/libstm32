@@ -316,8 +316,6 @@ int clkSetClock(clkSource clk, uint div)
       break;
 
     case clksHSISYS: //Divided HSI
-      if(src != clksHSI16) // HSISYS has to use the HSI16 clock   
-        return utiQERROR(clkrUnsupported,"Selected clock setting unsupported.");
       //Turn on HSI16
       RCC->CR |= RCC_CR_HSION_Msk;
       //Confirm HSI16 is stable
@@ -332,9 +330,9 @@ int clkSetClock(clkSource clk, uint div)
     //is assumed to have set up the PLL in a separate call, and doesn't need to worry about whether the supplied
     //clock is from the PLL or not. If it is, just pass through.  (NB: CALLING SCOPE IS ASSUMED TO HAVE PROPERLY
     //CONFIGURED THE PLL ALREADY, SO THIS REQUEST IS EFFECTIVELY SILENTLY IGNORED UNLESS IT IS DERANGED.)
-    //TODO: Consider if it makes more sense to simply call the appropriate PLL concfiguration from in here instead of outer.
+    //TODO: Consider if it makes more sense to simply call the appropriate PLL configuration from in here instead of outer.
     // The reason I didn't do so originally is that it requires me to send a bunch of extra parameters in here for the
-    // PLL config. In this context, I only know a clock, a source, and a divider.  The problem is the divider, which is 
+    // PLL config. In this context, I only know a clock and a divider.  The problem is the divider, which is 
     // complicated in the PLL, requiring 3 values.  I don't want to have to keep passing all that context around
     // if I don't actually need it.  In effect, I've split the effort into parallel functions: this one configures most
     // of the clocks, and the other sets up the three pll clocks, which are a bit interdependant.  I *could* define a table
@@ -347,7 +345,7 @@ int clkSetClock(clkSource clk, uint div)
 
     case clksHSI16: case clksHSI48: //These are fixed clocks without a source or divider
       //Nothing to do here, but if someone is trying to divide these, it's a problem (we'll accept both 0 and 1)
-      return (div==0 || div ==1)? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisable.");
+      return (div==0 || div ==1)? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisible.");
       break;
 
     default: //Not sure how to handle whatever this is
