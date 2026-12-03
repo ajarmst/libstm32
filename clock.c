@@ -207,51 +207,74 @@ clkSetting clk64Mhz =
 //This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
 //On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
 clkSource clkSafeClock = clksHSISYS; //Source to be used when in "safe to change" mode.
-clkSource clkSafeSource = clksHSI16; //Source it will be derived from
-uint clkSafeDivider = 2; //Divider for that source
+uint clkSafeDivider = 1; //Divider for that source (power of two)
 
 int clkInit(clkSetting set)
 {
+  int rv=0;  //for holding potential error returns
   //Settings test
-  if(set.sysCoreClock > clkMAXCOREENUM) 
-    return utiQERROR(clkrUnsupported,"Selected setting not valid for system clock.");
+  if (set.sysSource < clksNone || set.sysSource > clkMAXCOREENUM)
+    return utiQERROR(clkrUnsupported, "Selected source not valid for system clock.");
     
   //Smoke test
   if(set.sysCoreClock > clkLIMITSYSCORE)
     return utiQERROR(clkrLimitViolation, "Requested system core clock exceeds device limit.");
-  //Is this even valid as a system clock?
-  
-  //First, are we going up, or going down?
-  if(set.sysCoreClock > SystemCoreClock) //Going faster
+
+  //Is requested voltage sane?
+  if (set.vRange != clkvHigh && set.vRange != clkvLow)
+    return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
+
+  //1. Go to safe source
+  rv = clkSetClock(clkSafeClock, clkSafeDivider);
+  if (rv)
+    return utiQERROR(utirPropagated + rv, "Failed to configure safe clock.");
+  rv = clkSetSysClock(clkSafeClock);//My standard safe source
+  if (rv)
+    return utiQERROR(utirPropagated + rv, "Failed to assign safe clock to system.");
+ 
+  //2. Set flash wait states in FLASH_ACR:LATENCY and confirm (3.3.4)
+  //3. Set correct Voltage Range in PWR_CR1:VOS, simultaneous write (4.4.1)
+
+  //Order to safely do 2 and 3 depends on whether voltage going up
+  if (set.vRange == clkvHigh)
   {
-    //1. Set correct Voltage Range in PWR_CR1:VOS, simultaneous write (4.4.1)
-    clkSetVOS(set.vRange);
-    //2. Set flash wait states in FLASH_ACR:LATENCY and confirm (3.3.4)
-    clkSetFlash(set.flashConfig);
-    //3. Go to safe source
-    clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
-    clkSetSysClock(clkSafeClock);//My standard safe source
-    //4. Manipulate new (sources) to new speeds
-    if(set.pllConfig.source) // do we need to configure PLL?
-      clkSetPLL(set.pllConfig);
-    clkSetClock(set.sysSource,set.sysCoreClock,set.sysDiv); //Configure clock (fairly smart)
-    //5. Set new source.
-    clkSetSysClock(set.sysSource);
+    // Raise voltage before applying Range-1 Flash settings.
+    rv = clkSetVOS(set.vRange);
+    if (rv)
+      return utiQERROR(utirPropagated + rv, "Failed to set VOS.");
+
+    rv = clkSetFlash(set.flashConfig);
+    if (rv)
+      return utiQERROR(utirPropagated + rv, "Failed to apply flash settings.");
   }
-  else //Slowing down.
+  else
   {
-    //1. Go to safe source 
-    clkSetClock(clkSafeClock, clkSafeSource, clkSafeDivider);
-    clkSetSysClock(clkSafeClock);
-    //2. Manipulate new (sources) to new speeds
-    clkSetClock(set.sysSource,set.sysCoreClock,set.sysDiv);
-    //3. Set new source.
-    clkSetSysClock(set.sysSource);
-    //4. Set flash wait states.
-    clkSetFlash(set.flashConfig);
-    //5. Set voltage range.
-    clkSetVOS(set.vRange);
+    // Prepare Flash before reducing voltage.
+    rv = clkSetFlash(set.flashConfig);
+    if (rv)
+      return utiQERROR(utirPropagated + rv, "Failed to apply flash settings.");
+
+    rv = clkSetVOS(set.vRange);
+    if (rv)
+      return utiQERROR(utirPropagated + rv, "Failed to set VOS.");
   }
+
+  //4. Manipulate new (sources) to new speeds
+  if(set.pllConfig.source) // do we need to configure PLL?
+  {
+    rv = clkSetPLL(set.pllConfig);
+    if (rv)
+      return utiQERROR(utirPropagated + rv, "Failed to configure PLL.");
+  }
+
+  rv = clkSetClock(set.sysSource, set.sysDiv); //Configure clock
+  if (rv)
+    return utiQERROR(utirPropagated + rv, "Failed to prepare system clock source.");
+
+  //5. Set new source.
+  rv = clkSetSysClock(set.sysSource);
+  if (rv)
+    return utiQERROR(utirPropagated + rv, "Failed to select system clock.");
 
   return clkrSuccess;
 }
