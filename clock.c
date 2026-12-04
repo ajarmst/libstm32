@@ -207,7 +207,7 @@ clkSetting clk64Mhz =
 //This describes a system clock source that will work for any VOC/FLASH (etc.) setting.
 //On my stm32g03x, it would be HSISYS: HSI16 divided by 2 (because 8 MHz and lower supports any VOS/FLASH)
 clkSource clkSafeClock = clksHSISYS; //Source to be used when in "safe to change" mode.
-uint clkSafeDivider = 1; //Divider for that source (power of two)
+uint clkSafeDivider = 2; //Divider for that source
 
 int clkInit(clkSetting set)
 {
@@ -310,19 +310,40 @@ int clkSetSysClock(clkSource src)
 //A div of 0 means simply enable.
 int clkSetClock(clkSource clk, uint div) 
 {
+  uint u = 0; //Generic scratch register or field
   switch(clk)
   {
     case clksNone: //What?  Why? Assumed to mean "don't do anything", so we won't.
       break;
 
-    case clksHSISYS: //Divided HSI
-      //Turn on HSI16
-      RCC->CR |= RCC_CR_HSION_Msk;
-      //Confirm HSI16 is stable
-      utiWAITUNTIL(RCC->CR & RCC_CR_HSIRDY_Msk);
-      //Change the divider (NB: HSISYS dividers are powers of 2 --- so 3 = 8. We will use the divider raw
-      RCC->CR = (RCC->CR & ~RCC_CR_HSIDIV_Msk)  | (div << RCC_CR_HSIDIV_Pos);   
-      break;
+    case clksHSISYS:
+    if (div)
+    {
+      switch (div) // Going to use scratch for our field for writing to register
+      {//Div is really a power of two exponent in application.  Behold my 
+       //implementation of lb(n).
+        case   1: u = 0; break;
+        case   2: u = 1; break;
+        case   4: u = 2; break;
+        case   8: u = 3; break;
+        case  16: u = 4; break;
+        case  32: u = 5; break;
+        case  64: u = 6; break;
+        case 128: u = 7; break;
+        default:
+          return utiQERROR(clkrUnsupported,"Unsupported HSISYS divisor.");
+      }
+    }
+
+    // Enable HSI16 and wait until stable.
+    RCC->CR |= RCC_CR_HSION_Msk;
+    utiWAITUNTIL(RCC->CR & RCC_CR_HSIRDY_Msk);
+
+    // Zero requests enabling only, don't modify divider.
+    if (div)
+      RCC->CR = (RCC->CR & ~RCC_CR_HSIDIV_Msk) | (u << RCC_CR_HSIDIV_Pos);
+
+    break; //End of clkHSISYS
     
     //This function is the wrong one for setting up PLL, so we'll just ignore, assuming it gets handled in outer scope
     //There is a reason for silently accepting this.  It lets the calling scope (probably my main setup program)
@@ -340,13 +361,67 @@ int clkSetClock(clkSource clk, uint div)
     // R clock also affects the other two clocks.  Still, if we only need to support a finite set of options...
     case clksPLLP: case clksPLLQ: case clksPLLR:
       //Nothing to do here, but if someone is trying to divide these, it's a problem (we'll accept both 0 and 1)
-      return (div==0 || div ==1)? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisable.");
+      return (div==0 || div ==1) ? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisable.");
       break;
 
-    case clksHSI16: case clksHSI48: //These are fixed clocks without a source or divider
-      //Nothing to do here, but if someone is trying to divide these, it's a problem (we'll accept both 0 and 1)
-      return (div==0 || div ==1)? clkrSuccess : utiQERROR(clkrUnsupported, "Clock is non-divisible.");
-      break;
+    case clksHSI16: //HSI## are fixed clocks without a source or divider
+      if (div > 1)
+        return utiQERROR(clkrUnsupported,"Clock is non-divisible.");
+
+      RCC->CR |= RCC_CR_HSION_Msk; //Turn it on
+      utiWAITUNTIL(RCC->CR & RCC_CR_HSIRDY_Msk); //Wait for it to be ready
+      break; //End clksHSI16
+      
+    case clksHSI48: //HSI## are fixed clocks without a source or divider
+      if (div > 1)
+        return utiQERROR(clkrUnsupported,"Clock is non-divisible.");
+
+      #ifdef RCC_CR_HSI48ON_Msk //Is this even a thing?
+        RCC->CR |= RCC_CR_HSI48ON_Msk; //Enable it
+        utiWAITUNTIL(RCC->CR & RCC_CR_HSI48RDY_Msk); //Wait for it to be ready
+      #else
+        return utiQERROR(clkrUnsupported, "HSI48 not supported on this device.");
+      #endif
+      break; //End clksHSI48
+
+    case clksHSE: //External 
+      if (div > 1)
+        return utiQERROR(clkrUnsupported, "Clock is non-divisible.");
+
+      RCC->CR |= RCC_CR_HSEON_Msk; //Enable
+      utiWAITUNTIL(RCC->CR & RCC_CR_HSERDY_Msk); //Wait for stable
+      break; //End cksHSE
+
+    case clksLSI: //Low speed internal
+      if (div > 1)
+        return utiQERROR(clkrUnsupported, "Clock is non-divisible.");
+
+      RCC->CSR |= RCC_CSR_LSION_Msk; //Enable
+      utiWAITUNTIL(RCC->CSR & RCC_CSR_LSIRDY_Msk); //wait for stable
+      break; //End clksLSI
+
+    case clksLSE: //Low speed external
+      if (div > 1)
+        return utiQERROR(clkrUnsupported, "Clock is non-divisible.");
+      // LSE lives inside the backup domain, so we need to unlock some 
+      // stuff before we can store LSE settings (which, however, survive better than most)
+      // Enable access to PWR registers.
+      RCC->APBENR1 |= RCC_APBENR1_PWREN_Msk;
+      (void)RCC->APBENR1; //Quick readback delay to ensure it took
+
+      // Allow backup domain writes.
+      u = PWR->CR1 & PWR_CR1_DBP_Msk; //Store current settings in scratch so we can restore
+      PWR->CR1 |= PWR_CR1_DBP_Msk; //Enable write
+      utiWAITUNTIL(PWR->CR1 & PWR_CR1_DBP_Msk); //Wait for it to take
+
+      RCC->BDCR |= RCC_BDCR_LSEON_Msk; //Turn on the LSE
+
+      // Restore protection setting if it was on
+      if (!u) //Had protection
+        PWR->CR1 &= ~PWR_CR1_DBP_Msk;
+
+      utiWAITUNTIL(RCC->BDCR & RCC_BDCR_LSERDY_Msk); //Make sure LSE clock has stabilized
+      break; //End clksLSE
 
     default: //Not sure how to handle whatever this is
       return utiQERROR(clkrUnsupported,"Modifying this clock via this function unsupported.");
