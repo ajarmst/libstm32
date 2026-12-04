@@ -380,6 +380,10 @@ int clkSetVOS(clkVoltageRange rng) //Set voltage range (rng should be 1 or 2).
   if (rng != clkvHigh && rng != clkvLow)
     return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
 
+  // Enable the PWR register interface.
+  RCC->APBENR1 |= RCC_APBENR1_PWREN_Msk;
+  (void)RCC->APBENR1; // Readback delay before accessing PWR.
+
   //Get current VOS setting.
   voc = (PWR->CR1 & PWR_CR1_VOS_Msk) >> PWR_CR1_VOS_Pos;
   if(voc == rng) return clkrSuccess; // Nothing to do.  Already there.
@@ -410,6 +414,10 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
   if (set.waitStates > 3)
     return utiQERROR(clkrInvalidArgument, 
               "Requested number of wait states not supported.");
+
+  // Enable the PWR register interface.
+  RCC->APBENR1 |= RCC_APBENR1_PWREN_Msk;
+  (void)RCC->APBENR1; // Readback delay before accessing PWR.
 
   //Confirm that current system clock can handle the requested number of wait states
   //(Am I going too fast?).  This also, irritatingly, dependant on the voltage.
