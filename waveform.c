@@ -43,7 +43,7 @@ int wavStep(int index, gpiPin gp, char const * const szWave)
 int wavInit(uint period)
 {
   //If systick ain't already started, none of this will work
-  if (!stkgTickFreq) return utiQERROR(wavrNoSysTick, "Systick service unavailbale.");
+  if (!stkgTickFreq) return utiQERROR(wavrNoSysTick, "Systick service unavailable.");
   //Now, we just register our server with systick, to fire every period ticks:
   //  this returns the slot my server is running in, a -ve in there means not running
   wavgSystickSlot = stkRegisterEvent(wavServer, 0, period);
