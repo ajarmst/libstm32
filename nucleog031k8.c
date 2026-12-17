@@ -21,6 +21,22 @@ const long  clkLIMITVOS2WS0 =  8000000; //Highest speed: VOS 2 for 0 Wait States
 const long  clkLIMITVOS2WS1 = 16000000; //Highest speed: VOS 2 for 1 Wait States
 const long  clkLIMITVOS2WS2 =        0; //Highest speed: VOS 2 for 2 Wait States (not allowed)
 
+//Min and Max values for dividers and multipliers in PLL system configuration settings.
+const uint clkMINPLLM =  1u;
+const uint clkMAXPLLM =  8u;
+
+const uint clkMINPLLN =  8u;
+const uint clkMAXPLLN = 86u;
+
+const uint clkMINPLLP =  2u;
+const uint clkMAXPLLP = 32u;
+
+const uint clkMINPLLQ =  2u;
+const uint clkMAXPLLQ =  8u;
+
+const uint clkMINPLLR =  2u;
+const uint clkMAXPLLR =  8u;
+
 //Fields: USART, AltFunc number, 4 pins (Tx,Rx,CTS,RTS) 
 //        (null port means pin not supported).
 // urtSysPort is the one connected to the USB.
