@@ -192,12 +192,12 @@ clkSetting clk64Mhz =
     clksPLLR, // sysSource // The primary system clock source for this setting
     1, //sysDiv // General divider for that source, not relevant to PLL
     {//pllConfig; //PLL Configuration 
-      clksHSI16, //source; //Where to get the VOC input (16MHz)
-      0, // M PLL VOC Divisor (0 is /1)
-      8, // N PLL VOC Multiplier (8) 16*8 = 128 MHz
-      1, // PLLPCLK Divisor (/2) - 64 MHz
-      3, // PLLQCLK Divisor (/4) - 32 MHz
-      1, // PLLRCLK Divisor (/2) - 64 MHz
+      clksHSI16, //source; //Where to get the V input (16MHz)
+      1, // M: /1 16MHz / 1 = 16MHz
+      8, // N: x8 16 X 8 = 128 MHz (base frequency)
+      2, // P: 128/2 --> 64 MHz
+      4, // Q: 128/4 --> 32 MHz
+      2, // R: 128/2 --> 64 MHz
       clkePLLR //Bit flags for which (P,Q,R) channels enables (just R here)
     },
     clksSysClk, // The source that should be directed to the MCO pin

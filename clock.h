@@ -14,7 +14,7 @@ void _CLOCK_PLL_To_40 (void);
 // AJA's Interface
 ///////////////////////////////////////////////////////////////////////
 
-/** Constants **/
+/** Constants (Ordinarily defined in HW-Specific headers and implementations. **/
 extern const long clkLIMITSYSCORE; //Max speed for system core clock
 extern const long clkLIMITLOWVOLT; //Highest speed at VOS 2
 extern const long clkLIMITVOS1WS0; //Highest speed: VOS 1 for 0 Wait States
@@ -23,6 +23,18 @@ extern const long clkLIMITVOS1WS2; //Highest speed: VOS 1 for 2 Wait States
 extern const long clkLIMITVOS2WS0; //Highest speed: VOS 2 for 0 Wait States
 extern const long clkLIMITVOS2WS1; //Highest speed: VOS 2 for 1 Wait States
 extern const long clkLIMITVOS2WS2; //Highest speed: VOS 2 for 2 Wait States (not allowed)
+
+//Min and max for M, N, P, Q, and R constants in PLL System
+extern const uint clkMINPLLM;
+extern const uint clkMAXPLLM;
+extern const uint clkMINPLLN;
+extern const uint clkMAXPLLN;
+extern const uint clkMINPLLP;
+extern const uint clkMAXPLLP;
+extern const uint clkMINPLLQ;
+extern const uint clkMAXPLLQ;
+extern const uint clkMINPLLR;
+extern const uint clkMAXPLLR;
 
 /** Type Definitions **/
 
