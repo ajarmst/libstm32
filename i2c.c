@@ -108,9 +108,7 @@ int i2cWrite(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd en
     port->TXDR = data[i];
   }
 
-  rv = i2cWaitRead(port, end == i2ceHardware
-                      ? I2C_ISR_STOPF
-                      : I2C_ISR_TC);
+  rv = i2cWaitRead(port, end == i2ceHardware ? I2C_ISR_STOPF : I2C_ISR_TC);
   if (rv != i2crSuccess)
     goto transfer_error;
 
@@ -123,7 +121,7 @@ int i2cWrite(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd en
     if (i2cClean(port))
         return utiQERROR(i2crFail, "I2C cleanup from failed write transfer also failed.");
 
-    return utiQERROR(rv, "I2C write transfer failed.");
+    return utiQERROR(utirPropagated + rv, "I2C write transfer failed.");
 }
 
 int i2cRead(I2C_TypeDef* port, byte address, byte length, byte* data, i2cEnd end)
@@ -243,7 +241,7 @@ int i2cClean(I2C_TypeDef *port)
     if (isr & I2C_ISR_NACKF) u |= I2C_ICR_NACKCF;
     if (isr & I2C_ISR_BERR)  u |= I2C_ICR_BERRCF;
     if (isr & I2C_ISR_ARLO)  u |= I2C_ICR_ARLOCF;
-    port->ICR = u; //Write those flags to the control register
+    port->ICR = u; //Write those flags to the control register to reset them
 
     // Discard any unread byte or queued transmit byte from this attempt.
     if (isr & I2C_ISR_RXNE)
@@ -251,8 +249,7 @@ int i2cClean(I2C_TypeDef *port)
     if (!(isr & I2C_ISR_TXE))
         port->ISR = I2C_ISR_TXE;  // Set TXE to flush TXDR.
 
-    if (!(isr & (I2C_ISR_STOPF | I2C_ISR_ARLO)) &&
-        (isr & I2C_ISR_BUSY))
+    if (!(isr & (I2C_ISR_STOPF | I2C_ISR_ARLO)) && (isr & I2C_ISR_BUSY))
         return i2crFail;         // Unsuccessful in cleaning
 
     return i2crSuccess;         // Nothing went wrong.
