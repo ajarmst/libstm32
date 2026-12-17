@@ -224,6 +224,17 @@ int clkInit(clkSetting set)
   if (set.vRange != clkvHigh && set.vRange != clkvLow)
     return utiQERROR(clkrInvalidArgument, "Requested VOS not supported.");
 
+  //Contract requires we not get our greasy fingers on anything if clksNone is selected
+  //so let's just bail now
+  if(set.sysSource == clksNone)
+  {
+    //Theoretically, this function in another life could modify the system clock
+    //so, even in this trivial case, we will update it. You know. Just in case.
+    SystemCoreClockUpdate();
+    //And then we just bail
+    return clkrSuccess;
+  }
+
   //1. Go to safe source
   rv = clkSetClock(clkSafeClock, clkSafeDivider);
   if (rv)
@@ -276,6 +287,8 @@ int clkInit(clkSetting set)
   if (rv)
     return utiQERROR(utirPropagated + rv, "Failed to select system clock.");
 
+  //Aaand let's just go ahead and make sure we register any changes
+  SystemCoreClockUpdate();
   return clkrSuccess;
 }
 
@@ -305,9 +318,9 @@ int clkSetSysClock(clkSource src)
   return clkrSuccess;
 }
 
-//Set the clock clk, from source src, with divider div
-//Automatically enables clock after setting
-//A div of 0 means simply enable.
+//Enable/prepare clk, applying div where supported.
+//div is an actual divisor; zero preserves the current divisor.
+//clksNone performs no clock configuration.
 int clkSetClock(clkSource clk, uint div) 
 {
   uint u = 0; //Generic scratch register or field
@@ -317,7 +330,7 @@ int clkSetClock(clkSource clk, uint div)
       break;
 
     case clksHSISYS:
-    if (div)
+    if (div) //Only change if non-zero
     {
       switch (div) // Going to use scratch for our field for writing to register
       {//Div is really a power of two exponent in application.  Behold my 
@@ -339,10 +352,9 @@ int clkSetClock(clkSource clk, uint div)
     RCC->CR |= RCC_CR_HSION_Msk;
     utiWAITUNTIL(RCC->CR & RCC_CR_HSIRDY_Msk);
 
-    // Zero requests enabling only, don't modify divider.
+    // Zero requests enabling only, only modify the divider if non-zero
     if (div)
       RCC->CR = (RCC->CR & ~RCC_CR_HSIDIV_Msk) | (u << RCC_CR_HSIDIV_Pos);
-
     break; //End of clkHSISYS
     
     //This function is the wrong one for setting up PLL, so we'll just ignore, assuming it gets handled in outer scope
@@ -425,17 +437,112 @@ int clkSetClock(clkSource clk, uint div)
 
     default: //Not sure how to handle whatever this is
       return utiQERROR(clkrUnsupported,"Modifying this clock via this function unsupported.");
-  }
+  }//End switch(clk)
+
+  SystemCoreClockUpdate(); //The above may have changed something. 
   return clkrSuccess;
 }
 
+//Set up PLL system according to a configuration setting 
 int clkSetPLL(clkPLLSetting set)
 {
+  int rv = 0; //For holding error return codes
+  uint u = 0; //Generic scratch register or field
+
+  if(set.source == clksNone)
+    return clkrSuccess; //No change requested.
+
+  //Translate selected source to correct PLLSRC field
+  switch(set.source)
+  {
+    case clksHSI16:
+      u = RCC_PLLCFGR_PLLSRC_HSI;
+      break;
+
+    case clksHSE:
+      u = RCC_PLLCFGR_PLLSRC_HSE;
+      break;
+
+    default:
+      return utiQERROR(clkrUnsupported, "Selected source not valid for PLL.");
+  }
+
+  //Validate M, N, P, Q, R and enable flags before changing anything.
+  if(set.M < clkMINPLLM || set.M > clkMAXPLLM)
+    return utiQERROR(clkrInvalidArgument, "PLL M divisor not supported.");
+
+  if(set.N < clkMINPLLN || set.N > clkMAXPLLN)
+    return utiQERROR(clkrInvalidArgument, "PLL N multiplier not supported.");
+
+  if(set.P < clkMINPLLP || set.P > clkMAXPLLP)
+    return utiQERROR(clkrInvalidArgument, "PLL P divisor not supported.");
+
+  if(set.Q < clkMINPLLQ || set.Q > clkMAXPLLQ)
+    return utiQERROR(clkrInvalidArgument, "PLL Q divisor not supported.");
+
+  if(set.R < clkMINPLLR || set.R > clkMAXPLLR)
+    return utiQERROR(clkrInvalidArgument, "PLL R divisor not supported.");
+
+  //Only the defined output-enable flags are valid
+  if((uint)set.enable & ~(uint)(clkePLLP | clkePLLQ | clkePLLR))
+    return utiQERROR(clkrInvalidArgument, "PLL output enable flags not supported.");
+
+  //Add factors to the source selection already stored in scratch
+  //Divisors encode as value - 1 (because 0 reserved for no change in enum); multiplier is used directly
+  u |= ((uint)set.M - 1u) << RCC_PLLCFGR_PLLM_Pos;
+  u |= (uint)set.N << RCC_PLLCFGR_PLLN_Pos;
+  u |= ((uint)set.P - 1u) << RCC_PLLCFGR_PLLP_Pos;
+  u |= ((uint)set.Q - 1u) << RCC_PLLCFGR_PLLQ_Pos;
+  u |= ((uint)set.R - 1u) << RCC_PLLCFGR_PLLR_Pos;
+
+  //At this point, u should contain the PLL configuration I want to write.
+
   //PLL does not like being set when being used as the system clock.
   //In that case, cut over to a safe mode long enough to set up the PLL
+  //NB: This routine cowardly leaves system clock in safe.  If you want to go
+  //    back to R after reeconfiguring, you'll need to call it yourself.
+  //    (The clksPLLR - 1 is because I used 0 (which would be '1') for 'nothing' in the enum values)
+  if((RCC->CFGR & RCC_CFGR_SWS_Msk) == (((uint)clksPLLR - 1u) << RCC_CFGR_SWS_Pos))
+  {
+    rv = clkSetClock(clkSafeClock, clkSafeDivider);
+    if(rv)
+      return utiQERROR(utirPropagated + rv, "Failed to configure safe clock.");
 
+    rv = clkSetSysClock(clkSafeClock);
+    if(rv)
+      return utiQERROR(utirPropagated + rv, "Failed to assign safe clock to system.");
+  }
+
+  //Prepare the input clock without changing its divider
+  rv = clkSetClock(set.source, 0);
+  if(rv)
+    return utiQERROR(utirPropagated + rv, "Failed to prepare PLL input clock.");
+
+  //Stop PLL and confirm before changing its settings
+  RCC->CR &= ~RCC_CR_PLLON_Msk;
+  utiWAITUNTIL(!(RCC->CR & RCC_CR_PLLRDY_Msk));
+
+  //Write configuration currently stored in u.
+  RCC->PLLCFGR = u; //Apply source and factors, output remain disabled for now.
+
+  //Start PLL and wait for it to stabilize
+  RCC->CR |= RCC_CR_PLLON_Msk;
+  utiWAITUNTIL(RCC->CR & RCC_CR_PLLRDY_Msk);
+
+  //Enable requested output clocks
+  if(set.enable & clkePLLP)
+    RCC->PLLCFGR |= RCC_PLLCFGR_PLLPEN_Msk;
+
+  if(set.enable & clkePLLQ)
+    RCC->PLLCFGR |= RCC_PLLCFGR_PLLQEN_Msk;
+
+  if(set.enable & clkePLLR)
+    RCC->PLLCFGR |= RCC_PLLCFGR_PLLREN_Msk;
+
+  SystemCoreClockUpdate(); //The above may have made changes
   return clkrSuccess;
 }
+
 
 //Assign MCO source and divider
 int clkSetMCO(clkSource src, uint div) 
@@ -444,7 +551,8 @@ int clkSetMCO(clkSource src, uint div)
   return clkrSuccess;
 }
 
-
+//Set the voltage range for the the mcu, which is generally governed by
+//the needs of the selected clock.
 int clkSetVOS(clkVoltageRange rng) //Set voltage range (rng should be 1 or 2).
 {
   word temp = 0; // Scratch space to store a register value for manipulation
@@ -481,11 +589,13 @@ int clkSetVOS(clkVoltageRange rng) //Set voltage range (rng should be 1 or 2).
   return clkrSuccess;
 }
 
-int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other memory stuff.
+//Set FLASH latency cycles as well as other memory stuff.
+int clkSetFlash(clkFlashSetting set) 
 {
   byte latency = 0;
   
   //First handle Flash latency
+  //TODO: MAGIC NUMBER! Maybe use a clkMaxWaitStates or some such
   if (set.waitStates > 3)
     return utiQERROR(clkrInvalidArgument, 
               "Requested number of wait states not supported.");
@@ -545,9 +655,10 @@ int clkSetFlash(clkFlashSetting set) //Set FLASH latency cycles as well as other
     break;
   }
   
-  //If we're here, it should be ok to go ahead and add my setting.
-  FLASH->ACR &= ~FLASH_ACR_LATENCY_Msk; //Clear existing bits
-  FLASH->ACR |= set.waitStates << FLASH_ACR_LATENCY_Pos;
+  //If we're here, it should be ok to go ahead and add my setting. (New 1 call v.)
+  FLASH->ACR = (FLASH->ACR & ~FLASH_ACR_LATENCY_Msk) //Clear field
+           | ((uint)set.waitStates << FLASH_ACR_LATENCY_Pos); //Insert our value
+
   // Wait until we can read that same value back...
   utiWAITUNTIL((FLASH->ACR & FLASH_ACR_LATENCY_Msk) == 
                 set.waitStates << FLASH_ACR_LATENCY_Pos); //Wait for it to set
