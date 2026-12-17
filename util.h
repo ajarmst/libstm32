@@ -53,6 +53,7 @@ typedef enum
   utirSuccess = 0,
   utirFailure = -1, //Generic or unknown failure
   utirTimeout = -2,
+  utirInitializationFailure= -4,
   //This is experimental new standard: libraries that could need to return errors
   //from routines they call will always add -64 to the (presumably negative) value
   //they were handed as an error.  Assuming no one has more than 63 error states, 
